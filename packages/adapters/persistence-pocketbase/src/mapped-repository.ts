@@ -1,5 +1,7 @@
 import type { EntityEnvelope, Page, PageRequest, Repository } from '@allah-com/ports';
 
+export type { Page, PageRequest };
+
 export interface ProviderRecord {
   readonly id: string;
   readonly public_id: string;

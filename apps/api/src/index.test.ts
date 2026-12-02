@@ -1,0 +1,47 @@
+import { describe, expect, test } from 'bun:test';
+import { createApp } from './index';
+
+const app = createApp({ pbUrl: 'http://127.0.0.1:8090', adminToken: '' });
+
+describe('API vertical slice', () => {
+  test('health endpoint responds with service identity', async () => {
+    const res = await app.request('/health');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { service?: string; status?: string };
+    expect(body.service).toBe('api');
+    expect(body.status).toBe('ok');
+  });
+
+  test('signup validates required fields', async () => {
+    const res = await app.request('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'nobody@example.com' }),
+    });
+    expect(res.status).toBe(400);
+  });
+
+  test('login rejects missing credentials', async () => {
+    const res = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    expect(res.status).toBe(400);
+  });
+
+  test('me endpoint requires session', async () => {
+    const res = await app.request('/api/auth/me');
+    expect(res.status).toBe(401);
+  });
+
+  test('admin ping requires session', async () => {
+    const res = await app.request('/api/admin/ping');
+    expect(res.status).toBe(401);
+  });
+
+  test('unknown collection rejected', async () => {
+    const res = await app.request('/api/collections/not-a-collection');
+    expect(res.status).toBe(404);
+  });
+});

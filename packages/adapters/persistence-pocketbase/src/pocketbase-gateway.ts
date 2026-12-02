@@ -114,7 +114,8 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         const records = await pb.collection(collection).getFullList({
           filter: `public_id = "${escapeFilterValue(publicId)}"`,
         });
-        return records.length > 0 ? mapPBRecord(records[0]) : null;
+        const first = records[0];
+        return first ? mapPBRecord(first as Record<string, unknown>) : null;
       } catch (error) {
         const message = errorDetail(error);
         if (message.includes('404') || message.toLowerCase().includes('collection')) {
