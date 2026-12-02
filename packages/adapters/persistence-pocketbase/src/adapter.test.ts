@@ -4,7 +4,7 @@ import { createInMemoryGateway } from './mapped-repository';
 
 describe('pocketbase-adapter', () => {
   test('declares honest capability profile', async () => {
-    const adapter = createPocketBasePersistenceAdapter();
+    const adapter = await createPocketBasePersistenceAdapter();
     expect(adapter.capabilities).toEqual({
       transactions: 'none', cursorPagination: false, offsetPagination: true,
       optimisticConcurrency: false, atomicUpsert: false,
@@ -13,7 +13,7 @@ describe('pocketbase-adapter', () => {
   });
 
   test('maps stable public ID to provider record ID', async () => {
-    const adapter = createPocketBasePersistenceAdapter();
+    const adapter = await createPocketBasePersistenceAdapter();
     const envelope = await adapter.repositories.concepts.create('PUBLIC-1', { slug: 'truth' });
     expect(envelope.publicId).toBe('PUBLIC-1');
     expect(envelope.providerId).toBe('pb-1');
@@ -30,7 +30,7 @@ describe('pocketbase-adapter', () => {
   });
 
   test('create without stable public ID fails', async () => {
-    const adapter = createPocketBasePersistenceAdapter();
+    const adapter = await createPocketBasePersistenceAdapter();
     let failed = false;
     try { await adapter.repositories.concepts.create('', {}); } catch { failed = true; }
     expect(failed).toBe(true);
