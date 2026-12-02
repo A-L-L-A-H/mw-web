@@ -13,7 +13,11 @@
       "name": "@allah-com/api",
       "version": "0.1.0",
       "dependencies": {
+        "@allah-com/authorization": "workspace:*",
+        "@allah-com/persistence-pocketbase": "workspace:*",
+        "@allah-com/ports": "workspace:*",
         "hono": "^4.6.13",
+        "pocketbase": "0.29.0",
       },
       "devDependencies": {
         "@types/bun": "^1.1.13",
@@ -54,6 +58,10 @@
       "name": "@allah-com/better-auth-pocketbase",
       "version": "0.1.0",
     },
+    "packages/adapters/file-local": {
+      "name": "@allah-com/file-local",
+      "version": "0.1.0",
+    },
     "packages/adapters/mail-console": {
       "name": "@allah-com/mail-console",
       "version": "0.1.0",
@@ -67,7 +75,15 @@
       "version": "0.1.0",
       "dependencies": {
         "@allah-com/ports": "workspace:*",
+        "pocketbase": "^0.29.0",
       },
+    },
+    "packages/adapters/realtime-pocketbase": {
+      "name": "@allah-com/realtime-pocketbase",
+      "version": "0.1.0",
+    },
+    "packages/adapters/search-pocketbase": {
+      "name": "@allah-com/search-pocketbase",
     },
     "packages/application": {
       "name": "@allah-com/application",
@@ -142,6 +158,8 @@
 
     "@allah-com/domain": ["@allah-com/domain@workspace:packages/domain"],
 
+    "@allah-com/file-local": ["@allah-com/file-local@workspace:packages/adapters/file-local"],
+
     "@allah-com/mail": ["@allah-com/mail@workspace:packages/mail"],
 
     "@allah-com/mail-console": ["@allah-com/mail-console@workspace:packages/adapters/mail-console"],
@@ -151,6 +169,10 @@
     "@allah-com/persistence-pocketbase": ["@allah-com/persistence-pocketbase@workspace:packages/adapters/persistence-pocketbase"],
 
     "@allah-com/ports": ["@allah-com/ports@workspace:packages/ports"],
+
+    "@allah-com/realtime-pocketbase": ["@allah-com/realtime-pocketbase@workspace:packages/adapters/realtime-pocketbase"],
+
+    "@allah-com/search-pocketbase": ["@allah-com/search-pocketbase@workspace:packages/adapters/search-pocketbase"],
 
     "@allah-com/web": ["@allah-com/web@workspace:apps/web"],
 
@@ -267,6 +289,8 @@
     "next": ["next@15.5.29", "", { "dependencies": { "@next/env": "15.5.29", "@swc/helpers": "0.5.15", "caniuse-lite": "^1.0.30001579", "postcss": "8.4.31", "styled-jsx": "5.1.6" }, "optionalDependencies": { "@next/swc-darwin-arm64": "15.5.29", "@next/swc-darwin-x64": "15.5.29", "@next/swc-linux-arm64-gnu": "15.5.29", "@next/swc-linux-arm64-musl": "15.5.29", "@next/swc-linux-x64-gnu": "15.5.29", "@next/swc-linux-x64-musl": "15.5.29", "@next/swc-win32-arm64-msvc": "15.5.29", "@next/swc-win32-x64-msvc": "15.5.29", "sharp": "^0.34.3 || ^0.35.5" }, "peerDependencies": { "@opentelemetry/api": "^1.1.0", "@playwright/test": "^1.51.1", "babel-plugin-react-compiler": "*", "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "sass": "^1.3.0" }, "optionalPeers": ["@opentelemetry/api", "@playwright/test", "babel-plugin-react-compiler", "sass"], "bin": { "next": "dist/bin/next" } }, "sha512-93AMszTCdi9Az7fD5VzcWy46SHCdQF45+i53K0LpDc4dDXCwB9P1SxP1wBYZKW6dF3HJnz41jyEni1vmgCluiw=="],
 
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
+
+    "pocketbase": ["pocketbase@0.29.0", "", {}, "sha512-GIEcwI9zTeK++TMV97nIjMbcLvzTzvbQQF32af5WikWQpELHQosI5Rb6+y1ikVL2ezl0X+Itd9ds1USpYvGYug=="],
 
     "postcss": ["postcss@8.4.31", "", { "dependencies": { "nanoid": "^3.3.6", "picocolors": "^1.0.0", "source-map-js": "^1.0.2" } }, "sha512-PS08Iboia9mts/2ygV3eLpY5ghnUcfLV/EXTOW1E2qYxJKGGBUtNjN76FYHnMs36RmARn41bC0AZmn+rR0OVpQ=="],
 
