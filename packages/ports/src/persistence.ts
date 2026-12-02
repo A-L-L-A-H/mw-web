@@ -2,6 +2,7 @@ export interface PageRequest {
   readonly limit?: number;
   readonly cursor?: string;
   readonly offset?: number;
+  readonly locale?: string;
 }
 
 export interface Page<T> {

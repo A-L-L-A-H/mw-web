@@ -10,7 +10,7 @@ migrate((app) => {
       { name: "actor_public_id", type: "text", required: true, min: 1, max: 100 },
       { name: "target_type", type: "text", required: false },
       { name: "target_public_id", type: "text", required: false },
-      { name: "payload", type: "json", required: false },
+      { name: "payload", type: "json", required: false, maxSize: 1048576 },
       { name: "ip_address", type: "text", required: false },
       { name: "user_agent", type: "text", required: false },
       { name: "created_at", type: "date", required: true },

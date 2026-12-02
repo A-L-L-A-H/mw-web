@@ -4,15 +4,15 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "type", type: "select", required: true, values: ["quran", "hadith", "tafsir", "scholar", "book", "article", "website", "other"], maxSelect: 1 },
       { name: "title", type: "text", required: true, min: 1, max: 300 },
       { name: "author", type: "text", required: false },
       { name: "reference", type: "text", required: false },
-      { name: "url", type: "url", required: false },
+      { name: "url", type: "url", required: false, exceptDomains: [], onlyDomains: [] },
       { name: "verification_status", type: "select", required: true, values: ["verified", "unverified", "disputed"], maxSelect: 1 },
-      { name: "metadata", type: "json", required: false },
+      { name: "metadata", type: "json", required: false, maxSize: 1048576 },
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_sources_public_id ON sources (public_id)",

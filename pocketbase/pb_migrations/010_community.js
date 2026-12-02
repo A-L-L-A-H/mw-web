@@ -52,7 +52,6 @@ migrate((app) => {
   const postsCollection = app.findCollectionByNameOrId("posts");
   postsCollection.fields.add(new RelationField({
     name: "parent_post",
-    type: "relation",
     required: false,
     collectionId: postsCollection.id,
     cascadeDelete: false,

@@ -108,7 +108,14 @@ export function createApp(options: AppOptions): Hono {
     const allowed = ['concepts', 'ontologies', 'sources', 'research', 'community'];
     if (!allowed.includes(collection)) return c.json({ error: 'unknown collection' }, 404);
     const repo = (persistence.repositories as Record<string, any>)[collection];
-    const page = await repo.list({ limit: Number(c.req.query('limit') ?? 50) });
+    const locale = c.req.query('locale');
+    if (locale && !['id', 'en', 'ar'].includes(locale)) {
+      return c.json({ error: 'unsupported locale' }, 400);
+    }
+    const page = await repo.list({
+      limit: Number(c.req.query('limit') ?? 50),
+      ...(locale ? { locale } : {}),
+    });
     return c.json(page);
   });
 

@@ -4,10 +4,10 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "title", type: "text", required: true, min: 1, max: 300 },
-      { name: "description", type: "editor", required: false },
+      { name: "description", type: "editor", required: false, maxSize: 5242880, convertURLs: true },
       { name: "status", type: "select", required: true, values: ["proposed", "active", "completed", "archived"], maxSelect: 1 },
       { name: "lead_public_id", type: "text", required: true, min: 1, max: 100 },
       { name: "started_at", type: "date", required: true },

@@ -1,264 +1,366 @@
 # PocketBase 0.40.6 Migration API Reference
 
-Generated from `pocketbase/pb_data/types.d.ts` - the official PB 0.40.6 TypeScript types.
-
-## Critical API Change
-
-**PB 0.40.6 uses `fields:` array instead of `schema:` array** for defining collection fields. The old `schema:` API is deprecated and fields declared with it are silently dropped.
-
-### Old (Broken) Format:
-```javascript
-const collection = new Collection({
-  name: "example",
-  schema: [
-    { name: "title", type: "text", required: true, options: { min: 1, max: 100 } }
-  ]
-});
-```
-
-### New (Correct) Format:
-```javascript
-const collection = new Collection({
-  name: "example",
-  fields: [
-    { name: "title", type: "text", required: true, min: 1, max: 100 }
-  ]
-});
-```
+Extracted from `pocketbase/pb_data/types.d.ts` — field interfaces for migrations using `fields:` array (not legacy `schema:`).
 
 ---
 
-## Field Type Specifications
+## Common Base Fields (all field types)
 
-### Common Base Properties (all fields)
-```typescript
-{
-  name: string,           // Required - unique field name
-  type: string,           // Required - "text" | "select" | "relation" | "date" | "json" | "number" | "bool" | "editor" | "url" | "email" | "file" | "autodate" | "password"
-  id?: string,            // Auto-generated from name if not provided
-  system?: boolean,       // Prevents renaming/removal (default: false)
-  hidden?: boolean,       // Hides from API response (default: false)
-  presentable?: boolean,  // Used in relation preview label (default: false)
-  help?: string,          // Extra text shown in Dashboard UI
-  required?: boolean      // Requires non-empty value (default: false)
-}
-```
+| Property | Type | Description |
+|----------|------|-------------|
+| `name` | `string` (required) | Unique field name |
+| `id` | `string` | Auto-generated stable identifier |
+| `system` | `boolean` | Prevents renaming/removal |
+| `hidden` | `boolean` | Hides field from API response |
+| `presentable` | `boolean` | Dashboard UI hint for relation preview |
+| `help` | `string` | Extra text shown in Dashboard under field input |
+| `required` | `boolean` | Requires non-zero/non-empty value |
 
 ---
 
-### TextField (`type: "text"`)
+## TextField
+
 ```typescript
-{
-  name: string,
-  type: "text",
-  required?: boolean,
-  min?: number,           // Minimum string length (0 = no limit)
-  max?: number,           // Maximum string length (0 = default 5000)
-  pattern?: string,       // Regex pattern to match against value
-  autogeneratePattern?: string,  // Regex for auto-generation on create
-  primaryKey?: boolean    // Marks as primary key (only 1 per collection)
+interface TextField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  min: number;           // min characters (0 = no limit)
+  max: number;           // max characters (0 = default 5000)
+  pattern: string;       // regex pattern (empty = skip)
+  autogeneratePattern: string; // regex for auto-generation
+  required: boolean;
+  primaryKey: boolean;   // single primary key per collection
 }
 ```
 
-### SelectField (`type: "select"`)
+**Setter modifiers:** `fieldName:autogenerate` — generates random string from pattern.
+
+---
+
+## SelectField
+
 ```typescript
-{
-  name: string,
-  type: "select",
-  required?: boolean,
-  values: string[],       // Required - list of accepted values
-  maxSelect?: number      // Max selections (1 = single, >1 = multiple, default: 1)
+interface SelectField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  values: string[];      // REQUIRED: list of accepted values
+  maxSelect: number;     // >1 = multiple select, ≤1 = single (default)
+  required: boolean;
 }
 ```
 
-### RelationField (`type: "relation"`)
+**Setter modifiers:** `fieldName+`, `+fieldName`, `fieldName-` for append/prepend/subtract.
+
+---
+
+## RelationField
+
 ```typescript
-{
-  name: string,
-  type: "relation",
-  required?: boolean,
-  collectionId: string,   // Required - ID of related collection
-  cascadeDelete?: boolean, // Delete root when all relations deleted (default: false)
-  minSelect?: number,     // Minimum linked records (0 = no limit)
-  maxSelect?: number      // Maximum linked records (1 = single, >1 = multiple, default: 1)
+interface RelationField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  collectionId: string;      // REQUIRED: related collection ID
+  cascadeDelete: boolean;    // delete root when all relations deleted
+  minSelect: number;         // min relations (0/negative = no limit)
+  maxSelect: number;         // >1 = multiple, ≤1 = single (default)
+  required: boolean;
 }
 ```
 
-### DateField (`type: "date"`)
-```typescript
-{
-  name: string,
-  type: "date",
-  required?: boolean,
-  min?: string,           // Min date (ISO 8601 / types.DateTime) - empty = no limit
-  max?: string            // Max date (ISO 8601 / types.DateTime) - empty = no limit
-}
-```
+**Setter modifiers:** `fieldName+`, `+fieldName`, `fieldName-` for append/prepend/subtract.
 
-### JSONField (`type: "json"`)
-```typescript
-{
-  name: string,
-  type: "json",
-  required?: boolean,
-  maxSize?: number        // Max size in bytes (0 = default 1MB)
-}
-```
+---
 
-### NumberField (`type: "number"`)
-```typescript
-{
-  name: string,
-  type: "number",
-  required?: boolean,
-  min?: number,           // Minimum value (undefined = no limit)
-  max?: number,           // Maximum value (undefined = no limit)
-  onlyInt?: boolean       // Require integer values (default: false)
-}
-```
+## DateField
 
-### BoolField (`type: "bool"`)
 ```typescript
-{
-  name: string,
-  type: "bool",
-  required?: boolean      // Requires value to be true
-}
-```
-
-### EditorField (`type: "editor"`)
-```typescript
-{
-  name: string,
-  type: "editor",
-  required?: boolean,
-  maxSize?: number        // Max size in bytes (0 = default 1MB, up to 2^53-1)
-}
-```
-
-### URLField (`type: "url"`)
-```typescript
-{
-  name: string,
-  type: "url",
-  required?: boolean,
-  exceptDomains?: string[],  // URL domain must NOT be in this list
-  onlyDomains?: string[]     // URL domain must be in this list
-  // Note: exceptDomains and onlyDomains are mutually exclusive
-}
-```
-
-### EmailField (`type: "email"`)
-```typescript
-{
-  name: string,
-  type: "email",
-  required?: boolean
-}
-```
-
-### FileField (`type: "file"`)
-```typescript
-{
-  name: string,
-  type: "file",
-  required?: boolean,
-  maxSize?: number,       // Max size per file in bytes (0 = no limit, up to 2^53-1)
-  maxSelect?: number,     // Max files (1 = single, >1 = multiple, default: 1)
-  mimeTypes?: string[]    // Allowed MIME types (empty = all allowed)
-}
-```
-
-### AutodateField (`type: "autodate"`)
-```typescript
-{
-  name: string,
-  type: "autodate",
-  onCreate?: boolean,     // Auto-set current datetime on record create (default: false)
-  onUpdate?: boolean      // Auto-set current datetime on record update (default: false)
+interface DateField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  min: types.DateTime;   // min allowed (empty = skip)
+  max: types.DateTime;   // max allowed (empty = skip)
+  required: boolean;     // requires non-zero DateTime
 }
 ```
 
 ---
 
-## Migration Structure
+## JSONField
+
+```typescript
+interface JSONField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  maxSize: number;       // max bytes (0 = default 1MB)
+  required: boolean;     // requires non-empty JSON (not null/""/[]/{})
+}
+```
+
+---
+
+## NumberField
+
+```typescript
+interface NumberField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  min?: number;          // min value (nil = skip)
+  max?: number;          // max value (nil = skip)
+  onlyInt: boolean;      // requires integer
+  required: boolean;     // requires non-zero
+}
+```
+
+**Setter modifiers:** `fieldName+`, `fieldName-` for increment/decrement.
+
+---
+
+## BoolField
+
+```typescript
+interface BoolField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  required: boolean;     // requires value = true
+}
+```
+
+---
+
+## EditorField
+
+```typescript
+interface EditorField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  maxSize: number;       // max bytes (0 = default ~5MB)
+  convertURLs: boolean;  // TinyMCE URL conversion
+  required: boolean;     // requires non-empty string
+}
+```
+
+---
+
+## URLField
+
+```typescript
+interface URLField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  exceptDomains: string[]; // domains to exclude (exclusive with onlyDomains)
+  onlyDomains: string[];   // domains to require (exclusive with exceptDomains)
+  required: boolean;
+}
+```
+
+---
+
+## EmailField
+
+```typescript
+interface EmailField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  exceptDomains: string[]; // domains to exclude (exclusive with onlyDomains)
+  onlyDomains: string[];   // domains to require (exclusive with exceptDomains)
+  required: boolean;
+}
+```
+
+---
+
+## FileField
+
+```typescript
+interface FileField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  maxSize: number;       // max single file bytes (0 = default 5MB)
+  maxSelect: number;     // >1 = multiple files
+  mimeTypes: string[];   // allowed mime types (empty = any)
+  thumbs: string[];      // thumbnail formats (WxH, WxHt, WxHb, WxHf, 0xH, Wx0)
+  protected: boolean;    // requires file token for access
+  required: boolean;     // requires at least one file
+}
+```
+
+**Setter modifiers:** `fieldName+`, `+fieldName`, `fieldName-` for append/prepend/subtract.
+
+---
+
+## AutodateField
+
+```typescript
+interface AutodateField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  onCreate: boolean;     // auto-set on record create
+  onUpdate: boolean;     // auto-set on record update
+}
+```
+
+> Requires at least one of `onCreate` or `onUpdate` to be `true`.
+
+---
+
+## PasswordField (internal/system use)
+
+```typescript
+interface PasswordField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  pattern: string;       // regex pattern
+  min: number;           // min length
+  max: number;           // max length (0 = fallback 71)
+  cost: number;          // bcrypt cost (0 = DefaultCost)
+  required: boolean;
+}
+```
+
+---
+
+## GeoPointField
+
+```typescript
+interface GeoPointField {
+  name: string;
+  id?: string;
+  system?: boolean;
+  hidden?: boolean;
+  presentable?: boolean;
+  help?: string;
+  required: boolean;     // requires non-zero coordinates
+}
+```
+
+---
+
+## Migration Pattern (v0.40.6)
 
 ```javascript
 migrate((app) => {
-  // UP: Create/modify collections
   const collection = new Collection({
     name: "collection_name",
-    type: "base",
+    type: "base",           // or "auth", "view"
     system: false,
     fields: [
-      // ... field definitions using NEW format above
+      // Field objects using interfaces above
+      { name: "field_name", type: "text", required: true, min: 1, max: 100, ... },
+      { name: "related", type: "relation", collectionId: "other_collection_id", cascadeDelete: true, ... },
     ],
-    indexes: [],           // SQL indexes (optional)
-    listRule: "...",       // PB filter rule for listing
-    viewRule: "...",       // PB filter rule for viewing
-    createRule: "...",     // PB filter rule for creating
-    updateRule: "...",     // PB filter rule for updating
-    deleteRule: "..."      // PB filter rule for deleting (null = no one)
+    indexes: [],            // SQL indexes (optional)
+    listRule: "...",        // access rules
+    viewRule: "...",
+    createRule: "...",
+    updateRule: "...",
+    deleteRule: "...",
   });
   app.save(collection);
-  
-  // Seed data if needed
-  const record = new Record(collection);
-  record.set("field_name", "value");
-  app.save(record);
 }, (app) => {
-  // DOWN: Delete collections in reverse dependency order
-  const collections = ["child_collection", "parent_collection"];
-  for (const name of collections) {
-    const coll = app.findCollectionByNameOrId(name);
-    if (coll) app.delete(coll);
-  }
+  const coll = app.findCollectionByNameOrId("collection_name");
+  if (coll) app.delete(coll);
 });
 ```
 
 ---
 
-## Collection Rules Syntax
+## Key Differences from Legacy `schema:` Format
 
-Rules use PocketBase filter syntax:
-- `@request.auth.id != ""` - authenticated users only
-- `@request.auth.id = author` - owner only (where `author` is a relation field)
-- `status = "public"` - public read access
-- `""` (empty string) - public access for listRule/viewRule
-
----
-
-## Key Differences from Old API
-
-| Old (schema) | New (fields) |
-|---|---|
-| `schema: [{ name, type, options: { min, max, values, ... } }]` | `fields: [{ name, type, min, max, values, ... }]` |
-| Options nested in `options` object | Options at top level of field object |
-| `unique: true` in options | Not in field - use unique index or application logic |
-| `relation` used `collectionName` | Must use `collectionId` (collection ID, not name) |
+| Legacy `schema:` | Current `fields:` |
+|------------------|-------------------|
+| Array of raw objects | Array of field objects with typed interfaces |
+| No type safety | Full TypeScript interfaces in `types.d.ts` |
+| Limited validation options | Rich options per field type (see above) |
+| Manual index SQL | Same, but fields have proper types |
 
 ---
 
-## Field Creation Best Practices
+## Collections in This Project (14 total)
 
-1. **Always use `fields:` not `schema:`**
-2. **Relation fields must use `collectionId`** - get it via `app.findCollectionByNameOrId("name").id`
-3. **Select fields require `values: []` array**
-4. **Text fields: use `min`, `max`, `pattern` at top level (not in options)**
-5. **Number fields: use `min`, `max`, `onlyInt` at top level**
-6. **Date fields: use `min`, `max` as ISO strings or empty for no limit**
-7. **Editor fields: use `maxSize` for content size limit**
-7. **File fields: use `maxSize`, `maxSelect`, `mimeTypes`**
-8. **Autodate: use `onCreate`, `onUpdate` booleans**
+All content collections include `locale` SelectField with `values: ["id", "en", "ar"]`:
+
+1. **roles** — RBAC roles
+2. **permissions** — granular permissions
+3. **role_permissions** — junction
+4. **member_profiles** — user profiles
+5. **user_roles** — junction
+6. **concepts** — concept entities
+7. **concept_revisions** — concept versioning
+8. **ontologies** — ontology definitions
+9. **taxonomies** — taxonomy trees
+10. **classifications** — concept↔taxonomy links
+11. **relationship_types** — relation vocab
+12. **concept_relationships** — concept graph edges
+13. **file_metadata** — file tracking
+14. **research_claims** — research claims
+15. **research_interpretations** — interpretations
+16. **research_hypotheses** — hypotheses
+17. **research_conclusions** — conclusions
+18. **research_revisions** — research versioning
+19. **document_revisions** — document versioning
+20. **knowledge_documents** — rich text documents
+21. **sources** — citations (CSL/BibTeX)
+22. **research_projects** — project workspaces
+23. **discussions** — community discussions
+24. **posts** — threaded posts
+25. **proposals** — governance proposals
+26. **votes** — vote records
+27. **moderation_actions** — moderation log
+28. **audit_log** — immutable audit trail
+29. **scheduled_publishing** — publish scheduler
+30. **publication_rollback** — rollback snapshots
 
 ---
 
-## Verification Checklist
-
-After running migrations, verify via Admin API (`/api/collections/{name}`):
-- [ ] Collection exists
-- [ ] `fields` array length > 1 (more than just `id`)
-- [ ] Each expected field present with correct `type`
-- [ ] Field options match specification (min, max, values, etc.)
-- [ ] Rules applied correctly
-- [ ] Indexes created (if any)
+*Generated from PocketBase 0.40.6 `types.d.ts` — do not edit manually.*

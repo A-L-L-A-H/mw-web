@@ -5,10 +5,10 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "title", type: "text", required: true, min: 1, max: 200 },
-      { name: "description", type: "editor", required: false },
+      { name: "description", type: "editor", required: false, maxSize: 5242880, convertURLs: true },
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_ontologies_public_id ON ontologies (public_id)",
@@ -27,7 +27,7 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "name", type: "text", required: true, min: 1, max: 100 },
       { name: "ontology", type: "relation", required: true, collectionId: ontologies.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
@@ -50,7 +50,7 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "concept", type: "relation", required: true, collectionId: concepts.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
       { name: "taxonomy", type: "relation", required: true, collectionId: taxonomies.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
@@ -74,7 +74,7 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "name", type: "text", required: true, min: 1, max: 100 },
       { name: "inverse_name", type: "text", required: true, min: 1, max: 100 },
@@ -96,7 +96,7 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "from_concept", type: "relation", required: true, collectionId: concepts.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
       { name: "to_concept", type: "relation", required: true, collectionId: concepts.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },

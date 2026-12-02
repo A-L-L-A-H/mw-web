@@ -5,9 +5,9 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
-      { name: "statement", type: "editor", required: true },
+      { name: "statement", type: "editor", required: true, maxSize: 5242880, convertURLs: true },
       { name: "verification_status", type: "select", required: true, values: ["pending", "verified", "refuted", "unverifiable"], maxSelect: 1 },
     ],
     indexes: [
@@ -27,9 +27,9 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
-      { name: "statement", type: "editor", required: true },
+      { name: "statement", type: "editor", required: true, maxSize: 5242880, convertURLs: true },
       { name: "claim", type: "relation", required: true, collectionId: researchClaims.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
     ],
     indexes: [
@@ -49,9 +49,9 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
-      { name: "statement", type: "editor", required: true },
+      { name: "statement", type: "editor", required: true, maxSize: 5242880, convertURLs: true },
       { name: "status", type: "select", required: true, values: ["proposed", "testing", "supported", "rejected"], maxSelect: 1 },
     ],
     indexes: [
@@ -71,9 +71,9 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
-      { name: "statement", type: "editor", required: true },
+      { name: "statement", type: "editor", required: true, maxSize: 5242880, convertURLs: true },
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_research_conclusions_public_id ON research_conclusions (public_id)",
@@ -92,11 +92,11 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "record", type: "text", required: true },
-      { name: "revision", type: "number", required: true, min: 1 },
-      { name: "previous_state", type: "json", required: false },
-      { name: "new_state", type: "json", required: true },
+      { name: "revision", type: "number", required: true, min: 1, onlyInt: true },
+      { name: "previous_state", type: "json", required: false, maxSize: 1048576 },
+      { name: "new_state", type: "json", required: true, maxSize: 1048576 },
       { name: "rationale", type: "text", required: false },
       { name: "actor_public_id", type: "text", required: true, min: 1, max: 100 },
       { name: "created_at", type: "date", required: true },

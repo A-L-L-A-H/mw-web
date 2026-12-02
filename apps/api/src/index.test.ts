@@ -44,4 +44,9 @@ describe('API vertical slice', () => {
     const res = await app.request('/api/collections/not-a-collection');
     expect(res.status).toBe(404);
   });
+
+  test('collection locale query is validated', async () => {
+    const res = await app.request('/api/collections/concepts?locale=xx');
+    expect(res.status).toBe(400);
+  });
 });

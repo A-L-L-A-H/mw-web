@@ -5,12 +5,12 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "slug", type: "text", required: true, min: 1, max: 100, pattern: "^[a-z0-9-]+$" },
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "status", type: "select", required: true, values: ["draft", "published", "archived"], maxSelect: 1 },
-      { name: "labels", type: "json", required: true },
-      { name: "summary", type: "json", required: false },
+      { name: "labels", type: "json", required: true, maxSize: 1048576 },
+      { name: "summary", type: "json", required: false, maxSize: 1048576 },
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_concepts_public_id ON concepts (public_id)",
@@ -30,9 +30,9 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "concept", type: "relation", required: true, collectionId: concepts.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
-      { name: "version", type: "number", required: true, min: 1 },
+      { name: "version", type: "number", required: true, min: 1, onlyInt: true },
       { name: "change_note", type: "text", required: false },
       { name: "actor_public_id", type: "text", required: true, min: 1, max: 100 },
       { name: "created_at", type: "date", required: true },

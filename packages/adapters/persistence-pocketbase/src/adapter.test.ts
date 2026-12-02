@@ -29,6 +29,15 @@ describe('pocketbase-adapter', () => {
     expect(page.items[0]?.public_id).toBe('PUBLIC-EXISTING');
   });
 
+  test('in-memory gateway filters records by locale', async () => {
+    const gateway = createInMemoryGateway({ concepts: [
+      { id: 'pb-id', public_id: 'PUBLIC-ID', locale: 'id' },
+      { id: 'pb-en', public_id: 'PUBLIC-EN', locale: 'en' },
+    ] });
+    const page = await gateway.list('concepts', { limit: 10, locale: 'en' });
+    expect(page.items.map((item) => item.public_id)).toEqual(['PUBLIC-EN']);
+  });
+
   test('create without stable public ID fails', async () => {
     const adapter = await createPocketBasePersistenceAdapter();
     let failed = false;

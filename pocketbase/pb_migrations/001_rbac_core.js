@@ -5,7 +5,7 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "name", type: "text", required: true, min: 1, max: 50, pattern: "^[A-Z_]+$" },
+      { name: "name", type: "text", required: true, min: 1, max: 50, pattern: "^[A-Z_]+$", presentable: true },
       { name: "description", type: "text", required: false },
     ],
     indexes: [],
@@ -23,7 +23,7 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "name", type: "text", required: true, min: 1, max: 100, pattern: "^[a-z.]+$" },
+      { name: "name", type: "text", required: true, min: 1, max: 100, pattern: "^[a-z.]+$", presentable: true },
       { name: "description", type: "text", required: false },
     ],
     indexes: [],
@@ -59,9 +59,10 @@ migrate((app) => {
     type: "base",
     system: false,
     fields: [
-      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "public_id", type: "text", required: true, min: 1, max: 100, presentable: true },
       { name: "display_name", type: "text", required: true, min: 1, max: 100 },
       { name: "user", type: "relation", required: true, collectionId: "_pb_users_auth_", cascadeDelete: true, minSelect: 1, maxSelect: 1 },
+      { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1, presentable: true },
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_member_profiles_public_id ON member_profiles (public_id)",

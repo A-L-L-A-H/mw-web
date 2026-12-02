@@ -8,7 +8,7 @@ migrate((app) => {
       { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
       { name: "target_type", type: "select", required: true, values: ["concept", "document", "research"], maxSelect: 1 },
       { name: "target_public_id", type: "text", required: true, min: 1, max: 100 },
-      { name: "rollback_to_version", type: "number", required: true, min: 1 },
+      { name: "rollback_to_version", type: "number", required: true, min: 1, onlyInt: true },
       { name: "reason", type: "text", required: true, min: 1, max: 500 },
       { name: "initiated_by", type: "text", required: true, min: 1, max: 100 },
       { name: "status", type: "select", required: true, values: ["pending", "executed", "failed", "cancelled"], maxSelect: 1 },

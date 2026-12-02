@@ -74,8 +74,9 @@ export function createInMemoryGateway(seed: Record<string, readonly ProviderReco
 
   return {
     list: async (collection: string, request: PageRequest): Promise<Page<ProviderRecord>> => {
-      const items = ensure(collection).records.slice(0, request.limit ?? 50);
-      return { items, nextCursor: null };
+      const all = ensure(collection).records;
+      const filtered = request.locale ? all.filter((record) => record.locale === request.locale) : all;
+      return { items: filtered.slice(0, request.limit ?? 50), nextCursor: null };
     },
     findByPublicId: async (collection: string, publicId: string) =>
       ensure(collection).records.find((record) => record.public_id === publicId) ?? null,
