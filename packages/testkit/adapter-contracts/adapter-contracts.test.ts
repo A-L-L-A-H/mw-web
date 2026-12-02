@@ -12,7 +12,7 @@ test('search adapter exposes full-text capability', () => {
 });
 
 test('persistence adapter advertises honest transaction capability', async () => {
-  const adapter = createPocketBasePersistenceAdapter();
+  const adapter = await createPocketBasePersistenceAdapter();
   expect(adapter.capabilities.transactions).toBe('none');
   expect((await adapter.health()).status).toBe('ok');
 });
