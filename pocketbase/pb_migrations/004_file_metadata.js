@@ -1,7 +1,32 @@
-// Generated from scripts/phase2/migrations.ts — file_metadata
 migrate((app) => {
-  // file_metadata: public_id, pb_record_id, locale, storage_provider, storage_key, filename, mime_type, size, checksum, access_classification, owner_public_id, created_at
-  // Exact PocketBase API payloads are applied by bun pb:migrate after adapter verification.
+  const fileMetadata = new Collection({
+    name: "file_metadata",
+    type: "base",
+    system: false,
+    fields: [
+      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
+      { name: "storage_provider", type: "select", required: true, values: ["local", "pocketbase"], maxSelect: 1 },
+      { name: "storage_key", type: "text", required: true, min: 1, max: 500 },
+      { name: "filename", type: "text", required: true, min: 1, max: 255 },
+      { name: "mime_type", type: "text", required: true, min: 1, max: 100 },
+      { name: "size", type: "number", required: true, min: 0 },
+      { name: "checksum", type: "text", required: false },
+      { name: "access_classification", type: "select", required: true, values: ["public", "member", "private"], maxSelect: 1 },
+      { name: "owner_public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "created_at", type: "date", required: true },
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_file_metadata_public_id ON file_metadata (public_id)",
+    ],
+    listRule: "@request.auth.id != \"\"",
+    viewRule: "@request.auth.id != \"\"",
+    createRule: "@request.auth.id != \"\"",
+    updateRule: "@request.auth.id != \"\"",
+    deleteRule: null,
+  });
+  app.save(fileMetadata);
 }, (app) => {
-  // rollback file_metadata
+  const coll = app.findCollectionByNameOrId("file_metadata");
+  if (coll) app.delete(coll);
 });

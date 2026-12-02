@@ -1,7 +1,32 @@
-// Generated from scripts/phase2/migrations.ts — document_revisions
 migrate((app) => {
-  // document_revisions: public_id, pb_record_id, locale, document, version, previous_state, new_state, rationale, actor_public_id, created_at
-  // Exact PocketBase API payloads are applied by bun pb:migrate after adapter verification.
+  const knowledgeDocuments = new Collection({
+    name: "knowledge_documents",
+    type: "base",
+    system: false,
+    fields: [
+      { name: "public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "locale", type: "select", required: true, values: ["id", "en", "ar"], maxSelect: 1 },
+      { name: "title", type: "text", required: true, min: 1, max: 300 },
+      { name: "slug", type: "text", required: true, min: 1, max: 200 },
+      { name: "content", type: "editor", required: true },
+      { name: "format", type: "select", required: true, values: ["markdown", "html", "plain"], maxSelect: 1 },
+      { name: "status", type: "select", required: true, values: ["draft", "review", "published", "archived"], maxSelect: 1 },
+      { name: "author_public_id", type: "text", required: true, min: 1, max: 100 },
+      { name: "published_at", type: "date", required: false },
+      { name: "tags", type: "json", required: false },
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_knowledge_documents_public_id ON knowledge_documents (public_id)",
+      "CREATE UNIQUE INDEX idx_knowledge_documents_slug_locale ON knowledge_documents (slug, locale)",
+    ],
+    listRule: "",
+    viewRule: "",
+    createRule: "@request.auth.id != \"\"",
+    updateRule: "@request.auth.id != \"\"",
+    deleteRule: null,
+  });
+  app.save(knowledgeDocuments);
 }, (app) => {
-  // rollback document_revisions
+  const coll = app.findCollectionByNameOrId("knowledge_documents");
+  if (coll) app.delete(coll);
 });
