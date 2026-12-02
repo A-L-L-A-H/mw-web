@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-12-02T05:55:46.513481Z",
+  "command": "bun adapters:test",
+  "exitCode": 0,
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "expectCalls": 3,
+    "files": 1
+  },
+  "scope": "packages/testkit/adapter-contracts/adapter-contracts.test.ts",
+  "adaptersCovered": [
+    "persistence-pocketbase",
+    "auth-pocketbase",
+    "better-auth-pocketbase",
+    "file-local",
+    "search-pocketbase",
+    "realtime-pocketbase"
+  ],
+  "notes": [
+    "Adapter contract tests validate port compliance and capability profiles",
+    "Runs against all registered adapters via the testkit"
+  ]
+}

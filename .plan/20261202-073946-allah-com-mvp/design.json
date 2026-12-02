@@ -1,0 +1,2377 @@
+{
+  "project": "A-L-L-A-H.COM MVP",
+  "version": "2.0.0",
+  "created": "2026-12-02T07:39:46Z",
+  "updated": "2026-12-02T03:35:00Z",
+  "relatedDocuments": {
+    "taskJson": ".plan/20261202-073946-allah-com-mvp/task.json",
+    "specJson": ".plan/20261202-073946-allah-com-mvp/spec.json",
+    "designJson": ".plan/20261202-073946-allah-com-mvp/design.json",
+    "ruleJson": ".plan/20261202-073946-allah-com-mvp/rule.json",
+    "adrJson": ".plan/20261202-073946-allah-com-mvp/adr.json",
+    "reportJson": ".plan/20261202-073946-allah-com-mvp/report.json",
+    "masterPrompt": ".plan/master-prompt.md"
+  },
+  "schemaVersion": "v2",
+  "designSystem": {
+    "identity": {
+      "specRefs": [
+        "SPEC-01",
+        "SPEC-19"
+      ],
+      "ruleRefs": [
+        "design-001",
+        "design-002"
+      ],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-010"
+      ],
+      "verification": "Assert brand and design identity strings.",
+      "designId": "DS-ID-01",
+      "name": "THE LIVING ATLAS",
+      "productBrand": "A-L-L-A-H.COM",
+      "statement": "Ontology-first editorial atlas: paper, ink, marginalia, cartography, evidence."
+    },
+    "dna": {
+      "specRefs": [
+        "SPEC-19",
+        "SPEC-01"
+      ],
+      "ruleRefs": [
+        "design-001",
+        "design-002",
+        "data-002"
+      ],
+      "adrRefs": [
+        "ADR-010"
+      ],
+      "verification": "Visual review against master-prompt Part 19.",
+      "designId": "DS-DNA-01",
+      "colorRoles": [
+        {
+          "name": "parchment",
+          "tokenRole": "surface"
+        },
+        {
+          "name": "antiqueIvory",
+          "tokenRole": "surfaceElevated"
+        },
+        {
+          "name": "deepCharcoal",
+          "tokenRole": "textPrimary"
+        },
+        {
+          "name": "vermilionRed",
+          "tokenRole": "accent"
+        },
+        {
+          "name": "mutedGold",
+          "tokenRole": "accentMuted"
+        },
+        {
+          "name": "inkBlack",
+          "tokenRole": "background (dark)"
+        },
+        {
+          "name": "sepiaText",
+          "tokenRole": "textSecondary"
+        },
+        {
+          "name": "agedPaper",
+          "tokenRole": "background (light/sepia)"
+        },
+        {
+          "name": "borderTone",
+          "tokenRole": "border"
+        }
+      ],
+      "typography": [
+        "editorialSerif",
+        "arabicNaskh",
+        "condensedLabels",
+        "monospacedReferenceMetadata"
+      ],
+      "visualElements": [
+        "handcraftedCartography",
+        "archivalCompositions",
+        "historicalEngraving",
+        "asymmetricLayouts",
+        "paperLayers",
+        "handDrawnLinework",
+        "ornamentalDividers",
+        "dropCaps",
+        "marginalia"
+      ],
+      "tokenRefs": [
+        "DS-TOK-01",
+        "DS-TOK-02",
+        "DS-TOK-04"
+      ]
+    },
+    "avoid": {
+      "specRefs": [
+        "SPEC-19",
+        "SPEC-27"
+      ],
+      "ruleRefs": [
+        "design-002",
+        "design-005",
+        "data-002",
+        "qual-005"
+      ],
+      "adrRefs": [
+        "ADR-010"
+      ],
+      "verification": "Run design review plus validator gate.",
+      "designId": "DS-AVOID-01",
+      "items": [
+        "Generic AI SaaS layouts",
+        "Generic gradient-heavy interfaces",
+        "Repetitive card grids used as default",
+        "Excessive rounded corners: functional elements capped at 4px (0/2/4); no pill, 8px, or 12px functional radii",
+        "Excessive glassmorphism",
+        "Generic icon grids",
+        "Fake metrics or counters",
+        "Fake community activity indicators",
+        "Large flattened AI-generated website screenshots",
+        "Standard dashboard templates across all workspaces",
+        "Material Design / Bootstrap defaults",
+        "Low-contrast text or UI boundaries: text >=4.5:1 and meaningful UI >=3:1 in every theme"
+      ],
+      "borderRadiusPolicy": "Functional maximum 4px; organic curvature only in replaceable decorative artwork.",
+      "contrastGovernance": "All pairs must satisfy DS-A11Y-01.contrastAudit under design-005 and ADR-010."
+    },
+    "tokens": [
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003",
+          "design-005",
+          "qual-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Resolve theme roles and confirm matching contrastAudit entries pass.",
+        "designId": "DS-TOK-01",
+        "name": "Semantic color roles",
+        "category": "color",
+        "valueSource": "designSystem.themes[*].palette",
+        "roles": [
+          "background",
+          "surface",
+          "surfaceElevated",
+          "textPrimary",
+          "textSecondary",
+          "textMuted",
+          "border",
+          "accent",
+          "accentMuted",
+          "onAccent"
+        ],
+        "constraints": [
+          "No hardcoded hex in components.",
+          "Text roles >=4.5:1.",
+          "UI boundary roles >=3:1."
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "i18n-002",
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-009",
+          "ADR-010"
+        ],
+        "verification": "Inspect token output for LTR and Arabic.",
+        "designId": "DS-TOK-02",
+        "name": "Typography",
+        "category": "typography",
+        "editorialSerif": {
+          "fontFamily": "'Crimson Pro', 'Georgia', serif",
+          "arabicFontFamily": "'Amiri', 'Noto Naskh Arabic', serif",
+          "scale": {
+            "display": "clamp(2.5rem, 5vw, 4rem)",
+            "headline": "clamp(1.75rem, 3vw, 2.5rem)",
+            "title": "clamp(1.25rem, 2vw, 1.5rem)",
+            "body": "1rem",
+            "bodyLarge": "1.125rem",
+            "caption": "0.875rem",
+            "metadata": "0.75rem"
+          },
+          "weights": {
+            "regular": 400,
+            "medium": 500,
+            "semibold": 600,
+            "bold": 700
+          }
+        },
+        "monospace": {
+          "fontFamily": "'JetBrains Mono', 'Fira Code', monospace",
+          "arabicFontFamily": "'JetBrains Mono', monospace",
+          "scale": {
+            "reference": "0.75rem",
+            "code": "0.875rem"
+          }
+        }
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Audit spacing values in rendered shells.",
+        "designId": "DS-TOK-03",
+        "name": "Spacing",
+        "category": "spacing",
+        "base": "8px",
+        "scale": [
+          0,
+          2,
+          4,
+          8,
+          12,
+          16,
+          24,
+          32,
+          48,
+          64,
+          96,
+          128
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-002",
+          "design-005",
+          "qual-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Grep for functional radii >4px; assert none.",
+        "designId": "DS-TOK-04",
+        "name": "Border radius (functional only)",
+        "category": "borderRadius",
+        "functionalMaxPx": 4,
+        "values": {
+          "none": "0",
+          "subtle": "2px",
+          "default": "4px",
+          "card": "4px"
+        },
+        "removedValues": [
+          {
+            "name": "organic",
+            "value": "12px",
+            "reason": "Contradicted design-002/design-005."
+          }
+        ],
+        "decorativePolicy": "Curves belong only to replaceable decorative artwork."
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-002"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Inspect paper layers; no gradients or glassmorphism.",
+        "designId": "DS-TOK-05",
+        "name": "Paper shadows",
+        "category": "shadow",
+        "values": {
+          "paper": "0 2px 8px rgba(26,26,26,0.08), 0 1px 3px rgba(26,26,26,0.06)",
+          "paperElevated": "0 8px 24px rgba(26,26,26,0.12), 0 4px 12px rgba(26,26,26,0.08)",
+          "ink": "0 1px 0 rgba(26,26,26,0.1)",
+          "vermilion": "0 2px 8px rgba(196,30,58,0.24)"
+        }
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "qual-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Emulate reduced motion; state feedback must remain.",
+        "designId": "DS-TOK-06",
+        "name": "Transitions",
+        "category": "transition",
+        "values": {
+          "fast": "120ms ease-out",
+          "default": "200ms ease-out",
+          "slow": "320ms ease-out",
+          "page": "400ms ease-out"
+        },
+        "reducedMotionOverride": {
+          "duration": "1ms",
+          "easing": "linear"
+        }
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render at every breakpoint without overflow.",
+        "designId": "DS-TOK-07",
+        "name": "Breakpoints",
+        "category": "breakpoint",
+        "values": {
+          "mobile": "320px",
+          "tablet": "768px",
+          "desktop": "1024px",
+          "wide": "1440px",
+          "ultrawide": "1920px"
+        }
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "qual-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Inspect modal/tooltip/toast stacking.",
+        "designId": "DS-TOK-08",
+        "name": "Z-index",
+        "category": "zIndex",
+        "values": {
+          "base": 0,
+          "dropdown": 100,
+          "sticky": 200,
+          "modal": 300,
+          "popover": 400,
+          "tooltip": 500,
+          "toast": 600
+        }
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "design-005",
+          "qual-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Keyboard-tab and verify focus ring >=3:1.",
+        "designId": "DS-TOK-09",
+        "name": "Focus ring",
+        "category": "focus",
+        "value": "2px solid var(--ds-accent); outline-offset: 2px",
+        "minContrast": "3:1 against adjacent surfaces",
+        "auditRef": "DS-A11Y-01.contrastAudit"
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "qual-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Set prefers-reduced-motion: reduce and confirm.",
+        "designId": "DS-TOK-10",
+        "name": "Reduced motion",
+        "category": "motion",
+        "value": "@media (prefers-reduced-motion: reduce) { animation-duration: 1ms; transition-duration: 1ms; scroll-behavior: auto; }"
+      }
+    ],
+    "primitives": [
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-002"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render PaperLayer variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-01",
+        "name": "PaperLayer",
+        "description": "Paper texture container with shadow and border",
+        "variants": [
+          "default",
+          "elevated",
+          "inset",
+          "bordered"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "i18n-002",
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render InkText variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-02",
+        "name": "InkText",
+        "description": "Editorial typography with Arabic support",
+        "variants": [
+          "display",
+          "headline",
+          "title",
+          "body",
+          "bodyLarge",
+          "caption",
+          "metadata"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render CondensedLabel variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-03",
+        "name": "CondensedLabel",
+        "description": "Uppercase tracking-wide label",
+        "variants": [
+          "default",
+          "vermilion",
+          "muted",
+          "inline"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render MonospaceRef variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-04",
+        "name": "MonospaceRef",
+        "description": "Monospaced reference metadata",
+        "variants": [
+          "default",
+          "inline",
+          "block"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render AsymmetricContainer variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-05",
+        "name": "AsymmetricContainer",
+        "description": "CSS Grid editorial asymmetry",
+        "variants": [
+          "twoThirdsOneThird",
+          "goldenRatio",
+          "ruleOfThirds",
+          "custom"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-002"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render HandDrawnDivider variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-06",
+        "name": "HandDrawnDivider",
+        "description": "Hand-drawn archival rule",
+        "variants": [
+          "short",
+          "medium",
+          "full",
+          "ornamental"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render DropCap variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-07",
+        "name": "DropCap",
+        "description": "Editorial drop cap",
+        "variants": [
+          "default",
+          "circled",
+          "parchment"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "i18n-002",
+          "design-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Marginalia variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-08",
+        "name": "Marginalia",
+        "description": "Side notes in margin",
+        "variants": [
+          "left",
+          "right",
+          "inline"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Button variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-09",
+        "name": "Button",
+        "description": "Primary action control",
+        "variants": [
+          "primary",
+          "secondary",
+          "tertiary",
+          "ghost",
+          "vermilion",
+          "outline",
+          "destructive"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "i18n-002",
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Input variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-10",
+        "name": "Input",
+        "description": "Paper aesthetic form input",
+        "variants": [
+          "default",
+          "textarea",
+          "search",
+          "select"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-002",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Card variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-11",
+        "name": "Card",
+        "description": "Paper-layer asymmetric card",
+        "variants": [
+          "default",
+          "featured",
+          "compact",
+          "editorial",
+          "interactive"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Table variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-12",
+        "name": "Table",
+        "description": "Data table with monospace metadata",
+        "variants": [
+          "default",
+          "compact",
+          "editorial",
+          "admin"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Modal variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-13",
+        "name": "Modal",
+        "description": "Paper-layer modal with focus trap",
+        "variants": [
+          "default",
+          "confirmation",
+          "form",
+          "fullscreen"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Tooltip variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-14",
+        "name": "Tooltip",
+        "description": "Parchment tooltip with hand-drawn arrow",
+        "variants": [
+          "default",
+          "rich",
+          "metadata"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Toast variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-15",
+        "name": "Toast",
+        "description": "Paper notification with auto-dismiss",
+        "variants": [
+          "info",
+          "success",
+          "warning",
+          "error",
+          "vermilion"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "authz-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Navigation variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-16",
+        "name": "Navigation",
+        "description": "Role-aware navigation with condensed labels",
+        "variants": [
+          "public",
+          "member",
+          "contributor",
+          "researcher",
+          "editorial",
+          "admin"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Breadcrumb variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-17",
+        "name": "Breadcrumb",
+        "description": "Editorial breadcrumb",
+        "variants": [
+          "default",
+          "condensed",
+          "withIcons"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-16"
+        ],
+        "ruleRefs": [
+          "i18n-002",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render SearchInput variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-18",
+        "name": "SearchInput",
+        "description": "Search input with monospace hint",
+        "variants": [
+          "default",
+          "compact",
+          "expanded"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-06",
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "arch-007",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Pagination variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-19",
+        "name": "Pagination",
+        "description": "Cursor/offset pagination",
+        "variants": [
+          "cursor",
+          "offset"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Avatar variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-20",
+        "name": "Avatar",
+        "description": "Avatar with fallback initials",
+        "variants": [
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "group"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Badge variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-21",
+        "name": "Badge",
+        "description": "Status badge",
+        "variants": [
+          "default",
+          "status",
+          "count",
+          "vermilion",
+          "gold",
+          "outline"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-002",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Tabs variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-22",
+        "name": "Tabs",
+        "description": "Editorial tabs with underline indicator",
+        "variants": [
+          "default",
+          "condensed",
+          "rounded",
+          "underline"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render Accordion variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-23",
+        "name": "Accordion",
+        "description": "Paper-layer accordion",
+        "variants": [
+          "default",
+          "bordered",
+          "elevated"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      },
+      {
+        "specRefs": [
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "qual-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render DataGrid variants in DS-SHOW-01; verify keyboard, RTL, focus, and contrast.",
+        "designId": "DS-PRM-24",
+        "name": "DataGrid",
+        "description": "Admin data grid with inline edit and filters",
+        "variants": [
+          "default",
+          "compact",
+          "editorial"
+        ],
+        "borderRadiusRef": "DS-TOK-04",
+        "rtlAware": true
+      }
+    ],
+    "patterns": [
+      {
+        "specRefs": [
+          "SPEC-11",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render ConceptCard variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-01",
+        "name": "ConceptCard",
+        "description": "Concept preview with definition excerpt, relationships, translation status",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "CondensedLabel",
+          "MonospaceRef",
+          "Badge"
+        ],
+        "variants": [
+          "default",
+          "featured",
+          "compact",
+          "graphNode"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-13",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-002"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render DocumentCard variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-02",
+        "name": "DocumentCard",
+        "description": "Document preview with source badges and concept tags",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "CondensedLabel",
+          "MonospaceRef",
+          "Badge",
+          "Button"
+        ],
+        "variants": [
+          "default",
+          "featured",
+          "compact",
+          "collectionItem"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-12",
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-003",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render ResearchCard variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-03",
+        "name": "ResearchCard",
+        "description": "Research project with question, evidence, status, contributors",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "CondensedLabel",
+          "MonospaceRef",
+          "Badge",
+          "Avatar"
+        ],
+        "variants": [
+          "default",
+          "featured",
+          "compact",
+          "workspace"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-13",
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render DiscussionThread variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-04",
+        "name": "DiscussionThread",
+        "description": "Threaded discussion with avatar and context link",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "MonospaceRef",
+          "Avatar",
+          "Button",
+          "CondensedLabel"
+        ],
+        "variants": [
+          "default",
+          "compact",
+          "nested"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-13",
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render ContributionProposal variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-05",
+        "name": "ContributionProposal",
+        "description": "Proposal with diff preview, status, reviewer, actions",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "CondensedLabel",
+          "MonospaceRef",
+          "Badge",
+          "Button",
+          "Avatar"
+        ],
+        "variants": [
+          "default",
+          "review",
+          "history"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-11",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-002"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render GraphVisualization variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-06",
+        "name": "GraphVisualization",
+        "description": "Graph with hand-drawn edges and paper nodes",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "CondensedLabel",
+          "MonospaceRef",
+          "HandDrawnDivider"
+        ],
+        "variants": [
+          "force",
+          "hierarchical",
+          "radial",
+          "minimap"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "i18n-002",
+          "design-001"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render ReadingExperience variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-07",
+        "name": "ReadingExperience",
+        "description": "Long-form reading with marginalia and drop caps",
+        "composedOf": [
+          "PaperLayer",
+          "InkText",
+          "DropCap",
+          "Marginalia",
+          "HandDrawnDivider",
+          "MonospaceRef"
+        ],
+        "variants": [
+          "default",
+          "translation",
+          "comparison",
+          "print"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render EditorialWorkspace variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-08",
+        "name": "EditorialWorkspace",
+        "description": "Split-pane navigation, content, inspector",
+        "composedOf": [
+          "AsymmetricContainer",
+          "Navigation",
+          "PaperLayer",
+          "InkText",
+          "Tabs",
+          "Input",
+          "Button"
+        ],
+        "variants": [
+          "document",
+          "ontology",
+          "translation",
+          "review"
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "authz-003",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render AdminDataView variants in DS-SHOW-01; verify composition, density, RTL, focus.",
+        "designId": "DS-PAT-09",
+        "name": "AdminDataView",
+        "description": "Admin data table with filters and detail drawer",
+        "composedOf": [
+          "DataGrid",
+          "PaperLayer",
+          "CondensedLabel",
+          "MonospaceRef",
+          "Badge",
+          "Button",
+          "Modal"
+        ],
+        "variants": [
+          "concepts",
+          "documents",
+          "users",
+          "proposals",
+          "audit"
+        ]
+      }
+    ],
+    "themes": [
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render roles and rerun contrastAudit.",
+        "designId": "DS-THM-01",
+        "name": "Light (Default)",
+        "mode": "light",
+        "editorialIntent": "Aged paper, charcoal ink, vermilion marginalia.",
+        "palette": {
+          "background": "#FDF8F0",
+          "surface": "#F5F0E8",
+          "surfaceElevated": "#FFFFFF",
+          "textPrimary": "#1A1A1A",
+          "textSecondary": "#3D342B",
+          "textMuted": "#6B5E52",
+          "border": "#92836F",
+          "accent": "#C41E3A",
+          "accentMuted": "#7A5B36",
+          "onAccent": "#FDF8F0"
+        },
+        "contrastAuditRef": "DS-A11Y-01.contrastAudit"
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render roles and rerun contrastAudit.",
+        "designId": "DS-THM-02",
+        "name": "Dark",
+        "mode": "dark",
+        "editorialIntent": "Ink-night paper, warm parchment text, vermilion-coral rubrication.",
+        "palette": {
+          "background": "#0D0D0D",
+          "surface": "#1A1A1A",
+          "surfaceElevated": "#242424",
+          "textPrimary": "#F5F0E8",
+          "textSecondary": "#E8E0D0",
+          "textMuted": "#A89B8A",
+          "border": "#8A7B6B",
+          "accent": "#EA5F72",
+          "accentMuted": "#C9A876",
+          "onAccent": "#0D0D0D"
+        },
+        "contrastAuditRef": "DS-A11Y-01.contrastAudit"
+      },
+      {
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-21"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-003",
+          "design-005"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render roles and rerun contrastAudit.",
+        "designId": "DS-THM-03",
+        "name": "Sepia (Reading Mode)",
+        "mode": "sepia",
+        "editorialIntent": "Warm reading paper, deep sepia ink.",
+        "palette": {
+          "background": "#FDF8F0",
+          "surface": "#F5EDE0",
+          "surfaceElevated": "#FFFEF8",
+          "textPrimary": "#2D261F",
+          "textSecondary": "#4A3F32",
+          "textMuted": "#6F5F4B",
+          "border": "#92836F",
+          "accent": "#A02838",
+          "accentMuted": "#76552F",
+          "onAccent": "#FFFEF8"
+        },
+        "contrastAuditRef": "DS-A11Y-01.contrastAudit"
+      }
+    ],
+    "accessibility": {
+      "specRefs": [
+        "SPEC-19",
+        "SPEC-21",
+        "SPEC-27"
+      ],
+      "ruleRefs": [
+        "design-003",
+        "design-005",
+        "qual-001",
+        "qual-005",
+        "i18n-002"
+      ],
+      "adrRefs": [
+        "ADR-010"
+      ],
+      "verification": "Run axe/Playwright and recompute contrastAudit with sRGB luminance.",
+      "designId": "DS-A11Y-01",
+      "policy": {
+        "normalTextMinRatio": "4.5:1",
+        "uiBoundaryMinRatio": "3:1",
+        "method": "WCAG 2.x sRGB luminance; pass before rounding."
+      },
+      "focusVisible": "Accent outline, 2px offset, >=3:1.",
+      "reducedMotion": "Respect prefers-reduced-motion via DS-TOK-10.",
+      "screenReader": "Semantic HTML, ARIA, live regions, SVG names.",
+      "keyboardNavigation": "Full keyboard support, skip links, visible focus.",
+      "rtl": "Logical properties, mirrored layouts, Arabic fonts via DS-TOK-02.",
+      "colorBlind": "Never color-only; text, shape, or pattern carries status.",
+      "contrastAudit": [
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textPrimary on background",
+          "foreground": "#1A1A1A",
+          "background": "#FDF8F0",
+          "ratioMeasured": 16.46,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textSecondary on background",
+          "foreground": "#3D342B",
+          "background": "#FDF8F0",
+          "ratioMeasured": 11.52,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textMuted on background",
+          "foreground": "#6B5E52",
+          "background": "#FDF8F0",
+          "ratioMeasured": 5.93,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: accent on background",
+          "foreground": "#C41E3A",
+          "background": "#FDF8F0",
+          "ratioMeasured": 5.53,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: accentMuted on background",
+          "foreground": "#7A5B36",
+          "background": "#FDF8F0",
+          "ratioMeasured": 5.88,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textPrimary on surface",
+          "foreground": "#1A1A1A",
+          "background": "#F5F0E8",
+          "ratioMeasured": 15.34,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textSecondary on surface",
+          "foreground": "#3D342B",
+          "background": "#F5F0E8",
+          "ratioMeasured": 10.73,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textMuted on surface",
+          "foreground": "#6B5E52",
+          "background": "#F5F0E8",
+          "ratioMeasured": 5.53,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: accent on surface",
+          "foreground": "#C41E3A",
+          "background": "#F5F0E8",
+          "ratioMeasured": 5.15,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: accentMuted on surface",
+          "foreground": "#7A5B36",
+          "background": "#F5F0E8",
+          "ratioMeasured": 5.48,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textPrimary on surfaceElevated",
+          "foreground": "#1A1A1A",
+          "background": "#FFFFFF",
+          "ratioMeasured": 17.4,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textSecondary on surfaceElevated",
+          "foreground": "#3D342B",
+          "background": "#FFFFFF",
+          "ratioMeasured": 12.18,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: textMuted on surfaceElevated",
+          "foreground": "#6B5E52",
+          "background": "#FFFFFF",
+          "ratioMeasured": 6.27,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: accent on surfaceElevated",
+          "foreground": "#C41E3A",
+          "background": "#FFFFFF",
+          "ratioMeasured": 5.84,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: accentMuted on surfaceElevated",
+          "foreground": "#7A5B36",
+          "background": "#FFFFFF",
+          "ratioMeasured": 6.22,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "text: onAccent on accent",
+          "foreground": "#FDF8F0",
+          "background": "#C41E3A",
+          "ratioMeasured": 5.53,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "ui boundary: border on background",
+          "foreground": "#92836F",
+          "background": "#FDF8F0",
+          "ratioMeasured": 3.49,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "ui boundary: accent focus ring on background",
+          "foreground": "#C41E3A",
+          "background": "#FDF8F0",
+          "ratioMeasured": 5.53,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "ui boundary: border on surface",
+          "foreground": "#92836F",
+          "background": "#F5F0E8",
+          "ratioMeasured": 3.25,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "ui boundary: accent focus ring on surface",
+          "foreground": "#C41E3A",
+          "background": "#F5F0E8",
+          "ratioMeasured": 5.15,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "ui boundary: border on surfaceElevated",
+          "foreground": "#92836F",
+          "background": "#FFFFFF",
+          "ratioMeasured": 3.69,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Light (Default)",
+          "pair": "ui boundary: accent focus ring on surfaceElevated",
+          "foreground": "#C41E3A",
+          "background": "#FFFFFF",
+          "ratioMeasured": 5.84,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textPrimary on background",
+          "foreground": "#F5F0E8",
+          "background": "#0D0D0D",
+          "ratioMeasured": 17.13,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textSecondary on background",
+          "foreground": "#E8E0D0",
+          "background": "#0D0D0D",
+          "ratioMeasured": 14.81,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textMuted on background",
+          "foreground": "#A89B8A",
+          "background": "#0D0D0D",
+          "ratioMeasured": 7.15,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: accent on background",
+          "foreground": "#EA5F72",
+          "background": "#0D0D0D",
+          "ratioMeasured": 5.9,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: accentMuted on background",
+          "foreground": "#C9A876",
+          "background": "#0D0D0D",
+          "ratioMeasured": 8.65,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textPrimary on surface",
+          "foreground": "#F5F0E8",
+          "background": "#1A1A1A",
+          "ratioMeasured": 15.34,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textSecondary on surface",
+          "foreground": "#E8E0D0",
+          "background": "#1A1A1A",
+          "ratioMeasured": 13.26,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textMuted on surface",
+          "foreground": "#A89B8A",
+          "background": "#1A1A1A",
+          "ratioMeasured": 6.4,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: accent on surface",
+          "foreground": "#EA5F72",
+          "background": "#1A1A1A",
+          "ratioMeasured": 5.29,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: accentMuted on surface",
+          "foreground": "#C9A876",
+          "background": "#1A1A1A",
+          "ratioMeasured": 7.75,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textPrimary on surfaceElevated",
+          "foreground": "#F5F0E8",
+          "background": "#242424",
+          "ratioMeasured": 13.68,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textSecondary on surfaceElevated",
+          "foreground": "#E8E0D0",
+          "background": "#242424",
+          "ratioMeasured": 11.83,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: textMuted on surfaceElevated",
+          "foreground": "#A89B8A",
+          "background": "#242424",
+          "ratioMeasured": 5.71,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: accent on surfaceElevated",
+          "foreground": "#EA5F72",
+          "background": "#242424",
+          "ratioMeasured": 4.71,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: accentMuted on surfaceElevated",
+          "foreground": "#C9A876",
+          "background": "#242424",
+          "ratioMeasured": 6.91,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "text: onAccent on accent",
+          "foreground": "#0D0D0D",
+          "background": "#EA5F72",
+          "ratioMeasured": 5.9,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "ui boundary: border on background",
+          "foreground": "#8A7B6B",
+          "background": "#0D0D0D",
+          "ratioMeasured": 4.74,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "ui boundary: accent focus ring on background",
+          "foreground": "#EA5F72",
+          "background": "#0D0D0D",
+          "ratioMeasured": 5.9,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "ui boundary: border on surface",
+          "foreground": "#8A7B6B",
+          "background": "#1A1A1A",
+          "ratioMeasured": 4.25,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "ui boundary: accent focus ring on surface",
+          "foreground": "#EA5F72",
+          "background": "#1A1A1A",
+          "ratioMeasured": 5.29,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "ui boundary: border on surfaceElevated",
+          "foreground": "#8A7B6B",
+          "background": "#242424",
+          "ratioMeasured": 3.79,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Dark",
+          "pair": "ui boundary: accent focus ring on surfaceElevated",
+          "foreground": "#EA5F72",
+          "background": "#242424",
+          "ratioMeasured": 4.71,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textPrimary on background",
+          "foreground": "#2D261F",
+          "background": "#FDF8F0",
+          "ratioMeasured": 14.1,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textSecondary on background",
+          "foreground": "#4A3F32",
+          "background": "#FDF8F0",
+          "ratioMeasured": 9.7,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textMuted on background",
+          "foreground": "#6F5F4B",
+          "background": "#FDF8F0",
+          "ratioMeasured": 5.82,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: accent on background",
+          "foreground": "#A02838",
+          "background": "#FDF8F0",
+          "ratioMeasured": 6.96,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: accentMuted on background",
+          "foreground": "#76552F",
+          "background": "#FDF8F0",
+          "ratioMeasured": 6.38,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textPrimary on surface",
+          "foreground": "#2D261F",
+          "background": "#F5EDE0",
+          "ratioMeasured": 12.83,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textSecondary on surface",
+          "foreground": "#4A3F32",
+          "background": "#F5EDE0",
+          "ratioMeasured": 8.82,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textMuted on surface",
+          "foreground": "#6F5F4B",
+          "background": "#F5EDE0",
+          "ratioMeasured": 5.29,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: accent on surface",
+          "foreground": "#A02838",
+          "background": "#F5EDE0",
+          "ratioMeasured": 6.33,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: accentMuted on surface",
+          "foreground": "#76552F",
+          "background": "#F5EDE0",
+          "ratioMeasured": 5.81,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textPrimary on surfaceElevated",
+          "foreground": "#2D261F",
+          "background": "#FFFEF8",
+          "ratioMeasured": 14.76,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textSecondary on surfaceElevated",
+          "foreground": "#4A3F32",
+          "background": "#FFFEF8",
+          "ratioMeasured": 10.15,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: textMuted on surfaceElevated",
+          "foreground": "#6F5F4B",
+          "background": "#FFFEF8",
+          "ratioMeasured": 6.09,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: accent on surfaceElevated",
+          "foreground": "#A02838",
+          "background": "#FFFEF8",
+          "ratioMeasured": 7.28,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: accentMuted on surfaceElevated",
+          "foreground": "#76552F",
+          "background": "#FFFEF8",
+          "ratioMeasured": 6.68,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "text: onAccent on accent",
+          "foreground": "#FFFEF8",
+          "background": "#A02838",
+          "ratioMeasured": 7.28,
+          "required": "4.5:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "ui boundary: border on background",
+          "foreground": "#92836F",
+          "background": "#FDF8F0",
+          "ratioMeasured": 3.49,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "ui boundary: accent focus ring on background",
+          "foreground": "#A02838",
+          "background": "#FDF8F0",
+          "ratioMeasured": 6.96,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "ui boundary: border on surface",
+          "foreground": "#92836F",
+          "background": "#F5EDE0",
+          "ratioMeasured": 3.17,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "ui boundary: accent focus ring on surface",
+          "foreground": "#A02838",
+          "background": "#F5EDE0",
+          "ratioMeasured": 6.33,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "ui boundary: border on surfaceElevated",
+          "foreground": "#92836F",
+          "background": "#FFFEF8",
+          "ratioMeasured": 3.65,
+          "required": "3:1",
+          "pass": true
+        },
+        {
+          "theme": "Sepia (Reading Mode)",
+          "pair": "ui boundary: accent focus ring on surfaceElevated",
+          "foreground": "#A02838",
+          "background": "#FFFEF8",
+          "ratioMeasured": 7.28,
+          "required": "3:1",
+          "pass": true
+        }
+      ]
+    },
+    "componentShowcase": {
+      "specRefs": [
+        "SPEC-04",
+        "SPEC-18",
+        "SPEC-19",
+        "SPEC-27"
+      ],
+      "ruleRefs": [
+        "design-001",
+        "design-003",
+        "design-004",
+        "arch-009",
+        "qual-001"
+      ],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-010"
+      ],
+      "verification": "Verify module exists at the declared path and renders all showcase pages.",
+      "designId": "DS-SHOW-01",
+      "path": "apps/web/src/modules/design-system-showcase",
+      "strategy": "In-app module instead of Storybook dependency.",
+      "pages": [
+        "Tokens",
+        "Primitives",
+        "Patterns",
+        "Themes",
+        "RTL",
+        "Accessibility",
+        "Responsive"
+      ],
+      "specSideRequirement": "SPEC-04/SPEC-18 must declare this path; design side declares only the module path."
+    },
+    "workspaces": [
+      {
+        "specRefs": [
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-001",
+          "design-004"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render publicEditorialShell mobile→ultrawide and LTR/RTL; reject generic dashboard templates.",
+        "designId": "DS-WS-01",
+        "name": "publicEditorialShell",
+        "layout": "Asymmetric editorial grid with hero and featured sections",
+        "navigation": "Public navigation with search, locale switcher, auth entry",
+        "density": "Spacious, reading-first, generous margins",
+        "constraints": [
+          "Keep THE LIVING ATLAS identity.",
+          "Do not flatten every workspace into the same dashboard template."
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render memberShell mobile→ultrawide and LTR/RTL; reject generic dashboard templates.",
+        "designId": "DS-WS-02",
+        "name": "memberShell",
+        "layout": "Two-column navigation rail + content + activity feed",
+        "navigation": "Profile, contributions, collections, discussions",
+        "density": "Comfortable, personalized",
+        "constraints": [
+          "Keep THE LIVING ATLAS identity.",
+          "Do not flatten every workspace into the same dashboard template."
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-12",
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render researchShell mobile→ultrawide and LTR/RTL; reject generic dashboard templates.",
+        "designId": "DS-WS-03",
+        "name": "researchShell",
+        "layout": "Three-panel project navigator + workspace + evidence inspector",
+        "navigation": "Projects, questions, sources, concepts",
+        "density": "Information-dense, evidence-focused",
+        "constraints": [
+          "Keep THE LIVING ATLAS identity.",
+          "Do not flatten every workspace into the same dashboard template."
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "design-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render editorialShell mobile→ultrawide and LTR/RTL; reject generic dashboard templates.",
+        "designId": "DS-WS-04",
+        "name": "editorialShell",
+        "layout": "Split-pane sidebar + editor + inspector",
+        "navigation": "Content, ontology, translations, review queue",
+        "density": "Tool-rich, keyboard-centric",
+        "constraints": [
+          "Keep THE LIVING ATLAS identity.",
+          "Do not flatten every workspace into the same dashboard template."
+        ]
+      },
+      {
+        "specRefs": [
+          "SPEC-18"
+        ],
+        "ruleRefs": [
+          "design-004",
+          "authz-003"
+        ],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "verification": "Render adminShell mobile→ultrawide and LTR/RTL; reject generic dashboard templates.",
+        "designId": "DS-WS-05",
+        "name": "adminShell",
+        "layout": "Compact sidebar + data grid + detail drawer + top bar",
+        "navigation": "Sections, compact labels, search",
+        "density": "Maximum information density",
+        "constraints": [
+          "Keep THE LIVING ATLAS identity.",
+          "Do not flatten every workspace into the same dashboard template."
+        ]
+      }
+    ],
+    "replaceableArtwork": {
+      "specRefs": [
+        "SPEC-19",
+        "SPEC-23",
+        "SPEC-28"
+      ],
+      "ruleRefs": [
+        "design-001",
+        "design-002",
+        "data-002",
+        "qual-001"
+      ],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-010"
+      ],
+      "verification": "Verify local replaceable assets; no stock hero screenshots, hotlinks, fake metrics, or unlabeled AI page images.",
+      "designId": "DS-DNA-01",
+      "idNote": "Artwork policy is a facet of canonical DS-DNA-01; no separate artwork ID invented.",
+      "policy": {
+        "svg": "Prefer local/inline SVG for cartography, dividers, arrows, engraving; stable semantic IDs/classes allow swapping.",
+        "artwork": "Use original/project-owned artwork in design/artwork; document source/license.",
+        "textures": "Use CSS or local SVG paper grain in design/textures; no flattened page screenshots.",
+        "illustrations": "Use restrained engraving-style line art in design/illustrations; no generic icon grids or stock packs.",
+        "replacementRule": "Replace only at the same semantic slot with equivalent accessible name, contrast, and layout bounds.",
+        "accessibility": "Informative SVG needs an accessible name; decorative texture must not reduce contrast below DS-A11Y-01."
+      }
+    }
+  },
+  "coverage": {
+    "designSystemCategories": 11,
+    "designSystemCategoryNames": [
+      "identity",
+      "dna",
+      "avoid",
+      "tokens",
+      "primitives",
+      "patterns",
+      "themes",
+      "accessibility",
+      "componentShowcase",
+      "workspaces",
+      "replaceableArtwork"
+    ],
+    "tokenObjects": 10,
+    "primitiveObjects": 24,
+    "patternObjects": 9,
+    "themeObjects": 3,
+    "workspaceObjects": 5,
+    "replaceableArtworkObjects": 1,
+    "contrastAuditEntries": 66,
+    "contrastTextEntries": 48,
+    "contrastUiBoundaryEntries": 18,
+    "itemsCheckedForRequiredFields": 57,
+    "missingRequiredFieldCount": 0,
+    "invalidCrossReferenceCount": 0,
+    "relatedDocumentsDeclared": 7,
+    "relatedJsonDocumentsDeclared": 6,
+    "designIdSequences": {
+      "singletons": [
+        "DS-ID-01",
+        "DS-DNA-01",
+        "DS-AVOID-01",
+        "DS-A11Y-01",
+        "DS-SHOW-01"
+      ],
+      "tokens": [
+        "DS-TOK-01",
+        "DS-TOK-02",
+        "DS-TOK-03",
+        "DS-TOK-04",
+        "DS-TOK-05",
+        "DS-TOK-06",
+        "DS-TOK-07",
+        "DS-TOK-08",
+        "DS-TOK-09",
+        "DS-TOK-10"
+      ],
+      "primitives": [
+        "DS-PRM-01",
+        "DS-PRM-02",
+        "DS-PRM-03",
+        "DS-PRM-04",
+        "DS-PRM-05",
+        "DS-PRM-06",
+        "DS-PRM-07",
+        "DS-PRM-08",
+        "DS-PRM-09",
+        "DS-PRM-10",
+        "DS-PRM-11",
+        "DS-PRM-12",
+        "DS-PRM-13",
+        "DS-PRM-14",
+        "DS-PRM-15",
+        "DS-PRM-16",
+        "DS-PRM-17",
+        "DS-PRM-18",
+        "DS-PRM-19",
+        "DS-PRM-20",
+        "DS-PRM-21",
+        "DS-PRM-22",
+        "DS-PRM-23",
+        "DS-PRM-24"
+      ],
+      "patterns": [
+        "DS-PAT-01",
+        "DS-PAT-02",
+        "DS-PAT-03",
+        "DS-PAT-04",
+        "DS-PAT-05",
+        "DS-PAT-06",
+        "DS-PAT-07",
+        "DS-PAT-08",
+        "DS-PAT-09"
+      ],
+      "themes": [
+        "DS-THM-01",
+        "DS-THM-02",
+        "DS-THM-03"
+      ],
+      "workspaces": [
+        "DS-WS-01",
+        "DS-WS-02",
+        "DS-WS-03",
+        "DS-WS-04",
+        "DS-WS-05"
+      ]
+    }
+  },
+  "integrity": {
+    "brand": {
+      "value": "A-L-L-A-H.COM",
+      "typoRemoved": true
+    },
+    "schemaVersion": "v2",
+    "masterPromptPath": ".plan/master-prompt.md",
+    "relatedDocuments": {
+      "jsonCount": 6,
+      "masterPromptCount": 1,
+      "declaredPathsCanonical": true
+    },
+    "borderRadiusGovernance": {
+      "functionalMaxPx": 4,
+      "allowedTokens": [
+        "none:0",
+        "subtle:2px",
+        "default:4px",
+        "card:4px"
+      ],
+      "removed": [
+        "organic:12px",
+        "Tabs capsule variant"
+      ],
+      "tabsReplacement": "rounded via DS-TOK-04",
+      "ruleRefs": [
+        "design-002",
+        "design-005"
+      ],
+      "adrRef": "ADR-010"
+    },
+    "contrastGovernance": {
+      "method": "WCAG 2.x sRGB relative luminance; full-precision pass before 2-decimal display rounding",
+      "textMinRatio": 4.5,
+      "uiBoundaryMinRatio": 3,
+      "measuredEntries": 66,
+      "passingEntries": 66,
+      "failingEntries": 0,
+      "minTextRatioMeasured": 4.71,
+      "minUiBoundaryRatioMeasured": 3.17,
+      "ruleRefs": [
+        "design-003",
+        "design-005"
+      ],
+      "adrRef": "ADR-010"
+    },
+    "crossReferencePolicy": {
+      "specIdRange": "SPEC-01..SPEC-29 (master-prompt Parts 1..29)",
+      "ruleIdSource": "rule.json v2 canonical IDs plus sec-001..004",
+      "adrIdRange": "ADR-001..ADR-012",
+      "refsCheckedBeforeWrite": true,
+      "invalidCrossReferenceCount": 0,
+      "note": "adr.json is declared as a sibling-owned deliverable; design side declares the path but does not validate that file."
+    },
+    "componentShowcase": {
+      "path": "apps/web/src/modules/design-system-showcase",
+      "specOwnerResponsibility": "SPEC-04 and SPEC-18 must declare the same path; design side declares only its module path."
+    },
+    "verificationCommands": [
+      "node -e \"JSON.parse(require('fs').readFileSync('.plan/20261202-073946-allah-com-mvp/design.json','utf8'))\"",
+      "node -e \"const a=JSON.parse(require('fs').readFileSync('.plan/20261202-073946-allah-com-mvp/design.json','utf8')).designSystem.accessibility.contrastAudit;if(a.some(x=>!x.pass))process.exit(1);console.log(a.length+' contrast entries pass')\""
+    ]
+  }
+}

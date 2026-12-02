@@ -1,0 +1,30 @@
+{
+  "capturedAt": "2026-12-02T06:10:36.001892Z",
+  "command": "bunx turbo run build",
+  "exitCode": 0,
+  "summary": {
+    "tasksSuccessful": 2,
+    "tasksTotal": 2,
+    "cached": 1,
+    "time": "11.863s"
+  },
+  "artifacts": {
+    "web": {
+      "localizedRoutes": [
+        "/id",
+        "/en",
+        "/ar"
+      ],
+      "generation": "SSG generateStaticParams",
+      "firstLoadJs": "103 kB"
+    },
+    "api": {
+      "status": "built"
+    }
+  },
+  "notes": [
+    "Local production build verified successfully",
+    "Not a deployment -- no production change",
+    "No CI verification performed"
+  ]
+}

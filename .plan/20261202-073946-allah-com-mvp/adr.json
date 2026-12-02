@@ -1,0 +1,554 @@
+{
+  "project": "A-L-L-A-H.COM MVP",
+  "version": "2.0.0",
+  "created": "2026-12-02T07:39:46Z",
+  "updated": "2026-12-02T07:39:46Z",
+  "relatedDocuments": {
+    "taskJson": ".plan/20261202-073946-allah-com-mvp/task.json",
+    "specJson": ".plan/20261202-073946-allah-com-mvp/spec.json",
+    "designJson": ".plan/20261202-073946-allah-com-mvp/design.json",
+    "ruleJson": ".plan/20261202-073946-allah-com-mvp/rule.json",
+    "reportJson": ".plan/20261202-073946-allah-com-mvp/report.json",
+    "masterPrompt": ".plan/master-prompt.md"
+  },
+  "schemaVersion": "v2",
+  "summary": {
+    "totalDecisions": 12,
+    "accepted": 12,
+    "statusBreakdown": {
+      "accepted": 12
+    },
+    "note": "totalDecisions is computed as decisions.length and must equal 12; IDs are exactly ADR-001 through ADR-012."
+  },
+  "decisions": [
+    {
+      "adrId": "ADR-001",
+      "title": "Monorepo & App Boundary",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "The platform needs a public editorial website, a central application API, and a persistence service. Without a fixed unit boundary, web code could call PocketBase directly and the modular-monolith discipline would collapse into vendor-coupled UI code.",
+      "decision": "Adopt a Bun Workspaces + Turborepo monorepo with three deployable units: apps/web (Next.js App Router), apps/api (Bun + Hono), and infra/pocketbase. The first coherent slice is a modular monolith with explicit internal contracts, not microservices. apps/web communicates only with apps/api through typed Zod contracts; apps/api is the sole owner of persistence access.",
+      "consequences": {
+        "positive": [
+          "One API boundary simplifies authentication, policy enforcement, and observability",
+          "Persistence provider can be replaced without touching the web application",
+          "Avoids premature distributed-systems cost at MVP scale"
+        ],
+        "negative": [
+          "apps/api is a single point of failure until measured scale justifies splitting",
+          "Requires lint-enforced boundary discipline to prevent drift"
+        ]
+      },
+      "alternatives": [
+        "Single Next.js app with API routes (rejected: couples UI to server and blurs the policy boundary)",
+        "Microservices per domain from day one (rejected: unjustified operational cost)"
+      ],
+      "specRefs": [
+        "SPEC-02",
+        "SPEC-03",
+        "SPEC-04",
+        "SPEC-20"
+      ],
+      "ruleRefs": [
+        "arch-001",
+        "arch-004",
+        "arch-005"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-002",
+        "ADR-005"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 2 — APPLICATION STRATEGY",
+        "master-prompt.md#PART 3 — OVERALL ARCHITECTURE",
+        "master-prompt.md#PART 4 — FINAL MONOREPO STRUCTURE"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-002",
+      "title": "Universal Adapter & Capability Honesty",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "Persistence must be portable, but the PocketBase REST API cannot guarantee general multi-record transactions, advanced full-text search, realtime, atomic upsert, or optimistic concurrency. Declaring unsupported capabilities would cause silent integrity failures.",
+      "decision": "Define domain repository ports in packages/ports and implement PocketBase adapters in packages/adapters. Every adapter publishes a typed capability profile reflecting actual provider behavior. Unsupported operations return an explicit unsupported-operation error or a designed fallback; never simulate ACID, cursor, upsert, or optimistic-concurrency semantics that the provider cannot guarantee. An adapter is registered only after passing the shared conformance suite.",
+      "consequences": {
+        "positive": [
+          "Provider switching becomes a bounded adapter-and-conformance task",
+          "Unsupported capabilities fail loudly instead of silently degrading",
+          "One reusable suite protects future PostgreSQL and other adapters"
+        ],
+        "negative": [
+          "More mapping and indirection code than direct SDK usage",
+          "Some provider-specific performance features are intentionally not exposed"
+        ]
+      },
+      "alternatives": [
+        "Use the PocketBase SDK directly in application services (rejected: vendor lock-in)",
+        "Adopt a generic ORM abstraction (rejected: hides real capability differences)"
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-22"
+      ],
+      "ruleRefs": [
+        "arch-002",
+        "arch-003",
+        "arch-007",
+        "qual-004"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-001",
+        "ADR-003",
+        "ADR-004",
+        "ADR-011"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 6 — UNIVERSAL ADAPTER ARCHITECTURE",
+        "master-prompt.md#PART 6.2 — ADAPTER REGISTRY",
+        "master-prompt.md#PART 6.3 — CAPABILITY PROFILES",
+        "master-prompt.md#PART 22 — DATABASE PORTABILITY TEST SYSTEM"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-003",
+      "title": "Stable Public ID vs PocketBase Record ID",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "PocketBase assigns internal record IDs that are provider-specific and not guaranteed stable across export/import or provider migration. Public URLs and ontology relationships must remain stable across those events.",
+      "decision": "Generate public identifiers in the application (ULID or UUID) as the canonical domain identity. PocketBase internal record IDs are stored only in adapter mappings and never exposed in APIs, URLs, domain DTOs, or contracts. Provider export/import preserves public IDs, revisions, provenance, translations, and file metadata.",
+      "consequences": {
+        "positive": [
+          "URLs and relationships survive provider switches unchanged",
+          "Export/import is deterministic and identity-safe"
+        ],
+        "negative": [
+          "Adapters need an extra public-to-internal mapping lookup",
+          "Any pre-existing records require a public-ID backfill migration"
+        ]
+      },
+      "alternatives": [
+        "Expose PocketBase record IDs publicly (rejected: vendor lock-in and instability)",
+        "Use slugs as the primary identity (rejected: slugs are localized and mutable)"
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-07"
+      ],
+      "ruleRefs": [
+        "arch-002",
+        "arch-006"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-002",
+        "ADR-006"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 6.5 — STABLE IDENTIFIERS",
+        "master-prompt.md#PART 7 — POCKETBASE FIRST IMPLEMENTATION"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-004",
+      "title": "Non-Transactional Compensation Strategy",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "Signup writes across auth_users, auth_accounts, member_profiles, and user_roles. PocketBase REST does not provide a general transaction boundary, so a partial failure could leave an unusable identity or orphaned role records.",
+      "decision": "Treat signup and other multi-write flows as explicit sagas: idempotent commands with deterministic identifiers, a persisted operation state, compensating cleanup when safe, bounded and explicit retry behavior, and consistency tests. Never claim rollback unless actually guaranteed. A future transaction-capable provider may expose an optional transaction port; do not force identical semantics on every provider.",
+      "consequences": {
+        "positive": [
+          "Partial signup failures are detectable, attributable, and cleanable",
+          "Honest semantics prevent false integrity claims"
+        ],
+        "negative": [
+          "More application code than a single database transaction",
+          "Every multi-write flow needs explicit compensation tests"
+        ]
+      },
+      "alternatives": [
+        "Assume PocketBase provides transactions (rejected: not guaranteed)",
+        "Skip compensation and accept orphan records (rejected: unacceptable integrity risk)"
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-08",
+        "SPEC-09"
+      ],
+      "ruleRefs": [
+        "auth-004",
+        "data-003",
+        "qual-003"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-002",
+        "ADR-005",
+        "ADR-008"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 6.4 — TRANSACTION STRATEGY",
+        "master-prompt.md#PART 8 — AUTHENTICATION FOUNDATION"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-005",
+      "title": "Better Auth Custom PB Adapter & Same-Origin Session Cookie",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "Better Auth needs a database adapter, while PocketBase has its own stateless auth and `_superusers` infrastructure identities. Using PocketBase built-in auth as the application session would mix infrastructure identity with application membership, and credentials must never reach the browser bundle.",
+      "decision": "Implement packages/adapters/better-auth-pocketbase as a custom database adapter configured with non-transactional semantics where required. apps/api owns Better Auth and the session cookie: HttpOnly, Secure in production, SameSite=Lax/Strict, restricted path/domain, appropriate expiry, plus CSRF and origin checks on unsafe methods. apps/web reaches auth through the same-origin /api/auth/* proxy; no wildcard credentialed CORS.",
+      "consequences": {
+        "positive": [
+          "Session semantics are provider-independent and server-controlled",
+          "Secrets stay server-side; CSRF and origin protections are explicit"
+        ],
+        "negative": [
+          "The custom adapter must be maintained against Better Auth API changes",
+          "Same-origin proxy is a deployment requirement"
+        ]
+      },
+      "alternatives": [
+        "PocketBase built-in auth as the primary session (rejected: infrastructure/application identity confusion)",
+        "Cross-origin API with credentialed CORS (rejected: weakened security posture)"
+      ],
+      "specRefs": [
+        "SPEC-08",
+        "SPEC-09",
+        "SPEC-20",
+        "SPEC-21"
+      ],
+      "ruleRefs": [
+        "auth-001",
+        "auth-002",
+        "auth-003",
+        "auth-004"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-004",
+        "ADR-008",
+        "ADR-012"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 8 — AUTHENTICATION FOUNDATION",
+        "master-prompt.md#PART 8.2 — CUSTOM DATABASE ADAPTER",
+        "master-prompt.md#PART 8.3 — SESSION SECURITY",
+        "master-prompt.md#PART 20 — API DESIGN"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-006",
+      "title": "Extended Schema Resolution",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "The 34-collection base schema covers core records but leaves unresolved storage for taxonomies/classifications, canonical file metadata, the knowledge-integrity distinctions (claim, evidence, interpretation, hypothesis, conclusion, revisions), research groups, moderation reports/actions, and a proposal-type decision.",
+      "decision": "Extend the schema explicitly with versioned migrations: ontology and taxonomy/classification collections; a canonical file_metadata collection independent of provider URLs; separate research_claims, research_interpretations, research_hypotheses, research_conclusions with a research_revisions trail; document_revisions; research_groups; moderation_reports and moderation_actions; and a typed proposal_type field on contribution_proposals. Do not collapse these into a generic JSON collection.",
+      "consequences": {
+        "positive": [
+          "Source/provenance distinctions are structurally enforced rather than textual",
+          "File metadata survives storage-provider migration"
+        ],
+        "negative": [
+          "More collections and migrations to maintain",
+          "Schema changes require coordinated adapter mapping updates"
+        ]
+      },
+      "alternatives": [
+        "One generic JSON collection for all extras (rejected: destroys queryability and integrity)",
+        "Defer all extensions until after MVP (rejected: blocks ontology and research-integrity requirements)"
+      ],
+      "specRefs": [
+        "SPEC-07",
+        "SPEC-10",
+        "SPEC-11",
+        "SPEC-12",
+        "SPEC-13"
+      ],
+      "ruleRefs": [
+        "data-001",
+        "data-002",
+        "data-003",
+        "data-004",
+        "i18n-005",
+        "ops-004"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-003",
+        "ADR-009"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 7.2 — POCKETBASE SCHEMA",
+        "master-prompt.md#PART 10 — DOMAIN ARCHITECTURE",
+        "master-prompt.md#PART 11 — ONTOLOGY FOUNDATION",
+        "master-prompt.md#PART 12 — KNOWLEDGE, SOURCE AND RESEARCH INTEGRITY",
+        "master-prompt.md#PART 13 — COMMUNITY GOVERNANCE"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-007",
+      "title": "Canonical Env Var Naming",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "master-prompt PART 6.2 configures PERSISTENCE_PROVIDER (legacy/deprecated) while PART 24 requires DATABASE_PROVIDER (canonical). Two names for one setting would create divergent provider selection; this ADR resolves the conflict by deprecating PERSISTENCE_PROVIDER as a legacy alias and declaring DATABASE_PROVIDER the only canonical environment variable.",
+      "decision": "DATABASE_PROVIDER is the single canonical variable for selecting the persistence provider. PERSISTENCE_PROVIDER is retained only as a deprecated legacy alias: if present alone it is accepted with a startup deprecation warning and mapped internally; if both are present and differ, startup fails fast. .env.example, documentation, and the plan validator use DATABASE_PROVIDER only.",
+      "consequences": {
+        "positive": [
+          "One authoritative config name prevents silent provider drift",
+          "Legacy deployments migrate with an explicit, visible warning"
+        ],
+        "negative": [
+          "Dual-name support must be maintained and later removed",
+          "Startup validation must handle the conflicting-values case explicitly"
+        ]
+      },
+      "alternatives": [
+        "Keep PERSISTENCE_PROVIDER canonical (rejected: conflicts with the required-variable list)",
+        "Hard-break the legacy name immediately (rejected: unnecessary migration cost)"
+      ],
+      "specRefs": [
+        "SPEC-24",
+        "SPEC-25"
+      ],
+      "ruleRefs": [
+        "ops-001",
+        "ops-002",
+        "ops-003"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-002",
+        "ADR-012"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 6.2 — ADAPTER REGISTRY",
+        "master-prompt.md#PART 24 — DEVELOPMENT AND OPERATIONS"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-008",
+      "title": "RBAC Policy & Superuser Bypass Defense",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "PocketBase `_superusers` are infrastructure identities and bypass PocketBase API rules. If application authorization ever relies on those rules, or if the service credential is used on untrusted requests, authorization can be bypassed entirely.",
+      "decision": "The application policy layer authorize(actor, permission, resource, context) is always active and default-deny, independent of provider rules. PocketBase superuser credentials exist only in apps/api and are never used to serve untrusted browser requests. Sensitive mutations are authorized at API middleware, application-service, and repository-access layers; UI hiding is never authorization. All privileged actions emit audit events with actor, target, action, time, previous/new state, and rationale.",
+      "consequences": {
+        "positive": [
+          "Superuser status cannot confer application privileges",
+          "Defense in depth survives any single layer misconfiguration"
+        ],
+        "negative": [
+          "Every mutation needs explicit policy wiring and bypass tests",
+          "Layered checks add a small amount of latency"
+        ]
+      },
+      "alternatives": [
+        "Rely on PocketBase API rules (rejected: superusers bypass them)",
+        "Authorization in UI only (rejected: trivially bypassed by direct API calls)"
+      ],
+      "specRefs": [
+        "SPEC-09",
+        "SPEC-21"
+      ],
+      "ruleRefs": [
+        "auth-001",
+        "authz-001",
+        "authz-002",
+        "authz-003",
+        "authz-004",
+        "authz-005",
+        "authz-006"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-004",
+        "ADR-005"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 8 — AUTHENTICATION FOUNDATION",
+        "master-prompt.md#PART 9 — AUTHORIZATION, RBAC AND PROTECTED ADMIN",
+        "master-prompt.md#PART 21 — SECURITY FOUNDATION"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-009",
+      "title": "Multilingual UI vs Content Separation",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "The platform serves id, en, and ar for both interface chrome and knowledge content. Mixing UI translation keys with content translation records would corrupt publication status, revision history, and locale parity checks.",
+      "decision": "UI strings live in messages/{id,en,ar} with next-intl and automated key-parity checks (bun i18n:check). Translated content (concepts, entities, documents, research) lives in separate child records with independent publication status, translator, reviewer, translation source, and revision reference, keyed by stable public IDs. Routing is locale-prefixed (/id, /en, /ar); Arabic is full RTL using CSS logical properties, never forced LTR.",
+      "consequences": {
+        "positive": [
+          "Content translation workflow stays independent of UI releases",
+          "Locale parity and RTL behavior are machine-testable"
+        ],
+        "negative": [
+          "Two translation systems must be maintained",
+          "More records and more complex localized queries"
+        ]
+      },
+      "alternatives": [
+        "One shared translation table (rejected: conflates UI and content lifecycles)",
+        "English-only UI with translated content (rejected: violates the three-locale requirement)"
+      ],
+      "specRefs": [
+        "SPEC-12",
+        "SPEC-14"
+      ],
+      "ruleRefs": [
+        "i18n-001",
+        "i18n-002",
+        "i18n-003",
+        "i18n-004",
+        "i18n-005"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-006"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 14 — FULL MULTILINGUAL SYSTEM",
+        "master-prompt.md#PART 14 — CONTENT TRANSLATIONS"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-010",
+      "title": "Design System Border/Contrast Token Governance",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "THE LIVING ATLAS identity uses archival paper layers and hand-drawn linework, but unregulated border radius and low-contrast color pairs would erode that character and violate WCAG AA. Design tokens existed without a machine-checkable contract.",
+      "decision": "Treat design tokens as the single source of truth: text contrast at least 4.5:1 and UI/non-text contrast at least 3:1 in every theme; functional border radius capped at 4px (subtle 2px, default 4px), with larger organic radii permitted only for decorative illustration. A validator enforces token contrast and radius limits and fails the plan gate on violation.",
+      "consequences": {
+        "positive": [
+          "Accessibility is enforced before implementation rather than discovered in QA",
+          "Visual identity stays coherent across light, dark, and sepia themes"
+        ],
+        "negative": [
+          "Some visually desired combinations are disallowed",
+          "Token changes require a validator re-check"
+        ]
+      },
+      "alternatives": [
+        "Manual visual review only (rejected: inconsistent and untraceable)",
+        "Allow arbitrary radius and contrast per component (rejected: identity drift and AA risk)"
+      ],
+      "specRefs": [
+        "SPEC-19",
+        "SPEC-27"
+      ],
+      "ruleRefs": [
+        "design-001",
+        "design-002",
+        "design-003",
+        "design-005"
+      ],
+      "designRefs": [
+        "DS-TOK-01",
+        "DS-TOK-04",
+        "DS-TOK-09"
+      ],
+      "relatedAdrIds": [
+        "ADR-012"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 19 — APPROVED ART DIRECTION",
+        "master-prompt.md#PART 27 — ACCEPTANCE CRITERIA"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-011",
+      "title": "Realtime Outbox & Background Work Strategy",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "PocketBase realtime is optional and there is no queue service in the MVP. Direct UI subscriptions to raw provider events would leak provider semantics into components; future async work still needs a documented extension path.",
+      "decision": "Expose a RealtimePort and normalize provider events into domain-safe events before they reach application code. Keep realtime optional and off by default in the MVP. Document an outbox/queue extension strategy: persist outbox records and process them through a background worker behind a port, with explicit retry and cleanup. Do not introduce Redis or distributed queues without an actual measured use case.",
+      "consequences": {
+        "positive": [
+          "No hidden provider coupling in UI components",
+          "Future async work has a clear, testable extension path"
+        ],
+        "negative": [
+          "Async features are deferred beyond the vertical slices",
+          "The outbox adds storage and cleanup responsibility once enabled"
+        ]
+      },
+      "alternatives": [
+        "Direct PocketBase subscriptions in components (rejected: provider leak)",
+        "Introduce a Redis queue from day one (rejected: unjustified infrastructure)"
+      ],
+      "specRefs": [
+        "SPEC-17"
+      ],
+      "ruleRefs": [
+        "arch-002",
+        "arch-003",
+        "qual-003"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-002",
+        "ADR-006"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 17 — REALTIME AND BACKGROUND WORK"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    },
+    {
+      "adrId": "ADR-012",
+      "title": "Plan Integrity Validator as Delivery Gate",
+      "status": "accepted",
+      "date": "2026-12-02",
+      "context": "The v2 plan spans multiple JSON artifacts with cross-references, a task DAG, computed counts, and design-token constraints. Manual review cannot reliably catch stale references, cycles, count drift, or contrast violations before coding starts.",
+      "decision": "Implement scripts/validate-plan.mjs as a required delivery gate. It must verify: all plan JSON parses; relatedDocuments paths exist; every specRef, ruleRef, designRef, and relatedAdrId resolves; ADR IDs are exactly ADR-001..ADR-012 with accepted status; summary.totalDecisions equals decisions.length; task counts and the task DAG are acyclic with no dangling dependencies; and design-token contrast/radius rules from ADR-010 pass. A failing validator blocks implementation handoff.",
+      "consequences": {
+        "positive": [
+          "Plan drift and broken references are caught before any code is written",
+          "Counts, IDs, and DAG integrity are machine-verified"
+        ],
+        "negative": [
+          "The validator must be maintained as the plan evolves",
+          "The extra gate can slow urgent plan edits"
+        ]
+      },
+      "alternatives": [
+        "Manual checklist review (rejected: error-prone and non-repeatable)",
+        "Validate only in CI (rejected: too late for plan integrity)"
+      ],
+      "specRefs": [
+        "SPEC-26",
+        "SPEC-27",
+        "SPEC-29"
+      ],
+      "ruleRefs": [
+        "ops-001",
+        "ops-002",
+        "qual-001",
+        "qual-003"
+      ],
+      "designRefs": [],
+      "relatedAdrIds": [
+        "ADR-007",
+        "ADR-010"
+      ],
+      "sourceRefs": [
+        "master-prompt.md#PART 27 — ACCEPTANCE CRITERIA",
+        "master-prompt.md#PART 28 — REQUIRED DOCUMENTATION",
+        "master-prompt.md#PART 29 — EXECUTION RULES"
+      ],
+      "owner": "MYLUFT/ROCKSOUL"
+    }
+  ]
+}

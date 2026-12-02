@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "paths": {
+      "@allah-com/authorization": [
+        "packages/authorization/src/index.ts"
+      ],
+      "@allah-com/mail": [
+        "packages/mail/src/index.ts"
+      ],
+      "@allah-com/auth-pocketbase": [
+        "packages/adapters/auth-pocketbase/src/index.ts"
+      ],
+      "@allah-com/persistence-pocketbase": [
+        "packages/adapters/persistence-pocketbase/src/index.ts"
+      ],
+      "@allah-com/mail-smtp": [
+        "packages/adapters/mail-smtp/src/index.ts"
+      ],
+      "@allah-com/mail-console": [
+        "packages/adapters/mail-console/src/index.ts"
+      ],
+      "@allah-com/better-auth-pocketbase": [
+        "packages/adapters/better-auth-pocketbase/src/index.ts"
+      ],
+      "@allah-com/search-pocketbase": [
+        "packages/adapters/search-pocketbase/src/index.ts"
+      ]
+    },
+    "baseUrl": "."
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    ".next",
+    "coverage"
+  ]
+}

@@ -1,0 +1,1486 @@
+{
+  "project": "A-L-L-A-H.COM MVP — SPECIFICATION",
+  "version": "2.0.0",
+  "created": "2026-12-02T07:39:46Z",
+  "updated": "2026-12-02T03:39:26Z",
+  "relatedDocuments": {
+    "taskJson": ".plan/20261202-073946-allah-com-mvp/task.json",
+    "specJson": ".plan/20261202-073946-allah-com-mvp/spec.json",
+    "designJson": ".plan/20261202-073946-allah-com-mvp/design.json",
+    "ruleJson": ".plan/20261202-073946-allah-com-mvp/rule.json",
+    "adrJson": ".plan/20261202-073946-allah-com-mvp/adr.json",
+    "reportJson": ".plan/20261202-073946-allah-com-mvp/report.json",
+    "masterPrompt": ".plan/master-prompt.md"
+  },
+  "schemaVersion": "v2",
+  "specification": {
+    "SPEC-01": {
+      "specId": "SPEC-01",
+      "masterPromptPart": 1,
+      "title": "Product Identity and Principles",
+      "sourceLocator": ".plan/master-prompt.md#PART-1",
+      "requirements": [
+        "SPEC-01-R01: Product is A-L-L-A-H.COM; design identity is THE LIVING ATLAS; category is Multilingual Ontology, Knowledge, Research & Community Platform.",
+        "SPEC-01-R02: Four primary pillars: ONTOLOGY, KNOWLEDGE, RESEARCH, COMMUNITY.",
+        "SPEC-01-R03: Supporting foundations: Identity, Governance, Administration, Discovery, Search, Knowledge Provenance, Contribution and Curation.",
+        "SPEC-01-R04: Core philosophy: ontology is the structure; knowledge is the content; research is the investigation; community is the participation; governance preserves integrity.",
+        "SPEC-01-R05: Not a generic SaaS, conventional CMS, generic social network, or multi-world portal; build an ontology-first knowledge civilization with contextual community participation.",
+        "SPEC-01-R06: Every module must be independently organized and connected through explicit domain relationships (see SPEC-10, SPEC-11)."
+      ],
+      "specRefs": [
+        "SPEC-02",
+        "SPEC-10",
+        "SPEC-11",
+        "SPEC-19"
+      ],
+      "ruleRefs": [
+        "arch-005"
+      ],
+      "designRefs": [
+        "DS-ID-01",
+        "DS-DNA-01"
+      ],
+      "adrRefs": [
+        "ADR-001"
+      ],
+      "evidenceRequired": [
+        "docs/product/vision.md reviewed against this section",
+        "module relationship map"
+      ]
+    },
+    "SPEC-02": {
+      "specId": "SPEC-02",
+      "masterPromptPart": 2,
+      "title": "Application Strategy",
+      "sourceLocator": ".plan/master-prompt.md#PART-2",
+      "requirements": [
+        "SPEC-02-R01: Create apps/web (Next.js App Router, React, TypeScript) as the primary user-facing application with separate route groups, layouts, navigation, modules and page views.",
+        "SPEC-02-R02: Use route groups under [locale]: (public), (auth), (member), (contributor), (research), (editorial), (admin).",
+        "SPEC-02-R03: Create apps/api (Bun + Hono + TypeScript) as the central application boundary; all application data operations must pass through it.",
+        "SPEC-02-R04: apps/web must never communicate directly with PocketBase (see SPEC-06, SPEC-07, SPEC-21).",
+        "SPEC-02-R05: PocketBase at infra/pocketbase is an infrastructure service isolated behind the API and adapter boundary; do not create a separate apps/admin deployment in the MVP.",
+        "SPEC-02-R06: Admin is a separately protected workspace inside apps/web with its own navigation, layout, routes and API authorization, while remaining extractable later.",
+        "SPEC-02-R07: Do not create empty future applications (worker, desktop, mobile, developer-portal) without a real requirement."
+      ],
+      "specRefs": [
+        "SPEC-03",
+        "SPEC-04",
+        "SPEC-06",
+        "SPEC-07",
+        "SPEC-18"
+      ],
+      "ruleRefs": [
+        "arch-001",
+        "arch-002",
+        "arch-004",
+        "auth-001"
+      ],
+      "designRefs": [
+        "DS-WS-05"
+      ],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-002"
+      ],
+      "evidenceRequired": [
+        "apps/web and apps/api both start",
+        "boundary test proving web never imports a persistence SDK"
+      ]
+    },
+    "SPEC-03": {
+      "specId": "SPEC-03",
+      "masterPromptPart": 3,
+      "title": "Overall Architecture",
+      "sourceLocator": ".plan/master-prompt.md#PART-3",
+      "requirements": [
+        "SPEC-03-R01: Use Vuexy-inspired modular application architecture plus Domain-Driven Design, Hexagonal Architecture, and Ports and Adapters.",
+        "SPEC-03-R02: Implement seven layers: Application, Product Module, Domain, Application Service, Port and Contract, Infrastructure Adapter, Provider.",
+        "SPEC-03-R03: Dependency direction is Applications → Application Services → Domain and Ports → Adapter Implementations → Providers; no reverse dependencies.",
+        "SPEC-03-R04: Domain must never depend directly on PocketBase; application modules must never use the PocketBase SDK directly; frontend components must never access persistence providers.",
+        "SPEC-03-R05: No provider-specific filter expressions, record types, collection names, or authentication tokens may leak into domain logic (see SPEC-06)."
+      ],
+      "specRefs": [
+        "SPEC-04",
+        "SPEC-05",
+        "SPEC-06",
+        "SPEC-22"
+      ],
+      "ruleRefs": [
+        "arch-001",
+        "arch-002",
+        "arch-003",
+        "arch-004",
+        "arch-005"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-003"
+      ],
+      "evidenceRequired": [
+        "dependency-direction lint result",
+        "architecture overview document"
+      ]
+    },
+    "SPEC-04": {
+      "specId": "SPEC-04",
+      "masterPromptPart": 4,
+      "title": "Final Monorepo Structure",
+      "sourceLocator": ".plan/master-prompt.md#PART-4",
+      "requirements": [
+        "SPEC-04-R01: Create repository root a-l-l-a-h-com/ with apps/, packages/, infra/, messages/{id,en,ar}, content/, design/, docs/, scripts/ and root config files (docker-compose.yml, package.json, turbo.json, tsconfig.json, .env.example, README.md).",
+        "SPEC-04-R02: apps/web/src contains [locale] route groups plus core/, configs/, layouts/, navigation/, modules/, shared/ and styles/.",
+        "SPEC-04-R03: apps/api/src contains app.ts, server.ts, config/, core/, routes/, modules/ and adapters/.",
+        "SPEC-04-R04: packages/ contains kernel, domain, application, ports, contracts, adapters, design-system, i18n and testkit with the subdirectories specified in master-prompt Part 4.",
+        "SPEC-04-R05: infra/pocketbase contains pb_migrations/, pb_hooks/, Dockerfile and README.md; infra/ also contains docker/, deployment/ and backups/.",
+        "SPEC-04-R06: docs/ contains product, architecture, applications, modules, domain-model, adapters, database, authentication, authorization, security, i18n, design-system, operations and roadmap directories; required concrete files are listed under SPEC-28.",
+        "SPEC-04-R07: Use Bun Workspaces and Turborepo where it adds practical value; never create empty packages without implementations (see SPEC-29)."
+      ],
+      "specRefs": [
+        "SPEC-03",
+        "SPEC-05",
+        "SPEC-28",
+        "SPEC-29"
+      ],
+      "ruleRefs": [
+        "arch-001",
+        "ops-001"
+      ],
+      "designRefs": [
+        "DS-TOK-01"
+      ],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-004"
+      ],
+      "evidenceRequired": [
+        "directory tree snapshot",
+        "package.json workspaces configuration"
+      ]
+    },
+    "SPEC-05": {
+      "specId": "SPEC-05",
+      "masterPromptPart": 5,
+      "title": "Vuexy-Inspired Structural Discipline",
+      "sourceLocator": ".plan/master-prompt.md#PART-5",
+      "requirements": [
+        "SPEC-05-R01: Adopt central application configuration, explicit layouts, a central navigation registry, section and group navigation, independent page views, feature-specific components and shared component primitives.",
+        "SPEC-05-R02: Adopt role-aware navigation, central permission definitions and strong route and module boundaries (see SPEC-09).",
+        "SPEC-05-R03: Give every page an appropriate place; use modules/ontology/{components,views,hooks,types,utilities,index.ts} as the pattern for other modules.",
+        "SPEC-05-R04: Business logic belongs in domain/application packages, not React components; API modules contain routes and transport handling, not duplicate business rules.",
+        "SPEC-05-R05: Use thin routes and composition-oriented views.",
+        "SPEC-05-R06: Create a component showcase documenting only actually implemented components."
+      ],
+      "specRefs": [
+        "SPEC-03",
+        "SPEC-04",
+        "SPEC-09",
+        "SPEC-18",
+        "SPEC-19"
+      ],
+      "ruleRefs": [
+        "arch-005",
+        "design-001",
+        "design-002",
+        "design-003"
+      ],
+      "designRefs": [
+        "DS-SHOW-01",
+        "DS-PRM-01"
+      ],
+      "adrRefs": [
+        "ADR-001"
+      ],
+      "evidenceRequired": [
+        "module directory layout",
+        "component showcase route with implemented components"
+      ]
+    },
+    "SPEC-06": {
+      "specId": "SPEC-06",
+      "masterPromptPart": 6,
+      "title": "Universal Adapter Architecture",
+      "sourceLocator": ".plan/master-prompt.md#PART-6",
+      "requirements": [
+        "SPEC-06-R01: PocketBase is the first provider, not the permanent platform dependency; build a provider-neutral architecture without a fake generic ORM and without one untyped generic CRUD interface as the entire database architecture.",
+        "SPEC-06-R02: Define explicit domain repository ports: ConceptRepository, EntityRepository, RelationshipRepository, TaxonomyRepository, DocumentRepository, SourceRepository, CitationRepository, ResearchProjectRepository, DiscussionRepository, ContributionRepository, MemberRepository, RevisionRepository.",
+        "SPEC-06-R03: Repository ports expose explicit application-relevant operations such as findConceptById(), findConceptBySlug(), searchConcepts(), createConcept(), updateConcept(), publishConcept(), findRelatedConcepts(), createRelationship(), listPublishedDocuments(), findDocumentSources(), createContributionProposal() and reviewContributionProposal().",
+        "SPEC-06-R04: Never expose PocketBase filter expression syntax or RecordModel types; map provider records into canonical domain/application DTOs (see SPEC-07).",
+        "SPEC-06-R05: Provide a typed provider registry with PocketBasePersistenceAdapter, PocketBaseFileStorageAdapter, BetterAuthPocketBaseDatabaseAdapter, PocketBaseSearchAdapter and SmtpMailAdapter; future providers use the same port contracts.",
+        "SPEC-06-R06: Canonical environment resolution: DATABASE_PROVIDER=pocketbase is authoritative (ADR-007); PERSISTENCE_PROVIDER is a deprecated legacy alias only, accepted with a warning and never a source of truth; companion variables are AUTH_STORAGE_PROVIDER=pocketbase, FILE_STORAGE_PROVIDER=pocketbase, SEARCH_PROVIDER=pocketbase-basic, MAIL_PROVIDER=console (see SPEC-24).",
+        "SPEC-06-R07: Declare capability profiles honestly: offset pagination is the PocketBase reality; cursor pagination, atomic upsert and optimistic concurrency are OPTIONAL probes reported by the adapter and are NOT required capabilities of PocketBase; multi-record transactions are limited because the PocketBase REST API provides no general transaction boundary; full-text search is basic; realtime subscriptions are optional.",
+        "SPEC-06-R08: When a required capability is missing, use an explicitly designed fallback or return a clear unsupported-operation error; never simulate ACID transactions and never silently degrade search or concurrency semantics (see SPEC-16, SPEC-17, SPEC-22).",
+        "SPEC-06-R09: Transaction strategy uses idempotent commands, deterministic identifiers, explicit operation states, compensating actions, tracked incomplete workflows, explicit retry behavior and consistency tests; never claim rollback unless actually guaranteed.",
+        "SPEC-06-R10: Use stable application-generated public identifiers; store provider-internal IDs only in adapter mappings; public URLs and concept relationships must remain stable across provider switching.",
+        "SPEC-06-R11: Provider switching is a 12-step offline migration with no env-toggle magic and no dual writes in the MVP: implement new adapter → pass adapter conformance tests → export current data → migrate schema → import data → migrate files and attachments → check row counts → check relationships → check localized content → run integrity tests → switch configuration → verify application workflows; use versioned neutral JSONL and preserve IDs, revisions, provenance, translations and file metadata with dry-run support."
+      ],
+      "specRefs": [
+        "SPEC-02",
+        "SPEC-03",
+        "SPEC-07",
+        "SPEC-08",
+        "SPEC-15",
+        "SPEC-16",
+        "SPEC-17",
+        "SPEC-22",
+        "SPEC-24"
+      ],
+      "ruleRefs": [
+        "arch-002",
+        "arch-003",
+        "arch-006",
+        "arch-007",
+        "ops-004",
+        "qual-002"
+      ],
+      "designRefs": [
+        "DS-ID-01"
+      ],
+      "adrRefs": [
+        "ADR-003",
+        "ADR-007",
+        "ADR-009",
+        "ADR-011"
+      ],
+      "evidenceRequired": [
+        "typed capability profile with optional probes",
+        "adapter conformance report with explicit unsupported cases",
+        "offline export/import dry-run output"
+      ]
+    },
+    "SPEC-07": {
+      "specId": "SPEC-07",
+      "masterPromptPart": 7,
+      "title": "PocketBase First Implementation",
+      "sourceLocator": ".plan/master-prompt.md#PART-7",
+      "requirements": [
+        "SPEC-07-R01: Pin the exact PocketBase version in deployment configuration, review release notes before upgrades and keep compatibility considerations documented.",
+        "SPEC-07-R02: Run PocketBase as a separate Docker Compose service at PB_URL_INTERNAL=http://pocketbase:8090 with persistent pb_data; never commit pb_data, superuser credentials, API tokens, private file storage or backup credentials.",
+        "SPEC-07-R03: Create baseline collections: auth_users, auth_sessions, auth_accounts, auth_verifications, member_profiles, roles, permissions, role_permissions, user_roles, concepts, concept_translations, entities, entity_translations, relationship_types, concept_relationships, concept_revisions, concept_aliases, knowledge_documents, document_translations, sources, citations, document_concepts, concept_sources, research_projects, research_translations, research_questions, research_evidence, collections, collection_items, discussions, discussion_comments, contribution_proposals, contribution_reviews, audit_events.",
+        "SPEC-07-R04: Create extended schema collections for the full domain: ontologies, taxonomies, classifications, file_metadata, research_claims, interpretations, hypotheses, conclusions, research_revisions, document_revisions, research_groups, moderation_reports, moderation_actions and proposal_types; contribution_proposals carries a proposal_type field whose canonical decision value is 'decision' (see SPEC-12).",
+        "SPEC-07-R05: Use PocketBase relation fields where appropriate, keep public domain identifiers separate from provider-internal IDs, avoid excessive denormalization and never put every domain record into one generic JSON collection.",
+        "SPEC-07-R06: Server-only access: the PocketBase credential exists only in apps/api; never import the SDK into apps/web, never send a superuser token to the browser, never put credentials in NEXT_PUBLIC variables, never expose the admin dashboard publicly and never let untrusted browser requests use the service credential; keep the service private on the Docker network.",
+        "SPEC-07-R07: API rules: the browser is not the direct data layer; superusers bypass collection API rules so authorization must be enforced by the independent API policy layer; do not claim PocketBase API rules protect superuser server operations and do not expose any public unrestricted data endpoint (see SPEC-09, SPEC-21).",
+        "SPEC-07-R08: Keep all collection schema changes in version-controlled migrations under infra/pocketbase/pb_migrations/ covering collection creation, fields, indexes, relations, API rules and initial provider settings; no undocumented Dashboard-only schema changes; provide a documented migration command.",
+        "SPEC-07-R09: Backups (Part 7.6): provide a PocketBase backup command, data restore instructions, a scheduled backup script, a backup retention policy, backup verification and export/import support; keep backups outside the primary application volume and test that exported data can be read into the neutral migration format (see SPEC-24)."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-09",
+        "SPEC-12",
+        "SPEC-21",
+        "SPEC-24"
+      ],
+      "ruleRefs": [
+        "arch-002",
+        "auth-001",
+        "data-001",
+        "ops-003",
+        "sec-001"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-002",
+        "ADR-007",
+        "ADR-011"
+      ],
+      "evidenceRequired": [
+        "migration files under infra/pocketbase/pb_migrations/",
+        "schema collection count matching 34 baseline + 14 extended",
+        "backup verification test result"
+      ]
+    },
+    "SPEC-08": {
+      "specId": "SPEC-08",
+      "masterPromptPart": 8,
+      "title": "Authentication Foundation",
+      "sourceLocator": ".plan/master-prompt.md#PART-8",
+      "requirements": [
+        "SPEC-08-R01: Use Better Auth as the application authentication framework with a custom PocketBase database adapter at packages/adapters/better-auth-pocketbase/; verify the current Better Auth custom adapter API and do not assume an official PocketBase adapter exists.",
+        "SPEC-08-R02: Store Better Auth data through the provider adapter, not directly accessed by UI components; use Better Auth's own authentication and session mechanisms; PocketBase built-in stateless user auth and _superusers are infrastructure identities, not application members.",
+        "SPEC-08-R03: Implement sign up, sign in, sign out, email/password authentication, session persistence, session revocation, session expiration, account management, email verification, password reset, multi-device session visibility where supported and server-side current user resolution.",
+        "SPEC-08-R04: Prepare extension points for OAuth, passkeys, two-factor authentication and SSO; do not claim optional integrations work without required provider configuration.",
+        "SPEC-08-R05: The custom adapter must map Better Auth models and IDs consistently, support required CRUD methods and query operators, validate filter operations, normalize dates and booleans, handle pagination, errors and missing records, use safe server-only access and have adapter-specific tests.",
+        "SPEC-08-R06: Declare transaction support accurately (non-transactional adapter configuration where required), test all authentication flows, implement idempotent cleanup for partial operations, document consistency limitations and fail clearly on unsupported Better Auth database operations; never treat sequential writes as atomic.",
+        "SPEC-08-R07: Session cookies use HttpOnly, Secure in production, an appropriate SameSite policy, restricted path/domain and appropriate expiration; add CSRF and origin protections for unsafe requests; do not expose credentials or access tokens to client JavaScript unnecessarily; configure strict trusted origins and no wildcard credentialed CORS.",
+        "SPEC-08-R08: MailPort (Part 8.4): use a console or local email testing service in development and configurable SMTP in production; verification and password-reset templates must be localized in ID, EN and AR (see SPEC-14)."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-09",
+        "SPEC-14",
+        "SPEC-21",
+        "SPEC-24"
+      ],
+      "ruleRefs": [
+        "auth-001",
+        "auth-002",
+        "auth-003",
+        "auth-004",
+        "i18n-004",
+        "sec-002"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-004",
+        "ADR-007"
+      ],
+      "evidenceRequired": [
+        "authentication flow integration tests",
+        "cookie attribute assertions",
+        "ID/EN/AR mail template catalogs"
+      ]
+    },
+    "SPEC-09": {
+      "specId": "SPEC-09",
+      "masterPromptPart": 9,
+      "title": "Authorization, RBAC and Protected Admin",
+      "sourceLocator": ".plan/master-prompt.md#PART-9",
+      "requirements": [
+        "SPEC-09-R01: Authentication is not authorization: implement a standalone server-side authorization system; never rely on visual hiding of buttons/menus or frontend role state.",
+        "SPEC-09-R02: Define eight application roles: MEMBER, CONTRIBUTOR, RESEARCHER, REVIEWER, EDITOR, MODERATOR, ADMIN, SUPER_ADMIN; a user may hold multiple roles; roles are stored and assigned securely; a user can never grant themselves administrative permissions; SUPER_ADMIN bootstrap runs through a secure server-side command or protected initial setup.",
+        "SPEC-09-R03: Use 34 explicit permission identifiers across ontology (7), knowledge (6), research (5), community (5), governance (3) and administration (8); the complete ID list is in coverage.",
+        "SPEC-09-R04: Implement centralized policy authorize(actor, permission, resource, context) supporting role-based permission, resource ownership, resource status, publication status, moderator scope, editorial scope and administrative scope; default-deny, policy separate from database queries, actor context passed explicitly, and no trust in user-provided role or ownership values.",
+        "SPEC-09-R05: Protect all private routes: member workspace paths, contributor paths, research workspace, editorial paths and admin paths; require authentication for member areas, appropriate permissions for editorial areas and admin.access plus granular permissions for admin areas (see SPEC-20).",
+        "SPEC-09-R06: Enforce protection in five layers: route layouts, server-side DAL, API middleware, application service commands and sensitive repository access patterns; a route-level redirect alone is insufficient.",
+        "SPEC-09-R07: Admin protection: a normal member must not open admin data, call admin APIs, modify published concepts, change role assignments, publish documents, approve proposals or read sensitive audit records; test these cases explicitly and audit-log all privileged actions."
+      ],
+      "specRefs": [
+        "SPEC-08",
+        "SPEC-18",
+        "SPEC-20",
+        "SPEC-21",
+        "SPEC-27"
+      ],
+      "ruleRefs": [
+        "authz-001",
+        "authz-002",
+        "authz-003",
+        "authz-004",
+        "authz-005",
+        "authz-006",
+        "auth-001",
+        "sec-003"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-005"
+      ],
+      "evidenceRequired": [
+        "role/permission matrix with 8 roles and 34 permissions",
+        "negative authorization test results",
+        "privileged-action audit events"
+      ]
+    },
+    "SPEC-10": {
+      "specId": "SPEC-10",
+      "masterPromptPart": 10,
+      "title": "Domain Architecture",
+      "sourceLocator": ".plan/master-prompt.md#PART-10",
+      "requirements": [
+        "SPEC-10-R01: Implement nine independent modules — atlas, ontology, knowledge, research, community, governance, identity, moderation, search — with the responsibilities defined in master-prompt Part 10.",
+        "SPEC-10-R02: Atlas: editorial homepage, featured concepts, featured knowledge, research highlights, community activity and search entry points.",
+        "SPEC-10-R03: Ontology: definitions, concepts, entities, relationship types, concept relationships, taxonomies, aliases, concept translations, revisions and graph exploration (see SPEC-11).",
+        "SPEC-10-R04: Knowledge: documents, sources, citations, collections, document translations, related concepts and reading experience; Research: projects, questions, claims, evidence and linked documents/sources/concepts plus research revisions (see SPEC-12).",
+        "SPEC-10-R05: Community: member profiles, discussions, comments, contribution proposals, research groups and editorial contributions; Governance: proposal lifecycle, review workflow, revision history, approval decisions, attribution and audit trails (see SPEC-13).",
+        "SPEC-10-R06: Identity: user profile, account preferences, locale, roles, permissions and user activity; Moderation: discussion moderation, reports, abuse handling, content status and moderation history; Search: cross-domain search, localized terms, filters, result ranking and search permissions."
+      ],
+      "specRefs": [
+        "SPEC-01",
+        "SPEC-05",
+        "SPEC-11",
+        "SPEC-12",
+        "SPEC-13",
+        "SPEC-16"
+      ],
+      "ruleRefs": [
+        "arch-005",
+        "data-002"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-001"
+      ],
+      "evidenceRequired": [
+        "module-to-package map",
+        "implemented module directories"
+      ]
+    },
+    "SPEC-11": {
+      "specId": "SPEC-11",
+      "masterPromptPart": 11,
+      "title": "Ontology Foundation",
+      "sourceLocator": ".plan/master-prompt.md#PART-11",
+      "requirements": [
+        "SPEC-11-R01: Core objects: Ontology, Concept, Entity, RelationType, Relationship, Taxonomy, Classification, Alias, Definition, ConceptTranslation, EntityTranslation and ConceptRevision.",
+        "SPEC-11-R02: Initial typed relations: RELATED_TO, BROADER_THAN, NARROWER_THAN, PART_OF, DERIVED_FROM, CONTRASTS_WITH, INSTANCE_OF and EQUIVALENT_TO.",
+        "SPEC-11-R03: Relationships must be typed, support directionality with clearly defined inverse semantics, prevent invalid self-relationships where inappropriate and prevent accidental duplicate relationships.",
+        "SPEC-11-R04: Use canonical identifiers and support localized labels without duplicating canonical objects (see SPEC-14).",
+        "SPEC-11-R05: Graph views must read real ontology relationships; never make graph visualizations purely decorative.",
+        "SPEC-11-R06: Provide a complete concept detail experience: main concept, definition, alternative terms, classification, related concepts, relationship explanations, linked entities, sources, documents, research, discussions, contribution history, revisions and translation availability."
+      ],
+      "specRefs": [
+        "SPEC-10",
+        "SPEC-12",
+        "SPEC-14",
+        "SPEC-16"
+      ],
+      "ruleRefs": [
+        "data-002",
+        "design-004",
+        "i18n-005"
+      ],
+      "designRefs": [
+        "DS-PAT-06",
+        "DS-PRM-01"
+      ],
+      "adrRefs": [
+        "ADR-001"
+      ],
+      "evidenceRequired": [
+        "concept detail route backed by real relationships",
+        "duplicate-relationship prevention test"
+      ]
+    },
+    "SPEC-12": {
+      "specId": "SPEC-12",
+      "masterPromptPart": 12,
+      "title": "Knowledge, Source and Research Integrity",
+      "sourceLocator": ".plan/master-prompt.md#PART-12",
+      "requirements": [
+        "SPEC-12-R01: Distinguish Source, Citation, Claim, Evidence, Interpretation, Hypothesis and Conclusion as separate structures backed by the extended collections in SPEC-07.",
+        "SPEC-12-R02: Never mix these knowledge-integrity objects into a generic article text field.",
+        "SPEC-12-R03: Every important research claim must support references to appropriate sources or evidence with clear provenance.",
+        "SPEC-12-R04: Keep original publication metadata separate from translated or editorial summaries.",
+        "SPEC-12-R05: No fabricated publications, no fake citations and no claims presented as verified facts without evidence."
+      ],
+      "specRefs": [
+        "SPEC-07",
+        "SPEC-11",
+        "SPEC-23"
+      ],
+      "ruleRefs": [
+        "data-003",
+        "qual-004"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-006"
+      ],
+      "evidenceRequired": [
+        "claim-to-evidence linkage test",
+        "schema inspection showing separated structures"
+      ]
+    },
+    "SPEC-13": {
+      "specId": "SPEC-13",
+      "masterPromptPart": 13,
+      "title": "Community Governance",
+      "sourceLocator": ".plan/master-prompt.md#PART-13",
+      "requirements": [
+        "SPEC-13-R01: Implement contextual community, not a generic social feed; discussions link to concepts, documents, research, proposals and collections.",
+        "SPEC-13-R02: Contribution lifecycle is DRAFT → PENDING_REVIEW → APPROVED / REJECTED.",
+        "SPEC-13-R03: Every important decision record captures actor, target, action, time, previous state where appropriate, new state and rationale.",
+        "SPEC-13-R04: Published canonical knowledge must not be silently overwritten; important revisions must retain history.",
+        "SPEC-13-R05: Community voting may express preferences but must not automatically establish factual correctness (see SPEC-12)."
+      ],
+      "specRefs": [
+        "SPEC-07",
+        "SPEC-09",
+        "SPEC-12"
+      ],
+      "ruleRefs": [
+        "data-004",
+        "authz-003",
+        "qual-003"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-005",
+        "ADR-006"
+      ],
+      "evidenceRequired": [
+        "proposal lifecycle state-transition tests",
+        "decision record audit entries"
+      ]
+    },
+    "SPEC-14": {
+      "specId": "SPEC-14",
+      "masterPromptPart": 14,
+      "title": "Full Multilingual System",
+      "sourceLocator": ".plan/master-prompt.md#PART-14",
+      "requirements": [
+        "SPEC-14-R01: Initial locales are id (Indonesian, default), en (English) and ar (Arabic); use locale-aware routing /id/..., /en/..., /ar/... with next-intl or a current compatible Next.js internationalization solution.",
+        "SPEC-14-R02: UI translations and knowledge-content translations must be separate systems.",
+        "SPEC-14-R03: Cover navigation messages, page messages, validation messages, authentication messages, admin messages, SEO metadata, error messages, empty states, notifications, date formatting, number formatting, language preferences, localized URLs, localized slugs and translation status.",
+        "SPEC-14-R04: Arabic requires full RTL support using CSS logical properties, an appropriate Arabic font and tests of Arabic typography and page composition; never force left-to-right layouts on Arabic pages.",
+        "SPEC-14-R05: One concept has one canonical identity; localized translations are child records with independent publication and revision status supporting original locale, translated locale, translation source, translator, reviewer, translation status and revision reference.",
+        "SPEC-14-R06: Make content availability explicit, never display untranslated text as fully localized, provide localized seed examples for ID/EN/AR and run automated translation-key parity checks (see SPEC-23).",
+        "SPEC-14-R07: Verification and password-reset mail templates must be localized in ID, EN and AR (see SPEC-08)."
+      ],
+      "specRefs": [
+        "SPEC-08",
+        "SPEC-11",
+        "SPEC-23"
+      ],
+      "ruleRefs": [
+        "i18n-001",
+        "i18n-002",
+        "i18n-003",
+        "i18n-004",
+        "i18n-005",
+        "design-004"
+      ],
+      "designRefs": [
+        "DS-A11Y-01"
+      ],
+      "adrRefs": [
+        "ADR-008"
+      ],
+      "evidenceRequired": [
+        "translation parity check output",
+        "RTL page screenshots for ar locale"
+      ]
+    },
+    "SPEC-15": {
+      "specId": "SPEC-15",
+      "masterPromptPart": 15,
+      "title": "File Storage Adapter",
+      "sourceLocator": ".plan/master-prompt.md#PART-15",
+      "requirements": [
+        "SPEC-15-R01: Create FileStoragePort with upload, download, delete, inspect metadata, generate authorized access, move or copy and create export manifest operations.",
+        "SPEC-15-R02: Use PocketBase file storage as the initial adapter; keep future S3, MinIO, R2, Wasabi and other compatible object-store adapters as documented extension points only.",
+        "SPEC-15-R03: Do not expose PocketBase file URLs as permanent domain contracts; store canonical metadata independently: file ID, storage provider, storage key, filename, MIME type, size, checksum, access classification, owner and created time.",
+        "SPEC-15-R04: Sensitive documents and uploads must not become public merely because someone knows their URL; require server-side authorization before returning private files and support protected access plus later storage migration (see SPEC-07, SPEC-21)."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-07",
+        "SPEC-21",
+        "SPEC-22"
+      ],
+      "ruleRefs": [
+        "arch-002",
+        "arch-003",
+        "sec-001"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-003",
+        "ADR-009"
+      ],
+      "evidenceRequired": [
+        "file metadata mapping conformance test",
+        "private-file authorization test"
+      ]
+    },
+    "SPEC-16": {
+      "specId": "SPEC-16",
+      "masterPromptPart": 16,
+      "title": "Search Adapter",
+      "sourceLocator": ".plan/master-prompt.md#PART-16",
+      "requirements": [
+        "SPEC-16-R01: Create SearchPort with a provider-independent application interface and a PocketBase-compatible basic search adapter as the initial implementation.",
+        "SPEC-16-R02: Search domains: concepts, entities, documents, sources, research projects and discussions.",
+        "SPEC-16-R03: Implement multilingual-aware search with clear relevance limitations; do not claim advanced semantic search.",
+        "SPEC-16-R04: Document future adapters (PostgreSQL full-text, Meilisearch, Typesense, OpenSearch, vector and semantic search) without implementing them in the MVP.",
+        "SPEC-16-R05: Add search capability declarations; if a provider cannot support an operation, return a controlled error or use an explicit application-level fallback (see SPEC-06)."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-14",
+        "SPEC-22"
+      ],
+      "ruleRefs": [
+        "arch-007",
+        "i18n-003",
+        "qual-002"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-003",
+        "ADR-009"
+      ],
+      "evidenceRequired": [
+        "search adapter conformance results",
+        "documented unsupported-operation fallback test"
+      ]
+    },
+    "SPEC-17": {
+      "specId": "SPEC-17",
+      "masterPromptPart": 17,
+      "title": "Realtime and Background Work",
+      "sourceLocator": ".plan/master-prompt.md#PART-17",
+      "requirements": [
+        "SPEC-17-R01: Create a RealtimePort but keep realtime optional; PocketBase realtime may be implemented behind the port only when needed.",
+        "SPEC-17-R02: Do not subscribe UI components directly to raw PocketBase events; normalize realtime events into domain-safe events.",
+        "SPEC-17-R03: Do not build complex worker infrastructure in the MVP; document an outbox/queue extension strategy for future asynchronous processing.",
+        "SPEC-17-R04: Do not introduce Redis or distributed queues without an actual use case; keep capability declarations honest (see SPEC-06)."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-15"
+      ],
+      "ruleRefs": [
+        "arch-007",
+        "ops-005"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-009",
+        "ADR-010"
+      ],
+      "evidenceRequired": [
+        "outbox/queue extension strategy document",
+        "domain-safe event normalization test"
+      ]
+    },
+    "SPEC-18": {
+      "specId": "SPEC-18",
+      "masterPromptPart": 18,
+      "title": "Admin and Internal Workspaces",
+      "sourceLocator": ".plan/master-prompt.md#PART-18",
+      "requirements": [
+        "SPEC-18-R01: Create a protected admin interface with distinct shells: Public Editorial Shell (atlas-oriented, handcrafted, asymmetric, reading-first), Member Shell (activity, contributions, collections, discussions, profile), Research Shell (projects, notes, evidence, sources, related concepts), Editorial Shell (content review, document editing, ontology editing, translation review) and Admin Shell (permission-based sections, compact navigation, editorial administration, data tables, filters, detail views, forms, audit trail).",
+        "SPEC-18-R02: Do not make all workspaces look like dashboard templates; keep the approved A-L-L-A-H.COM visual identity while optimizing operational efficiency (see SPEC-19).",
+        "SPEC-18-R03: Admin is a protected workspace inside apps/web, not a separate deployment, and must be protected at every layer (see SPEC-09)."
+      ],
+      "specRefs": [
+        "SPEC-02",
+        "SPEC-09",
+        "SPEC-19"
+      ],
+      "ruleRefs": [
+        "design-002",
+        "authz-005"
+      ],
+      "designRefs": [
+        "DS-WS-01",
+        "DS-WS-02",
+        "DS-WS-03",
+        "DS-WS-04",
+        "DS-WS-05"
+      ],
+      "adrRefs": [
+        "ADR-012"
+      ],
+      "evidenceRequired": [
+        "workspace route inventory",
+        "per-shell screenshots"
+      ]
+    },
+    "SPEC-19": {
+      "specId": "SPEC-19",
+      "masterPromptPart": 19,
+      "title": "Approved Art Direction",
+      "sourceLocator": ".plan/master-prompt.md#PART-19",
+      "requirements": [
+        "SPEC-19-R01: Preserve THE LIVING ATLAS first-poster DNA: parchment, antique ivory, deep charcoal, vermilion red, muted gold, handcrafted cartography, archival compositions, historical engraving, editorial serif typography, condensed labels, monospaced reference metadata, asymmetric layouts, paper layers and hand-drawn linework.",
+        "SPEC-19-R02: Avoid generic AI SaaS layouts, generic gradient-heavy interfaces, repetitive cards, excessive rounded corners, excessive glassmorphism, generic icon grids, fake metrics, fake community activity and large flattened AI-generated website screenshots.",
+        "SPEC-19-R03: Build actual responsive interfaces, create replaceable independent artwork (SVG/illustrations) as assets that can be swapped without rewriting the interface, and maintain coherent art direction across public and private areas.",
+        "SPEC-19-R04: The design system preserves visual principles while allowing each workspace its appropriate information density (see SPEC-18)."
+      ],
+      "specRefs": [
+        "SPEC-01",
+        "SPEC-18"
+      ],
+      "ruleRefs": [
+        "design-001",
+        "design-002",
+        "design-003",
+        "design-004",
+        "qual-004"
+      ],
+      "designRefs": [
+        "DS-ID-01",
+        "DS-DNA-01",
+        "DS-AVOID-01",
+        "DS-SHOW-01"
+      ],
+      "adrRefs": [
+        "ADR-012"
+      ],
+      "evidenceRequired": [
+        "artwork asset inventory with replaceable SVGs",
+        "responsive screenshots for public and private areas"
+      ]
+    },
+    "SPEC-20": {
+      "specId": "SPEC-20",
+      "masterPromptPart": 20,
+      "title": "API Design",
+      "sourceLocator": ".plan/master-prompt.md#PART-20",
+      "requirements": [
+        "SPEC-20-R01: Use Hono on Bun and organize routes as /api/auth/*, /api/v1/public/*, /api/v1/member/*, /api/v1/contributor/*, /api/v1/research/*, /api/v1/editorial/* and /api/v1/admin/*.",
+        "SPEC-20-R02: Version APIs and use shared Zod contracts with request validation, response validation where useful and typed error responses.",
+        "SPEC-20-R03: Implement pagination, filtering, rate limiting, request IDs, logging, authorization middleware, CORS restrictions, CSRF/origin protections and health endpoints.",
+        "SPEC-20-R04: Never leak provider-specific database errors or internal PocketBase record information; expose consistent application error codes; provide a typed API client for apps/web; use a same-origin reverse proxy or rewrites in production; no wildcard credentialed CORS (see SPEC-21)."
+      ],
+      "specRefs": [
+        "SPEC-02",
+        "SPEC-09",
+        "SPEC-21"
+      ],
+      "ruleRefs": [
+        "arch-004",
+        "auth-003",
+        "authz-006",
+        "sec-002"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-001"
+      ],
+      "evidenceRequired": [
+        "API contract snapshot",
+        "integration tests for validation, errors and health endpoints"
+      ]
+    },
+    "SPEC-21": {
+      "specId": "SPEC-21",
+      "masterPromptPart": 21,
+      "title": "Security Foundation",
+      "sourceLocator": ".plan/master-prompt.md#PART-21",
+      "requirements": [
+        "SPEC-21-R01: Implement server-only secrets, authentication rate limiting, API rate limiting, secure session cookies, CSRF protections, origin checks, authorization checks, input validation, output filtering, audit logs, protected files, password reset protections, email verification, role escalation prevention, IDOR protection, security headers and strict environment validation.",
+        "SPEC-21-R02: Use deny-by-default authorization, keep provider credentials out of browser bundles and do not allow arbitrary access to PocketBase privileged API.",
+        "SPEC-21-R03: Test unauthorized and cross-user data access; a protected layout is not sufficient API protection (see SPEC-09, SPEC-20).",
+        "SPEC-21-R04: Never claim security without tests and never claim adapter capabilities the provider cannot guarantee (see SPEC-06, SPEC-29)."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-08",
+        "SPEC-09",
+        "SPEC-20",
+        "SPEC-29"
+      ],
+      "ruleRefs": [
+        "auth-001",
+        "auth-002",
+        "authz-001",
+        "sec-001",
+        "sec-002",
+        "sec-003",
+        "sec-004",
+        "qual-001"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-005",
+        "ADR-007"
+      ],
+      "evidenceRequired": [
+        "security test suite results",
+        "environment validation failure-path test",
+        "cross-user access denial tests"
+      ]
+    },
+    "SPEC-22": {
+      "specId": "SPEC-22",
+      "masterPromptPart": 22,
+      "title": "Database Portability Test System",
+      "sourceLocator": ".plan/master-prompt.md#PART-22",
+      "requirements": [
+        "SPEC-22-R01: Create a shared adapter conformance test suite at packages/testkit/adapter-contracts/; all persistence providers must satisfy the applicable repository contract tests.",
+        "SPEC-22-R02: Test create, read, update, delete, pagination, filtering, sorting, relationship mapping, localization mapping, revision consistency, duplicate prevention, error normalization, identifier stability and file metadata mapping.",
+        "SPEC-22-R03: Test explicit unsupported-operation behavior for optional capabilities: cursor pagination, atomic upsert, optimistic concurrency and multi-record transactions must be reported accurately rather than assumed.",
+        "SPEC-22-R04: Test the PocketBase adapter first, prepare the same reusable suite for PostgreSQL and other adapters, document the steps required to introduce a new provider and do not create empty fake adapters."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-07",
+        "SPEC-15",
+        "SPEC-16"
+      ],
+      "ruleRefs": [
+        "arch-003",
+        "arch-007",
+        "qual-002"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-003",
+        "ADR-009",
+        "ADR-011"
+      ],
+      "evidenceRequired": [
+        "conformance test report with pass/skip/unsupported lists",
+        "new-provider onboarding documentation"
+      ]
+    },
+    "SPEC-23": {
+      "specId": "SPEC-23",
+      "masterPromptPart": 23,
+      "title": "Seed and Initial Data",
+      "sourceLocator": ".plan/master-prompt.md#PART-23",
+      "requirements": [
+        "SPEC-23-R01: Create illustrative seed content with at least 10 concepts, 12 relationships, 5 knowledge documents, 5 labeled example references, 2 collections, 2 research projects, 3 discussions and 3 contribution proposals.",
+        "SPEC-23-R02: Provide ID, EN and AR initial translations and clearly label every generated example as illustrative.",
+        "SPEC-23-R03: Do not invent real citations or authoritative sacred content.",
+        "SPEC-23-R04: The application must work with an empty database too: empty states must render, migrations and seeding must be idempotent and no workflow may crash on empty collections (see SPEC-14).",
+        "SPEC-23-R05: Seed proposal_types with the canonical 'decision' proposal type used by contribution_proposals.proposal_type (see SPEC-07)."
+      ],
+      "specRefs": [
+        "SPEC-07",
+        "SPEC-12",
+        "SPEC-14"
+      ],
+      "ruleRefs": [
+        "data-003",
+        "i18n-002",
+        "ops-002"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-006",
+        "ADR-008"
+      ],
+      "evidenceRequired": [
+        "seed verification counts",
+        "empty-database smoke test"
+      ]
+    },
+    "SPEC-24": {
+      "specId": "SPEC-24",
+      "masterPromptPart": 24,
+      "title": "Development and Operations",
+      "sourceLocator": ".plan/master-prompt.md#PART-24",
+      "requirements": [
+        "SPEC-24-R01: Provide Docker Compose for web, api, pocketbase and an optional local mail testing service; keep PocketBase private on the internal network and provide health checks and persistent volumes.",
+        "SPEC-24-R02: Provide .env.example containing APP_URL, API_URL, DATABASE_PROVIDER, AUTH_STORAGE_PROVIDER, FILE_STORAGE_PROVIDER, SEARCH_PROVIDER, PB_URL_INTERNAL, PB_SUPERUSER_EMAIL, PB_SUPERUSER_PASSWORD, BETTER_AUTH_SECRET, BETTER_AUTH_URL, MAIL_PROVIDER, SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD; validate all required variables and never commit secrets.",
+        "SPEC-24-R03: Canonical environment resolution: DATABASE_PROVIDER=pocketbase is authoritative and PERSISTENCE_PROVIDER is a deprecated legacy alias only (ADR-007); this resolves the v1 conflict between SPEC-06 and operations configuration (see SPEC-06).",
+        "SPEC-24-R04: Provide an administrator bootstrap command, local development setup, backup/restore instructions and production deployment instructions suitable for a conventional VPS using Docker Compose.",
+        "SPEC-24-R05: Include the backup retention policy and backup verification procedure from SPEC-07 Part 7.6 in the operations runbook."
+      ],
+      "specRefs": [
+        "SPEC-06",
+        "SPEC-07",
+        "SPEC-08",
+        "SPEC-25"
+      ],
+      "ruleRefs": [
+        "ops-001",
+        "ops-002",
+        "ops-003",
+        "ops-004",
+        "ops-005",
+        "auth-001",
+        "sec-001"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-002",
+        "ADR-007"
+      ],
+      "evidenceRequired": [
+        ".env.example with canonical variable set",
+        "compose health-check output",
+        "documented restore drill"
+      ]
+    },
+    "SPEC-25": {
+      "specId": "SPEC-25",
+      "masterPromptPart": 25,
+      "title": "Initial Repository Commands",
+      "sourceLocator": ".plan/master-prompt.md#PART-25",
+      "requirements": [
+        "SPEC-25-R01: Workspace commands: bun install, bun dev, bun dev:web, bun dev:api, bun build, bun build:web, bun build:api, bun test, bun lint, bun typecheck.",
+        "SPEC-25-R02: Database and infrastructure commands: bun pb:migrate, bun pb:status, bun db:seed, bun db:export, bun db:import:dry-run, bun db:verify, bun backup:create, bun backup:verify.",
+        "SPEC-25-R03: Authentication and translation commands: bun auth:bootstrap-admin, bun i18n:check, bun adapters:test.",
+        "SPEC-25-R04: Implement scripts only after the actual behavior exists; do not create placeholder scripts that claim tasks they do not perform (see SPEC-29)."
+      ],
+      "specRefs": [
+        "SPEC-24",
+        "SPEC-29"
+      ],
+      "ruleRefs": [
+        "ops-001",
+        "ops-004",
+        "qual-001"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-007"
+      ],
+      "evidenceRequired": [
+        "package.json scripts matching the 21 canonical commands",
+        "execution output for each implemented command"
+      ]
+    },
+    "SPEC-26": {
+      "specId": "SPEC-26",
+      "masterPromptPart": 26,
+      "title": "Development Phases",
+      "sourceLocator": ".plan/master-prompt.md#PART-26",
+      "requirements": [
+        "SPEC-26-R01: Execute phases in this order: PHASE 0 Repository Bootstrap → PHASE 1 Core Platform → PHASE 2 PocketBase Adapter → PHASE 3 Authentication and Authorization → PHASE 4 Multilingual Foundation → PHASE 5 Design System → PHASE 6 Application Foundation → PHASE 7 Ontology Vertical Slice → PHASE 8 Knowledge and Research → PHASE 9 Community and Governance → PHASE 10 Administration → PHASE 11 Quality and Release.",
+        "SPEC-26-R02: PHASE 0 verifies web, API and PocketBase start; PHASE 1 verifies dependency direction; PHASE 2 forbids application modules importing the PocketBase SDK directly; PHASE 3 runs security tests before proceeding; PHASE 4 runs translation parity tests; PHASE 5 keeps the approved poster identity; PHASE 7 works through the real API and adapter; PHASE 11 fixes defects before reporting completion.",
+        "SPEC-26-R03: Track phase progress in the canonical task artifact rather than inventing a second planning system (see SPEC-25)."
+      ],
+      "specRefs": [
+        "SPEC-03",
+        "SPEC-25",
+        "SPEC-27"
+      ],
+      "ruleRefs": [
+        "arch-001",
+        "qual-001",
+        "ops-005"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-001"
+      ],
+      "evidenceRequired": [
+        "phase gate checklist with evidence links",
+        "task artifact phase mapping"
+      ]
+    },
+    "SPEC-27": {
+      "specId": "SPEC-27",
+      "masterPromptPart": 27,
+      "title": "Acceptance Criteria",
+      "sourceLocator": ".plan/master-prompt.md#PART-27",
+      "requirements": [
+        "SPEC-27-R01: Applications: apps/web exists and runs, apps/api exists and runs, PocketBase service exists and runs, and all applications communicate through explicit boundaries.",
+        "SPEC-27-R02: Architecture: domain is provider-independent, PocketBase is contained within adapters, business rules are outside React components, modules are separated, navigation is configuration-driven, layouts are independently implemented and application services enforce policies.",
+        "SPEC-27-R03: Authentication and authorization: sign up/sign in/sign out work, sessions persist and can be revoked, password reset works when mail is configured, member/contributor/editorial/admin routes and admin APIs are protected, unauthorized mutations are rejected and role escalation is prevented.",
+        "SPEC-27-R04: Universal adapter: PocketBase is the first implementation, all business data access passes through ports and adapters, no PocketBase SDK in frontend, no PB query syntax in domain modules, capability limitations are documented, export/import works and adapter conformance tests pass.",
+        "SPEC-27-R05: Multilingual: Indonesian, English and Arabic work, RTL works, UI translation coverage is complete, content translation is structured and localized routes work.",
+        "SPEC-27-R06: Product: ontology works, concepts and relationships persist, knowledge sources are traceable, research projects work, community discussions and contributions work, proposal review works and administration works.",
+        "SPEC-27-R07: Design: original poster DNA is recognizable, the website is handcrafted and editorial, it does not look like a generic SaaS dashboard, it is responsive, Arabic layouts are correct and actual SVG/interface assets are used.",
+        "SPEC-27-R08: Operations: fresh installation works, database migrations work, initial seeds work, backups can be verified, production builds work and secrets are protected.",
+        "SPEC-27-R09: Every criterion must be backed by measured evidence; no completion claim without browser and build evidence (see SPEC-29)."
+      ],
+      "specRefs": [
+        "SPEC-02",
+        "SPEC-03",
+        "SPEC-06",
+        "SPEC-08",
+        "SPEC-09",
+        "SPEC-10",
+        "SPEC-14",
+        "SPEC-19",
+        "SPEC-24",
+        "SPEC-29"
+      ],
+      "ruleRefs": [
+        "qual-001",
+        "qual-002",
+        "qual-003",
+        "qual-004"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-009",
+        "ADR-012"
+      ],
+      "evidenceRequired": [
+        "acceptance report linking each criterion to test output",
+        "browser screenshots and build log"
+      ]
+    },
+    "SPEC-28": {
+      "specId": "SPEC-28",
+      "masterPromptPart": 28,
+      "title": "Required Documentation",
+      "sourceLocator": ".plan/master-prompt.md#PART-28",
+      "requirements": [
+        "SPEC-28-R01: Create and maintain docs/product/vision.md.",
+        "SPEC-28-R02: Create and maintain docs/product/mvp-scope.md.",
+        "SPEC-28-R03: Create and maintain docs/product/information-architecture.md.",
+        "SPEC-28-R04: Create and maintain docs/architecture/overview.md.",
+        "SPEC-28-R05: Create and maintain docs/architecture/module-boundaries.md.",
+        "SPEC-28-R06: Create and maintain docs/architecture/dependency-rules.md.",
+        "SPEC-28-R07: Create and maintain docs/architecture/application-structure.md.",
+        "SPEC-28-R08: Create and maintain docs/adapters/adapter-philosophy.md.",
+        "SPEC-28-R09: Create and maintain docs/adapters/persistence-port.md.",
+        "SPEC-28-R10: Create and maintain docs/adapters/pocketbase-adapter.md.",
+        "SPEC-28-R11: Create and maintain docs/adapters/provider-switching.md.",
+        "SPEC-28-R12: Create and maintain docs/adapters/capabilities.md.",
+        "SPEC-28-R13: Create and maintain docs/authentication/authentication.md.",
+        "SPEC-28-R14: Create and maintain docs/authorization/rbac.md.",
+        "SPEC-28-R15: Create and maintain docs/security/security-model.md.",
+        "SPEC-28-R16: Create and maintain docs/database/schema.md.",
+        "SPEC-28-R17: Create and maintain docs/database/migrations.md.",
+        "SPEC-28-R18: Create and maintain docs/database/backup-restore.md.",
+        "SPEC-28-R19: Create and maintain docs/database/data-portability.md.",
+        "SPEC-28-R20: Create and maintain docs/i18n/locale-strategy.md.",
+        "SPEC-28-R21: Create and maintain docs/i18n/content-translation.md.",
+        "SPEC-28-R22: Create and maintain docs/i18n/rtl.md.",
+        "SPEC-28-R23: Create and maintain docs/design-system/visual-identity.md.",
+        "SPEC-28-R24: Create and maintain docs/design-system/tokens.md.",
+        "SPEC-28-R25: Create and maintain docs/design-system/components.md.",
+        "SPEC-28-R26: Create and maintain docs/applications/web.md.",
+        "SPEC-28-R27: Create and maintain docs/applications/api.md.",
+        "SPEC-28-R28: Create and maintain docs/roadmap/MVP.md.",
+        "SPEC-28-R29: Document architecture decisions when they materially affect future development; record ADR-001 through ADR-012 in the canonical decision artifact (see SPEC-06 ADR-007 for environment canonicalization)."
+      ],
+      "specRefs": [
+        "SPEC-01",
+        "SPEC-03",
+        "SPEC-06",
+        "SPEC-07",
+        "SPEC-08",
+        "SPEC-09",
+        "SPEC-14",
+        "SPEC-19",
+        "SPEC-24",
+        "SPEC-26"
+      ],
+      "ruleRefs": [
+        "ops-005",
+        "qual-003"
+      ],
+      "designRefs": [
+        "DS-SHOW-01"
+      ],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-005",
+        "ADR-006",
+        "ADR-007",
+        "ADR-008",
+        "ADR-009",
+        "ADR-010",
+        "ADR-011",
+        "ADR-012"
+      ],
+      "evidenceRequired": [
+        "all 28 documented file paths exist with content",
+        "ADR records for material decisions"
+      ]
+    },
+    "SPEC-29": {
+      "specId": "SPEC-29",
+      "masterPromptPart": 29,
+      "title": "Execution Rules",
+      "sourceLocator": ".plan/master-prompt.md#PART-29",
+      "requirements": [
+        "SPEC-29-R01: Start immediately without waiting for another instruction; do not merely create folders, README files, database schemas, a homepage or authentication scaffolding.",
+        "SPEC-29-R02: Create real applications with real functionality; keep code type-safe and the application runnable; use small implementation steps and avoid unnecessary abstraction.",
+        "SPEC-29-R03: Do not build microservices beyond the two defined applications, do not implement future providers before the first PocketBase adapter works and do not pretend an adapter supports transactions, search or realtime when it does not.",
+        "SPEC-29-R04: Do not make PocketBase a permanent architecture dependency, do not expose admin or infrastructure credentials, do not claim security without tests and do not claim completion without browser and build evidence.",
+        "SPEC-29-R05: If implementation complexity becomes too large, prioritize complete working vertical slices with clean boundaries over many incomplete modules.",
+        "SPEC-29-R06: At completion report all 19 required items: created applications, monorepo structure, domain/application module structure, adapter architecture, PocketBase implementation, authentication architecture, admin protection model, role and permission matrix, multilingual and RTL implementation, ontology functionality, knowledge functionality, research and community functionality, database migration and export capabilities, test evidence, security verification, browser screenshots, build status, remaining limitations and next roadmap.",
+        "SPEC-29-R07: Report counts must be computed from actual artifacts; never import or repeat unverified counts from the scaffolding report (see SPEC-25, SPEC-27)."
+      ],
+      "specRefs": [
+        "SPEC-25",
+        "SPEC-27",
+        "SPEC-28"
+      ],
+      "ruleRefs": [
+        "qual-001",
+        "qual-002",
+        "qual-003",
+        "qual-004",
+        "ops-005"
+      ],
+      "designRefs": [],
+      "adrRefs": [
+        "ADR-001",
+        "ADR-009",
+        "ADR-012"
+      ],
+      "evidenceRequired": [
+        "browser screenshots",
+        "production build log",
+        "final 19-item completion report with computed counts"
+      ]
+    }
+  },
+  "coverage": {
+    "sections": 29,
+    "specificationShape": "object keyed by SPEC-01..SPEC-29",
+    "sectionIds": [
+      "SPEC-01",
+      "SPEC-02",
+      "SPEC-03",
+      "SPEC-04",
+      "SPEC-05",
+      "SPEC-06",
+      "SPEC-07",
+      "SPEC-08",
+      "SPEC-09",
+      "SPEC-10",
+      "SPEC-11",
+      "SPEC-12",
+      "SPEC-13",
+      "SPEC-14",
+      "SPEC-15",
+      "SPEC-16",
+      "SPEC-17",
+      "SPEC-18",
+      "SPEC-19",
+      "SPEC-20",
+      "SPEC-21",
+      "SPEC-22",
+      "SPEC-23",
+      "SPEC-24",
+      "SPEC-25",
+      "SPEC-26",
+      "SPEC-27",
+      "SPEC-28",
+      "SPEC-29"
+    ],
+    "requiredDocs": {
+      "count": 28,
+      "paths": [
+        "docs/product/vision.md",
+        "docs/product/mvp-scope.md",
+        "docs/product/information-architecture.md",
+        "docs/architecture/overview.md",
+        "docs/architecture/module-boundaries.md",
+        "docs/architecture/dependency-rules.md",
+        "docs/architecture/application-structure.md",
+        "docs/adapters/adapter-philosophy.md",
+        "docs/adapters/persistence-port.md",
+        "docs/adapters/pocketbase-adapter.md",
+        "docs/adapters/provider-switching.md",
+        "docs/adapters/capabilities.md",
+        "docs/authentication/authentication.md",
+        "docs/authorization/rbac.md",
+        "docs/security/security-model.md",
+        "docs/database/schema.md",
+        "docs/database/migrations.md",
+        "docs/database/backup-restore.md",
+        "docs/database/data-portability.md",
+        "docs/i18n/locale-strategy.md",
+        "docs/i18n/content-translation.md",
+        "docs/i18n/rtl.md",
+        "docs/design-system/visual-identity.md",
+        "docs/design-system/tokens.md",
+        "docs/design-system/components.md",
+        "docs/applications/web.md",
+        "docs/applications/api.md",
+        "docs/roadmap/MVP.md"
+      ]
+    },
+    "requiredCommands": {
+      "count": 21,
+      "workspace": [
+        "bun install",
+        "bun dev",
+        "bun dev:web",
+        "bun dev:api",
+        "bun build",
+        "bun build:web",
+        "bun build:api",
+        "bun test",
+        "bun lint",
+        "bun typecheck"
+      ],
+      "databaseAndInfrastructure": [
+        "bun pb:migrate",
+        "bun pb:status",
+        "bun db:seed",
+        "bun db:export",
+        "bun db:import:dry-run",
+        "bun db:verify",
+        "bun backup:create",
+        "bun backup:verify"
+      ],
+      "authI18nAdapters": [
+        "bun auth:bootstrap-admin",
+        "bun i18n:check",
+        "bun adapters:test"
+      ],
+      "all": [
+        "bun install",
+        "bun dev",
+        "bun dev:web",
+        "bun dev:api",
+        "bun build",
+        "bun build:web",
+        "bun build:api",
+        "bun test",
+        "bun lint",
+        "bun typecheck",
+        "bun pb:migrate",
+        "bun pb:status",
+        "bun db:seed",
+        "bun db:export",
+        "bun db:import:dry-run",
+        "bun db:verify",
+        "bun backup:create",
+        "bun backup:verify",
+        "bun auth:bootstrap-admin",
+        "bun i18n:check",
+        "bun adapters:test"
+      ],
+      "rule": "Implement scripts only after behavior exists"
+    },
+    "collections": {
+      "baselineCount": 34,
+      "baseline": [
+        "auth_users",
+        "auth_sessions",
+        "auth_accounts",
+        "auth_verifications",
+        "member_profiles",
+        "roles",
+        "permissions",
+        "role_permissions",
+        "user_roles",
+        "concepts",
+        "concept_translations",
+        "entities",
+        "entity_translations",
+        "relationship_types",
+        "concept_relationships",
+        "concept_revisions",
+        "concept_aliases",
+        "knowledge_documents",
+        "document_translations",
+        "sources",
+        "citations",
+        "document_concepts",
+        "concept_sources",
+        "research_projects",
+        "research_translations",
+        "research_questions",
+        "research_evidence",
+        "collections",
+        "collection_items",
+        "discussions",
+        "discussion_comments",
+        "contribution_proposals",
+        "contribution_reviews",
+        "audit_events"
+      ],
+      "extendedCount": 14,
+      "extended": [
+        "ontologies",
+        "taxonomies",
+        "classifications",
+        "file_metadata",
+        "research_claims",
+        "interpretations",
+        "hypotheses",
+        "conclusions",
+        "research_revisions",
+        "document_revisions",
+        "research_groups",
+        "moderation_reports",
+        "moderation_actions",
+        "proposal_types"
+      ],
+      "totalCount": 48,
+      "proposalTypeDecision": "contribution_proposals.proposal_type = 'decision'; proposal_types collection carries the canonical decision type"
+    },
+    "roles": {
+      "count": 8,
+      "ids": [
+        "MEMBER",
+        "CONTRIBUTOR",
+        "RESEARCHER",
+        "REVIEWER",
+        "EDITOR",
+        "MODERATOR",
+        "ADMIN",
+        "SUPER_ADMIN"
+      ]
+    },
+    "permissions": {
+      "count": 34,
+      "groups": {
+        "ontology": {
+          "count": 7,
+          "ids": [
+            "ontology.read",
+            "ontology.concept.create",
+            "ontology.concept.update",
+            "ontology.concept.publish",
+            "ontology.concept.archive",
+            "ontology.relationship.manage",
+            "ontology.taxonomy.manage"
+          ]
+        },
+        "knowledge": {
+          "count": 6,
+          "ids": [
+            "knowledge.read",
+            "knowledge.document.create",
+            "knowledge.document.update",
+            "knowledge.document.publish",
+            "knowledge.source.manage",
+            "knowledge.collection.manage"
+          ]
+        },
+        "research": {
+          "count": 5,
+          "ids": [
+            "research.read",
+            "research.create",
+            "research.update",
+            "research.publish",
+            "research.evidence.manage"
+          ]
+        },
+        "community": {
+          "count": 5,
+          "ids": [
+            "community.discuss",
+            "community.comment",
+            "community.contribute",
+            "community.moderate",
+            "community.review"
+          ]
+        },
+        "governance": {
+          "count": 3,
+          "ids": [
+            "governance.proposal.create",
+            "governance.proposal.review",
+            "governance.revision.publish"
+          ]
+        },
+        "administration": {
+          "count": 8,
+          "ids": [
+            "admin.access",
+            "admin.users.read",
+            "admin.users.manage",
+            "admin.roles.manage",
+            "admin.permissions.manage",
+            "admin.settings.manage",
+            "admin.audit.read",
+            "admin.locale.manage"
+          ]
+        }
+      },
+      "ids": [
+        "ontology.read",
+        "ontology.concept.create",
+        "ontology.concept.update",
+        "ontology.concept.publish",
+        "ontology.concept.archive",
+        "ontology.relationship.manage",
+        "ontology.taxonomy.manage",
+        "knowledge.read",
+        "knowledge.document.create",
+        "knowledge.document.update",
+        "knowledge.document.publish",
+        "knowledge.source.manage",
+        "knowledge.collection.manage",
+        "research.read",
+        "research.create",
+        "research.update",
+        "research.publish",
+        "research.evidence.manage",
+        "community.discuss",
+        "community.comment",
+        "community.contribute",
+        "community.moderate",
+        "community.review",
+        "governance.proposal.create",
+        "governance.proposal.review",
+        "governance.revision.publish",
+        "admin.access",
+        "admin.users.read",
+        "admin.users.manage",
+        "admin.roles.manage",
+        "admin.permissions.manage",
+        "admin.settings.manage",
+        "admin.audit.read",
+        "admin.locale.manage"
+      ]
+    },
+    "repositoryPorts": {
+      "count": 12,
+      "ids": [
+        "ConceptRepository",
+        "EntityRepository",
+        "RelationshipRepository",
+        "TaxonomyRepository",
+        "DocumentRepository",
+        "SourceRepository",
+        "CitationRepository",
+        "ResearchProjectRepository",
+        "DiscussionRepository",
+        "ContributionRepository",
+        "MemberRepository",
+        "RevisionRepository"
+      ]
+    },
+    "capabilities": {
+      "pocketbaseBaseline": [
+        "offset pagination",
+        "basic full-text search",
+        "unique constraints",
+        "native JSON support",
+        "file storage"
+      ],
+      "optionalProbesReportedByAdapter": [
+        "cursor pagination",
+        "atomic upsert",
+        "optimistic concurrency"
+      ],
+      "limited": [
+        "multi-record transactions (no general REST transaction boundary)",
+        "realtime subscriptions (optional)"
+      ],
+      "policy": "Adapter declares actual support; unsupported operations return explicit errors; no simulated ACID, no silent semantic degradation."
+    },
+    "environment": {
+      "canonicalDatabaseVariable": "DATABASE_PROVIDER=pocketbase",
+      "legacyDeprecatedVariable": "PERSISTENCE_PROVIDER",
+      "adr": "ADR-007"
+    }
+  },
+  "integrity": {
+    "specificationShape": "Chosen shape: specification is an OBJECT keyed by SPEC-01..SPEC-29 with exactly 29 sections (not an array).",
+    "brand": {
+      "canonical": "A-L-L-A-H.COM",
+      "correctedFrom": "A-L-L-A[.]H[.]COM",
+      "status": "corrected in project title, SPEC-01 and all references"
+    },
+    "envCanonical": {
+      "authoritative": "DATABASE_PROVIDER=pocketbase",
+      "deprecated": "PERSISTENCE_PROVIDER",
+      "policy": "Legacy alias only; emit a deprecation warning; never authoritative; no dual writes. Owner: ADR-007.",
+      "locations": [
+        "SPEC-06-R06",
+        "SPEC-07-R02",
+        "SPEC-24-R03"
+      ]
+    },
+    "capabilityHonesty": {
+      "reality": "Offset pagination is the PocketBase reality; basic search; no general multi-record transaction boundary.",
+      "optionalProbes": [
+        "cursor pagination",
+        "atomic upsert",
+        "optimistic concurrency"
+      ],
+      "status": "Declared as OPTIONAL adapter-reported probes, not required PocketBase capabilities (SPEC-06-R07, SPEC-22-R03)."
+    },
+    "crossReferencePolicy": {
+      "specMapping": "SPEC-01..SPEC-29 map 1:1 to master-prompt Parts 1..29; each section declares masterPromptPart and sourceLocator.",
+      "ruleRefs": "Only canonical rule IDs are referenced: arch-001..007, auth-001..004, authz-001..006, i18n-001..005, design-001..004, data-001..004, ops-001..005, qual-001..004, sec-001..004. No invented rule IDs.",
+      "designRefs": "DS-ID-01, DS-DNA-01, DS-AVOID-01, DS-TOK-01..06, DS-PRM-01..25, DS-PAT-01..09, DS-THM-01..03, DS-A11Y-01, DS-SHOW-01, DS-WS-01..05; ranges reflect the actual design.json inventories.",
+      "adrRefs": "ADR-001..ADR-012; ADR-007 owns environment canonicalization.",
+      "relatedDocuments": "Canonical v2 set is task.json, spec.json, design.json, rule.json, adr.json, report.json plus .plan/master-prompt.md. adr.json was requested in the original brief but missing in v1; it is the ADR artifact of the v2 refactor. Verify every path at integration and report missing paths instead of inventing content.",
+      "countIntegrity": "Coverage counts are computed from this file and the master prompt. No counts are imported from the v1 scaffolding report."
+    },
+    "fixesApplied": [
+      "Brand typo A-L-L-A[.]H[.]COM corrected to canonical A-L-L-A-H.COM.",
+      "v1 25-key specification replaced by exactly 29 SPEC-ID sections mapped to master-prompt Parts 1..29.",
+      "False section-count claim removed; coverage counts computed from actual content.",
+      "PERSISTENCE_PROVIDER demoted to deprecated legacy alias; DATABASE_PROVIDER=pocketbase made canonical per ADR-007.",
+      "Capability hallucination removed: cursor pagination, atomic upsert and optimistic concurrency are optional adapter-reported probes; offset pagination is the PocketBase baseline.",
+      "All 28 required documentation paths added under SPEC-28.",
+      "All 21 required commands added under SPEC-25 with the behavior-before-script rule.",
+      "Extended schema collections added: ontologies, taxonomies, classifications, file_metadata, research_claims, interpretations, hypotheses, conclusions, research_revisions, document_revisions, research_groups, moderation_reports, moderation_actions, proposal_types (decision).",
+      "MailPort/SMTP/console mailer and localized ID/EN/AR templates added (SPEC-08-R08); backup/restore/retention added (SPEC-07-R09); RealtimePort and outbox strategy added (SPEC-17); replaceable SVG/artwork added (SPEC-19-R03); security coverage added (SPEC-21); seed and empty-DB resilience added (SPEC-23); Vuexy structural discipline added (SPEC-05).",
+      "Provider switching documented as a 12-step offline migration with no env-toggle magic and no dual writes (SPEC-06-R11).",
+      "RBAC kept honest at 8 roles and 34 permissions with explicit IDs in coverage.",
+      "Baseline PocketBase collection count corrected to the 34 actually enumerated in the master prompt, not the false count in the v1 report."
+    ],
+    "timestamps": "created preserved from the v1 artifact; updated is the measured UTC write time of the v2 rewrite."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@allah-com/application",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@allah-com/ports": "workspace:*",
+    "@allah-com/domain": "workspace:*"
+  },
+  "scripts": {
+    "test": "bun test src",
+    "typecheck": "bun x tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.13",
+    "typescript": "^5.7.3"
+  }
+}

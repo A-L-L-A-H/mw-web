@@ -1,0 +1,11 @@
+[install]
+# Use exact versions where lockfile permits; audit on install.
+exact = false
+
+[run]
+# Strict module resolution for workspace packages.
+shell = "bun"
+
+[test]
+# Default preload for tests; no framework dependency required for smoke tests.
+coverage = false

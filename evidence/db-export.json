@@ -1,0 +1,579 @@
+{
+  "illustrative": true,
+  "generatedAt": "deterministic-dry-run",
+  "records": [
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-01",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-1",
+        "status": "published",
+        "labels": {
+          "id": "Kebenaran",
+          "en": "Truth",
+          "ar": "الحقيقة"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-02",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-2",
+        "status": "published",
+        "labels": {
+          "id": "Ilmu",
+          "en": "Knowledge",
+          "ar": "العلم"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-03",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-3",
+        "status": "published",
+        "labels": {
+          "id": "Rahmat",
+          "en": "Mercy",
+          "ar": "الرحمة"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-04",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-4",
+        "status": "published",
+        "labels": {
+          "id": "Keadilan",
+          "en": "Justice",
+          "ar": "العدل"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-05",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-5",
+        "status": "published",
+        "labels": {
+          "id": "Amanah",
+          "en": "Trust",
+          "ar": "الأمانة"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-06",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-6",
+        "status": "published",
+        "labels": {
+          "id": "Ihsan",
+          "en": "Excellence",
+          "ar": "الإحسان"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-07",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-7",
+        "status": "published",
+        "labels": {
+          "id": "Hikmah",
+          "en": "Wisdom",
+          "ar": "الحكمة"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-08",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-8",
+        "status": "published",
+        "labels": {
+          "id": "Sabar",
+          "en": "Patience",
+          "ar": "الصبر"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-09",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-9",
+        "status": "published",
+        "labels": {
+          "id": "Ilham",
+          "en": "Inspiration",
+          "ar": "الإلهام"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concepts",
+      "publicId": "ILLUSTRATIVE-CONCEPT-10",
+      "values": {
+        "locale": "en",
+        "slug": "illustrative-concept-10",
+        "status": "published",
+        "labels": {
+          "id": "Ukhuwah",
+          "en": "Brotherhood",
+          "ar": "الأخوة"
+        },
+        "summary": {
+          "id": "Contoh konsep untuk pengembangan; bukan referensi otoritatif.",
+          "en": "Illustrative concept for development; not an authoritative reference.",
+          "ar": "مفهوم توضيحي للتطوير؛ ليس مرجعًا موثوقًا."
+        },
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-01",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-01",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-02",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-02",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-02",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-03",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-03",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-03",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-04",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-04",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-04",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-05",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-05",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-05",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-06",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-06",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-06",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-07",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-07",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-07",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-08",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-08",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-08",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-09",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-09",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-09",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-10",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-10",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-10",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-01",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-11",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-01",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-02",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "concept_relationships",
+      "publicId": "ILLUSTRATIVE-RELATIONSHIP-12",
+      "values": {
+        "locale": "en",
+        "from_concept": "ILLUSTRATIVE-CONCEPT-02",
+        "to_concept": "ILLUSTRATIVE-CONCEPT-03",
+        "relation_type": "ILLUSTRATIVE-RELATED-TO",
+        "is_directed": false,
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "knowledge_documents",
+      "publicId": "ILLUSTRATIVE-DOCUMENT-01",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Knowledge Document 1",
+        "body": "Illustrative body text for development only. No authoritative citation or sacred text is asserted.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "knowledge_documents",
+      "publicId": "ILLUSTRATIVE-DOCUMENT-02",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Knowledge Document 2",
+        "body": "Illustrative body text for development only. No authoritative citation or sacred text is asserted.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "knowledge_documents",
+      "publicId": "ILLUSTRATIVE-DOCUMENT-03",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Knowledge Document 3",
+        "body": "Illustrative body text for development only. No authoritative citation or sacred text is asserted.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "knowledge_documents",
+      "publicId": "ILLUSTRATIVE-DOCUMENT-04",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Knowledge Document 4",
+        "body": "Illustrative body text for development only. No authoritative citation or sacred text is asserted.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "knowledge_documents",
+      "publicId": "ILLUSTRATIVE-DOCUMENT-05",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Knowledge Document 5",
+        "body": "Illustrative body text for development only. No authoritative citation or sacred text is asserted.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "sources",
+      "publicId": "ILLUSTRATIVE-REFERENCE-01",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Example Reference 1",
+        "kind": "example",
+        "locator": "illustrative://reference/1",
+        "status": "unverified",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "sources",
+      "publicId": "ILLUSTRATIVE-REFERENCE-02",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Example Reference 2",
+        "kind": "example",
+        "locator": "illustrative://reference/2",
+        "status": "unverified",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "sources",
+      "publicId": "ILLUSTRATIVE-REFERENCE-03",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Example Reference 3",
+        "kind": "example",
+        "locator": "illustrative://reference/3",
+        "status": "unverified",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "sources",
+      "publicId": "ILLUSTRATIVE-REFERENCE-04",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Example Reference 4",
+        "kind": "example",
+        "locator": "illustrative://reference/4",
+        "status": "unverified",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "sources",
+      "publicId": "ILLUSTRATIVE-REFERENCE-05",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Example Reference 5",
+        "kind": "example",
+        "locator": "illustrative://reference/5",
+        "status": "unverified",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "collections",
+      "publicId": "ILLUSTRATIVE-COLLECTION-01",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Collection 1",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "collections",
+      "publicId": "ILLUSTRATIVE-COLLECTION-02",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Collection 2",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "research_projects",
+      "publicId": "ILLUSTRATIVE-RESEARCH-01",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Research Project 1",
+        "description": "Illustrative research project for development only.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "research_projects",
+      "publicId": "ILLUSTRATIVE-RESEARCH-02",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Research Project 2",
+        "description": "Illustrative research project for development only.",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "discussions",
+      "publicId": "ILLUSTRATIVE-DISCUSSION-01",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Discussion 1",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "discussions",
+      "publicId": "ILLUSTRATIVE-DISCUSSION-02",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Discussion 2",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "discussions",
+      "publicId": "ILLUSTRATIVE-DISCUSSION-03",
+      "values": {
+        "locale": "en",
+        "title": "Illustrative Discussion 3",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "contribution_proposals",
+      "publicId": "ILLUSTRATIVE-PROPOSAL-01",
+      "values": {
+        "locale": "en",
+        "proposal_type": "decision",
+        "title": "Illustrative Contribution Proposal 1",
+        "status": "draft",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "contribution_proposals",
+      "publicId": "ILLUSTRATIVE-PROPOSAL-02",
+      "values": {
+        "locale": "en",
+        "proposal_type": "decision",
+        "title": "Illustrative Contribution Proposal 2",
+        "status": "draft",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "contribution_proposals",
+      "publicId": "ILLUSTRATIVE-PROPOSAL-03",
+      "values": {
+        "locale": "en",
+        "proposal_type": "decision",
+        "title": "Illustrative Contribution Proposal 3",
+        "status": "draft",
+        "illustrative": true
+      }
+    },
+    {
+      "collection": "proposal_types",
+      "publicId": "CANONICAL-PROPOSAL-TYPE-DECISION",
+      "values": {
+        "locale": "en",
+        "name": "decision",
+        "is_canonical": true,
+        "illustrative": true
+      }
+    }
+  ],
+  "counts": {
+    "concepts": 10,
+    "concept_relationships": 12,
+    "knowledge_documents": 5,
+    "sources": 5,
+    "collections": 2,
+    "research_projects": 2,
+    "discussions": 3,
+    "contribution_proposals": 3,
+    "proposal_types": 1
+  }
+}

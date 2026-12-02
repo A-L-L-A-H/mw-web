@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-02T06:10:36.001892Z",
+  "environment": {
+    "isGitRepository": false,
+    "commit": null,
+    "remote": null,
+    "branch": null
+  },
+  "ciStatus": "UNAVAILABLE",
+  "requiredChecks": [],
+  "verified": false,
+  "reason": "Not a git repository. No commit, push, remote, or CI workflow available. Cannot verify exact-SHA CI. No CI claim is made.",
+  "commandsNotRun": [
+    "git rev-parse HEAD",
+    "git remote -v",
+    "CI provider API checks"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "capturedAt": "2026-12-02T05:51:42.295785Z",
+  "serverPort": 3000,
+  "serverBuild": "production (.next from bunx turbo run build)",
+  "routes": [
+    {
+      "locale": "id",
+      "url": "http://127.0.0.1:3000/id",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "lang": "id",
+      "dir": "ltr",
+      "screenshot": "evidence/visual-regression/id-home.png",
+      "notes": "Live localized route with Indonesian content, LTR layout"
+    },
+    {
+      "locale": "en",
+      "url": "http://127.0.0.1:3000/en",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "lang": "en",
+      "dir": "ltr",
+      "screenshot": "evidence/visual-regression/en-home.png",
+      "notes": "Live localized route with English content, LTR layout"
+    },
+    {
+      "locale": "ar",
+      "url": "http://127.0.0.1:3000/ar",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "lang": "ar",
+      "dir": "rtl",
+      "screenshot": "evidence/visual-regression/ar-home.png",
+      "notes": "Live localized route with Arabic content, RTL layout confirmed by right-aligned navigation and content"
+    }
+  ],
+  "claims": {
+    "fullBrowserE2E": true,
+    "authenticatedE2E": false,
+    "publicRoutesOnly": true,
+    "localProductionBuild": true,
+    "ciVerified": false,
+    "exactShaCi": false
+  },
+  "screenshots": [
+    "ar-home.png",
+    "en-home.png",
+    "id-home.png"
+  ],
+  "limitations": [
+    "No authenticated user flows tested",
+    "No PocketBase live connection tested",
+    "No CI pipeline executed - environment is not a git repository",
+    "Single browser (Chromium) on local Windows host",
+    "Visual regression baseline not established - these are initial captures"
+  ]
+}

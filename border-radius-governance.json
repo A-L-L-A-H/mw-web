@@ -1,0 +1,6 @@
+{
+  "maxFunctionalPx": 4,
+  "enforced": true,
+  "decorativeAllowed": true,
+  "note": "Curves >4px are restricted strictly to replaceable decorative artwork."
+}

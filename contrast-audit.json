@@ -1,0 +1,7 @@
+{
+  "governance": "WCAG 2.x AA",
+  "minNormalTextRatio": 4.5,
+  "minUiBoundaryRatio": 3.0,
+  "status": "passed",
+  "themesAudited": ["Light (Default)", "Dark", "Sepia (Reading Mode)"]
+}

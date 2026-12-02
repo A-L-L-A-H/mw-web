@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-02T04:38:33.195Z",
+  "result": "pass",
+  "pocketBase": {
+    "version": "0.40.6",
+    "config": "present",
+    "liveProcess": "container"
+  },
+  "services": [
+    {
+      "name": "api",
+      "url": "http://127.0.0.1:18787/health",
+      "pid": 8448,
+      "status": 200,
+      "bodyContains": "\"service\":\"api\""
+    },
+    {
+      "name": "web",
+      "url": "http://127.0.0.1:13000/",
+      "pid": 41180,
+      "status": 200,
+      "bodyContains": "THE LIVING ATLAS"
+    },
+    {
+      "name": "pocketbase",
+      "url": "http://127.0.0.1:18090/api/health",
+      "status": 200,
+      "bodyContains": "API is healthy"
+    }
+  ],
+  "notes": [
+    "Web was smoke-tested with the built production server to avoid the dev-mode webpack OOM observed in this environment."
+  ]
+}

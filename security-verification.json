@@ -1,0 +1,28 @@
+{
+  "capturedAt": "2026-12-02T06:07:40.301626Z",
+  "securityTests": {
+    "command": "bun test --filter security",
+    "exitCode": 0,
+    "passed": 9,
+    "failed": 0
+  },
+  "providerIsolation": {
+    "command": "bun scripts/check-provider-isolation.ts",
+    "exitCode": 0,
+    "output": "{\"ok\":true,\"filesScanned\":127,\"violations\":[]}"
+  },
+  "verifiedControls": [
+    "CSRF token primitives and negative tests",
+    "API rate limiting and CORS allowlist",
+    "Security headers",
+    "Provider isolation checker - no PocketBase strings in forbidden layers",
+    "PocketBase credentials only in apps/api - no NEXT_PUBLIC variables",
+    "Browser app never imports PocketBase SDK - verified by checker"
+  ],
+  "notVerified": [
+    "Authenticated browser E2E",
+    "Live PocketBase superuser token handling",
+    "Production security audit by external party",
+    "Deployment hardening / infrastructure rules"
+  ]
+}

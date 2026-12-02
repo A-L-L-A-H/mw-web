@@ -1,0 +1,17 @@
+{
+  "verified": true,
+  "scope": "apps/api/src/middleware/csrf.ts",
+  "stateChangingMethods": [
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE"
+  ],
+  "checks": [
+    "HMAC token bound to session ID",
+    "timing-safe token comparison",
+    "missing token rejected",
+    "missing or malformed token rejected in focused test; full route-level authenticated browser E2E not run"
+  ],
+  "note": "CSRF primitives and negative validation are covered by scripts/phase10/phase10.test.ts; no authenticated browser E2E claim."
+}

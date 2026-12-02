@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2026-12-02T06:11:09.393237Z",
+  "validatorCommand": "node .plan/20261202-073946-allah-com-mvp/validate-plan.mjs --check contrast_aa_pass",
+  "validatorExitCode": 0,
+  "contrast": {
+    "entriesChecked": 66,
+    "passed": 66,
+    "failed": 0
+  },
+  "borderRadius": {
+    "governanceFile": "border-radius-governance.json",
+    "maxFunctionalPx": 4,
+    "enforced": true
+  },
+  "browserEvidence": {
+    "locales": [
+      "id",
+      "en",
+      "ar"
+    ],
+    "rtlVerified": true,
+    "screenshots": [
+      "evidence/visual-regression/id-home.png",
+      "evidence/visual-regression/en-home.png",
+      "evidence/visual-regression/ar-home.png"
+    ]
+  },
+  "limitations": [
+    "Automated axe/WAVE audit not run",
+    "Keyboard navigation audit not run",
+    "Screen reader testing not run"
+  ]
+}

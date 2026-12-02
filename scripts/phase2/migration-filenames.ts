@@ -1,0 +1,15 @@
+export const migrationFilenames: Record<string, string> = {
+  '002': '002_concepts.js',
+  '003': '003_ontologies.js',
+  '004': '004_file_metadata.js',
+  '005': '005_research.js',
+  '006': '006_document_revisions.js',
+  '007': '007_research_groups.js',
+  '008': '008_moderation.js',
+  '009': '009_proposals.js',
+  '010': '010_auth.js',
+  '011': '011_rbac.js',
+  '012': '012_core.js',
+  '013': '013_social.js',
+  '014': '014_editorial.js',
+};

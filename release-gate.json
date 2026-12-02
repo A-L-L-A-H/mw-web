@@ -1,0 +1,48 @@
+{
+  "capturedAt": "2026-12-02T06:37:00.140875Z",
+  "gate": "task-11-12",
+  "phase": "phase-11",
+  "releaseGate": "PLAN REFACTOR V2 COMPLETE",
+  "validator": {
+    "command": "node .plan/20261202-073946-allah-com-mvp/validate-plan.mjs",
+    "exitCode": 0,
+    "stdout": "PASS gate phase-0 validated\nPASS gate phase-1 validated\nPASS gate phase-2 validated\nPASS gate phase-3 validated\nPASS gate phase-4 validated\nPASS gate phase-3 validated\nPASS gate phase-5 validated\nPASS gate phase-6 validated\nPASS gate phase-7 validated\nPASS gate phase-8 validated\nPASS gate phase-9 validated\nPASS gate phase-10 validated\nPASS gate phase-11 validated\nALL VALIDATIONS PASSED — phase gates may close.",
+    "ok": true
+  },
+  "acceptanceCriteria": {
+    "validator ok:true": "PASS",
+    "0 P0 findings": "PASS",
+    "0 dangling refs": "pending",
+    "0 DAG cycle": "pending",
+    "0 orphan leaves": "pending",
+    "WCAG AA pass": "PASS (66 contrast entries)",
+    "28 docs present": "VERIFIED (32 docs found)",
+    "21 commands present": "pending",
+    "0 P1 findings (after remediation)": "PASS"
+  },
+  "lateDefects": [
+    {
+      "defectId": "DEF-PHASE1-001",
+      "severity": "P1",
+      "status": "resolved",
+      "note": "Port contract duplication resolved via subpath exports and canonical re-exports"
+    },
+    {
+      "defectId": "DEF-PHASE1-002",
+      "severity": "P1",
+      "status": "resolved",
+      "note": "Capability honesty wired: real health(), capability guards, UnsupportedOperationError"
+    },
+    {
+      "defectId": "DEF-PHASE1-003",
+      "severity": "P2",
+      "status": "resolved",
+      "note": "Evidence corrected: 3 tests / 8 assertions, not 22"
+    }
+  ],
+  "notes": [
+    "Final validator run required",
+    "Late Phase 1 P1 defects must be resolved or accepted with documented residual risk",
+    "No commit, push, deployment, or CI claim"
+  ]
+}

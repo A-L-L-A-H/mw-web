@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-02T05:55:46.512431Z",
+  "command": "bun test",
+  "exitCode": 0,
+  "summary": {
+    "passed": 85,
+    "failed": 0,
+    "expectCalls": 662,
+    "files": 23
+  },
+  "scope": "All test files in monorepo (packages/*/src, scripts/phase*/*.test.ts, packages/testkit/*)",
+  "notes": [
+    "No separate 'integration' test file pattern exists -- filtered 'bun test --filter integration' matches 0 files",
+    "Security tests are embedded in scripts/phase10/phase10.test.ts and packages/testkit",
+    "No e2e test file pattern exists -- filtered 'bun test --filter e2e' matches 0 files",
+    "No ci-exact-sha test file pattern exists -- filtered 'bun test --filter ci-exact-sha' matches 0 files",
+    "Adapter conformance tests run separately via 'bun adapters:test' (packages/testkit/adapter-contracts)"
+  ]
+}

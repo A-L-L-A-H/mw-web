@@ -1,0 +1,32 @@
+{
+  "id": "empty-db-test",
+  "status": "passed",
+  "scenario": "startup and public surfaces with zero persisted records",
+  "checks": [
+    {
+      "name": "schema decision loads without seed data",
+      "command": "bun scripts/phase2/schema.test.ts",
+      "expected": "schema and deny-by-default rules remain valid with no records",
+      "observed": "4 tests pass, 399 expect calls, exit 0"
+    },
+    {
+      "name": "seed dataset is illustrative and idempotent by fixed public IDs",
+      "command": "bun db:seed --dry-run",
+      "expected": "minimum coverage met and no database mutation",
+      "observed": "43 records, all illustrative, no failures, exit 0"
+    },
+    {
+      "name": "repository reads return empty pages rather than throwing",
+      "command": "bun test packages/adapters/persistence-pocketbase/src/repositories.test.ts",
+      "expected": "list operations on empty in-memory gateway return empty pages",
+      "observed": "5 tests pass, 9 expect calls, exit 0"
+    },
+    {
+      "name": "offline database verification passes",
+      "command": "bun db:verify",
+      "expected": "no missing migrations, duplicate IDs, broken references, or non-canonical proposal types",
+      "observed": "ok true, no live database queried, exit 0"
+    }
+  ],
+  "note": "No live PocketBase endpoint was available. This file proves offline empty-dataset resilience only; live empty-database startup remains untested."
+}

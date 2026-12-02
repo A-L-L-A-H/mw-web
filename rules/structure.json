@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "forbiddenImports": [
+    { "from": "packages/domain/**", "to": "packages/adapters/**" },
+    { "from": "packages/domain/**", "to": "pocketbase" },
+    { "from": "packages/application/**", "to": "packages/adapters/**" },
+    { "from": "apps/web/**", "to": "pocketbase" },
+    { "from": "apps/web/**", "to": "packages/adapters/**" }
+  ],
+  "requiredFiles": [
+    "apps/web/package.json",
+    "apps/api/package.json",
+    "packages/ports/src/index.ts",
+    "packages/domain/src/index.ts",
+    "packages/application/src/index.ts",
+    "packages/adapters/registry.ts"
+  ]
+}

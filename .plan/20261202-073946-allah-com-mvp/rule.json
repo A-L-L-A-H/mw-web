@@ -1,0 +1,1329 @@
+{
+  "project": "A-L-L-A-H.COM MVP",
+  "version": "2.0.0",
+  "created": "2026-12-02T07:39:46Z",
+  "updated": "2026-12-02T10:34:34Z",
+  "relatedDocuments": {
+    "taskJson": ".plan/20261202-073946-allah-com-mvp/task.json",
+    "specJson": ".plan/20261202-073946-allah-com-mvp/spec.json",
+    "designJson": ".plan/20261202-073946-allah-com-mvp/design.json",
+    "ruleJson": ".plan/20261202-073946-allah-com-mvp/rule.json",
+    "adrJson": ".plan/20261202-073946-allah-com-mvp/adr.json",
+    "reportJson": ".plan/20261202-073946-allah-com-mvp/report.json",
+    "masterPrompt": ".plan/master-prompt.md"
+  },
+  "schemaVersion": "v2",
+  "rules": {
+    "architecture": [
+      {
+        "ruleId": "arch-001",
+        "title": "Dependency Direction Enforcement",
+        "description": "Code must follow Applications → Application Services → Domain/Ports → Adapter Implementations → Providers. No reverse dependency is allowed; apps/web and apps/api never import adapter internals.",
+        "severity": "error",
+        "check": "Predicate: grep -R -n -E \"from ['\\\"][^'\\\"]*(adapters|infra|pocketbase)|require\\(['\\\"][^'\\\"]*(adapters|infra|pocketbase)\" apps packages/domain packages/application packages/ports packages/contracts --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty; dependency-cruiser reports zero forbidden edges.",
+        "specRefs": [
+          "SPEC-03",
+          "SPEC-04"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-001",
+          "ADR-002"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "CI lint log with zero forbidden-import matches and dependency-cruiser exit code 0."
+      },
+      {
+        "ruleId": "arch-002",
+        "title": "Provider Isolation (all web source extensions)",
+        "description": "PocketBase must stay inside adapter/infra packages. No PocketBase SDK import, query syntax, or type appears in apps/web, apps/api, domain, application, ports, or contracts. The grep MUST cover .tsx and other web source extensions, not only *.ts.",
+        "severity": "error",
+        "check": "grep -R -n -E \"pocketbase|pb_|\\$extend|getFirstListItem\" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' --exclude-dir=adapters --exclude-dir=infra --exclude-dir=node_modules apps packages/domain packages/application packages/ports packages/contracts must return empty (exit 1); typecheck passes.",
+        "specRefs": [
+          "SPEC-03",
+          "SPEC-06",
+          "SPEC-07"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-002",
+          "ADR-003"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "CI grep step log showing zero matches across .ts/.tsx/.js/.jsx/.vue/.svelte plus passing typecheck."
+      },
+      {
+        "ruleId": "arch-003",
+        "title": "Port Contract Compliance",
+        "description": "Every adapter implementation satisfies its declared port contract; the shared conformance suite runs against each registered provider. Capability declarations are verified, not assumed.",
+        "severity": "error",
+        "check": "bun adapters:test exits 0 and reports one passing conformance result per registered adapter in packages/adapters.",
+        "specRefs": [
+          "SPEC-22"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-002",
+          "ADR-003"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Test-runner JSON output listing each adapter with passing contract cases."
+      },
+      {
+        "ruleId": "arch-004",
+        "title": "No Direct Database Access in Frontend",
+        "description": "Frontend components (apps/web) must never import or use a database SDK, ORM, or persistence client directly; all data goes through API routes and ports.",
+        "severity": "error",
+        "check": "grep -R -n -E \"from ['\\\"](pocketbase|prisma|drizzle|knex|typeorm|mongoose)\" apps/web --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty.",
+        "specRefs": [
+          "SPEC-03",
+          "SPEC-07"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-001",
+          "ADR-003"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "CI lint log with zero matches; architecture review note on thin API routes."
+      },
+      {
+        "ruleId": "arch-005",
+        "title": "Business Logic Outside React Components",
+        "description": "Business rules, domain logic, and use cases live in packages/application and packages/domain. Components and API route handlers only handle UI state and transport delegation.",
+        "severity": "error",
+        "check": "Predicate: every apps/web module under (app|components|views|pages) imports application/domain services and contains no direct persistence, policy, or validation rule definition; manual review checklist signed per PR.",
+        "specRefs": [
+          "SPEC-03",
+          "SPEC-05"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-001",
+          "ADR-006"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "PR review checklist plus grep log showing no DAL imports in component files."
+      },
+      {
+        "ruleId": "arch-006",
+        "title": "Stable Identifiers at the Architecture Boundary",
+        "description": "Public domain identifiers are application-generated and stable across providers. Provider-internal PocketBase record IDs are never exposed in API payloads, URLs, or domain contracts. Storage-level mapping is defined by data-005.",
+        "severity": "error",
+        "check": "Predicate: all public API response schemas expose only app-generated ULID/UUID identifiers; grep -R -n '\\bid\\b.*pb' apps/api packages/application --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns no provider-ID fields; concept URLs remain stable in the adapter-switch portability test.",
+        "specRefs": [
+          "SPEC-06",
+          "SPEC-07"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-004"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "OpenAPI/schema diff plus portability test log showing unchanged public URLs after provider swap."
+      },
+      {
+        "ruleId": "arch-007",
+        "title": "Capability Honesty",
+        "description": "Adapters declare only capabilities the provider actually guarantees. Unsupported transactions, search, or realtime operations return explicit errors instead of silent degradation.",
+        "severity": "error",
+        "check": "Predicate: capability profile fixture matches conformance-suite observations; calling an unsupported operation throws a typed CapabilityNotSupportedError and is covered by a failing-then-asserted test.",
+        "specRefs": [
+          "SPEC-06",
+          "SPEC-27"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-002",
+          "ADR-009"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Conformance log plus negative-test output for unsupported capabilities."
+      },
+      {
+        "ruleId": "arch-008",
+        "title": "RealtimePort and Outbox Documentation",
+        "description": "Realtime is optional and behind a RealtimePort. UI components never subscribe to raw PocketBase events; events are normalized into domain-safe events. Complex workers are not built in the MVP, but an outbox/queue extension strategy is documented. No Redis or distributed queue is introduced without a real use case.",
+        "severity": "error",
+        "check": "Predicate: packages/ports defines RealtimePort with normalized domain event types; grep -R -n 'pb.collection.*subscribe' apps/web --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty; docs/realtime-outbox.md exists and describes the outbox extension; grep -R -n 'redis' packages apps --exclude-dir=node_modules returns empty.",
+        "specRefs": [
+          "SPEC-17"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-009"
+        ],
+        "enforcementStage": "design",
+        "evidenceRequired": "Port source file, zero-match grep log, and the realtime/outbox strategy document path."
+      },
+      {
+        "ruleId": "arch-009",
+        "title": "Vuexy-Inspired Structural Discipline / No Empty Packages",
+        "description": "Adopt Vuexy structural principles (central config, explicit layouts, central navigation registry, section/group navigation, independent page views, feature components, shared primitives, role-aware navigation, central permissions, strong module boundaries). Every module directory has real files with index.ts exports; no empty placeholder packages or folders are committed.",
+        "severity": "warning",
+        "check": "Predicate: script scripts/check-structure.mjs fails on any directory under apps/ or packages/ that contains no source file; each modules/* directory has components/, views/, hooks/, types/, utilities/, index.ts with at least one real export; navigation and permissions come from one central registry each.",
+        "specRefs": [
+          "SPEC-05",
+          "SPEC-27"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-001"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "check-structure.mjs output (zero empty packages) plus central navigation/permission registry file paths."
+      }
+    ],
+    "authentication": [
+      {
+        "ruleId": "auth-001",
+        "title": "Server-Only Credentials",
+        "description": "PocketBase superuser credentials, Better Auth secrets, and privileged tokens exist only in server-side environment (apps/api). Never in NEXT_PUBLIC_* or client bundles.",
+        "severity": "error",
+        "check": "grep -R -n -E 'PB_SUPERUSER|BETTER_AUTH_SECRET|SMTP_PASSWORD' apps/web --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty; built client bundle contains no secret string.",
+        "specRefs": [
+          "SPEC-07",
+          "SPEC-08",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-005"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "CI grep log, client-bundle scan log, and .env.example showing server-only variable names."
+      },
+      {
+        "ruleId": "auth-002",
+        "title": "Session Security",
+        "description": "Session cookies are HttpOnly, Secure in production, SameSite=Lax/Strict, with restricted path/domain and appropriate expiry. CSRF enforcement for unsafe methods is specified in sec-002.",
+        "severity": "error",
+        "check": "Predicate: integration test asserts Set-Cookie attributes for sign-in, refresh, and sign-out; insecure cookie flags fail CI in production profile.",
+        "specRefs": [
+          "SPEC-08",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-005"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Integration test output showing cookie flags and expiry assertions."
+      },
+      {
+        "ruleId": "auth-003",
+        "title": "No Wildcard Credentialed CORS",
+        "description": "CORS configuration uses an explicit trusted-origin allowlist from APP_URL/API_URL. Wildcard origin combined with credentials is forbidden. Broader Origin/Host checks on state-changing requests are covered by sec-003.",
+        "severity": "error",
+        "check": "Predicate: apps/api CORS config contains an explicit origin array; grep -R -n -E \"origin:[[:space:]]*['\\\"]\\*['\\\"]|cors\\(.*\\*\" apps/api --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty; CORS preflight test rejects an unlisted origin.",
+        "specRefs": [
+          "SPEC-20",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "CORS config file path plus preflight test log for allowed and rejected origins."
+      },
+      {
+        "ruleId": "auth-004",
+        "title": "Adapter Transaction Accuracy",
+        "description": "The Better Auth PocketBase adapter declares transaction support honestly. PocketBase REST has no general transaction boundary, so a non-transactional adapter configuration is used and the limitation is documented.",
+        "severity": "error",
+        "check": "Predicate: adapter capability object reports transactions=false unless a real boundary exists; adapter test asserts documented behavior; docs/adapter-limitations.md states the constraint.",
+        "specRefs": [
+          "SPEC-08",
+          "SPEC-22"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-003",
+          "ADR-005"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Capability fixture, adapter test output, and limitation document path."
+      },
+      {
+        "ruleId": "auth-005",
+        "title": "MailPort and Localized Mail Templates",
+        "description": "A MailPort abstraction exists with a console adapter for local development and a configurable SMTP adapter for production. Verification and password-reset templates are localized in ID, EN, and AR and render correctly in RTL for AR.",
+        "severity": "error",
+        "check": "Predicate: packages/ports defines MailPort; adapters implement console + SMTP variants selected by MAIL_PROVIDER; template files exist for id/en/ar under verification and password-reset with subject and body keys; mail-template parity test passes for all three locales.",
+        "specRefs": [
+          "SPEC-08",
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-005",
+          "ADR-007"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "Port and adapter file paths, six localized template files, and mail-template parity test output."
+      }
+    ],
+    "authorization": [
+      {
+        "ruleId": "authz-001",
+        "title": "Default-Deny Policy",
+        "description": "Every authorization decision defaults to deny; an explicit permission is required for each sensitive operation.",
+        "severity": "error",
+        "check": "Predicate: policy engine returns false for unknown permission strings; integration test table covers unknown permission, missing role, and expired session → all denied.",
+        "specRefs": [
+          "SPEC-09",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Policy engine test matrix with zero unexpected allows."
+      },
+      {
+        "ruleId": "authz-002",
+        "title": "Multi-Layer Protection",
+        "description": "Protected routes enforce authorization at every layer: route layout, server DAL, API middleware, application service, and repository access. A route-level redirect alone is insufficient.",
+        "severity": "error",
+        "check": "Predicate: for each protected route the test suite performs a bypass attempt at each of the five layers and receives 403/404; architecture review records all five checks per route.",
+        "specRefs": [
+          "SPEC-09",
+          "SPEC-18"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Bypass-test output per route/layer pair and the route protection matrix."
+      },
+      {
+        "ruleId": "authz-003",
+        "title": "No Frontend-Only Authorization",
+        "description": "UI hiding (conditional rendering, disabled controls) is UX only and never authorization; the server validates every mutation.",
+        "severity": "error",
+        "check": "Predicate: direct API mutation calls with unauthorised tokens return 403 for each protected mutation; no server handler relies on a hidden UI control as its guard.",
+        "specRefs": [
+          "SPEC-09"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Direct-API test log showing 403 responses and reviewer sign-off."
+      },
+      {
+        "ruleId": "authz-004",
+        "title": "Admin Protection Verification",
+        "description": "Normal members cannot access admin data, call admin APIs, modify published concepts, change roles, publish documents, approve proposals, or read audit records.",
+        "severity": "error",
+        "check": "Predicate: dedicated test cases exist for each listed scenario and all return 403/404; no admin collection is readable with a member token.",
+        "specRefs": [
+          "SPEC-09"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Named test-case list with observed 403/404 status codes."
+      },
+      {
+        "ruleId": "authz-005",
+        "title": "Role Escalation Prevention",
+        "description": "Users cannot grant themselves administrative permissions or elevate their own roles.",
+        "severity": "error",
+        "check": "Predicate: role-assignment handler requires actor permission admin.roles.manage; self-targeted assignment returns 403; cross-tenant role change returns 403.",
+        "specRefs": [
+          "SPEC-09",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Negative test output for self-assignment and cross-tenant escalation."
+      },
+      {
+        "ruleId": "authz-006",
+        "title": "Audit Logging for Privileged Actions",
+        "description": "Role changes, publications, approvals, deletions, and config changes create audit records with actor, target, action, time, previous/new state, and rationale.",
+        "severity": "error",
+        "check": "Predicate: each privileged mutation writes one AuditEvent with all seven fields; audit viewer shows the complete trail; a mutation without a rationale is rejected.",
+        "specRefs": [
+          "SPEC-21",
+          "SPEC-28"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "AuditEvent fixtures plus test output verifying field completeness."
+      },
+      {
+        "ruleId": "authz-007",
+        "title": "Superuser Bypass Cannot Weaken the API Policy Layer",
+        "description": "PocketBase superusers (PB_SUPERUSER_EMAIL/PASSWORD) bypass collection API rules. Therefore application authorization MUST be enforced by the API's independent policy layer; PocketBase API rules are only additional protection for deliberately exposed user-scoped endpoints, never the sole guard for server operations. No publicly accessible unrestricted data endpoint exists.",
+        "severity": "error",
+        "check": "Predicate: with PB superuser credentials configured in apps/api, an unauthenticated request to each protected mutation is rejected by the API policy layer (403) before any PocketBase call; grep -R -n 'api rule' docs apps/api --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' confirms documentation states the bypass; endpoint scan finds zero unrestricted public data routes.",
+        "specRefs": [
+          "SPEC-07",
+          "SPEC-09",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-003",
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "P0 security test log showing 403 from API policy with superuser credentials present, plus endpoint scan result."
+      }
+    ],
+    "multilingual": [
+      {
+        "ruleId": "i18n-001",
+        "title": "UI and Content Translation Separation",
+        "description": "UI translation keys (navigation, buttons, messages) are separate from content translation records (concept/document translations), with distinct storage and workflows.",
+        "severity": "error",
+        "check": "Predicate: messages/ holds UI catalogs; translation tables hold content records; grep -R -n 'messages/' packages/domain returns empty.",
+        "specRefs": [
+          "SPEC-14"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-007"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "Directory listing of UI catalogs and schema listing of content translation tables."
+      },
+      {
+        "ruleId": "i18n-002",
+        "title": "Arabic RTL First-Class Support",
+        "description": "Arabic locale has full RTL support: CSS logical properties, appropriate Arabic font, mirrored layouts, flipped icons. LTR is never forced on Arabic pages.",
+        "severity": "error",
+        "check": "Predicate: RTL smoke tests pass for all three workspaces; visual regression snapshots for ar exist; grep -R -n -E 'text-align:[[:space:]]*(left|right)|direction:[[:space:]]*ltr' apps/web --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty in Arabic layouts.",
+        "specRefs": [
+          "SPEC-14"
+        ],
+        "designRefs": [
+          "DS-A11Y-01"
+        ],
+        "adrRefs": [
+          "ADR-007",
+          "ADR-008"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "RTL test log, Arabic snapshots, and zero-match grep log."
+      },
+      {
+        "ruleId": "i18n-003",
+        "title": "Locale-Aware Routing With Root Redirect",
+        "description": "Known user-facing routes are locale-prefixed (/id/, /en/, /ar/). The site root '/' MUST redirect to the default locale '/id/' (307/308); only truly unknown non-prefixed user routes return 404. A missing locale prefix on a known route is normalized by redirect, never treated as an unknown route.",
+        "severity": "error",
+        "check": "Predicate: GET / → 307/308 Location: /id/; GET /id/ , /en/ , /ar/ → 200; GET /about (known route without prefix) → 307/308 to /id/about; GET /definitely-unknown-route → 404; zero non-prefixed user-facing routes return 200.",
+        "specRefs": [
+          "SPEC-02",
+          "SPEC-14"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-007"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "HTTP status matrix for /, /id/, /en/, /ar/, a known unprefixed route, and an unknown route."
+      },
+      {
+        "ruleId": "i18n-004",
+        "title": "Translation Parity",
+        "description": "All UI translation keys exist in id, en, and ar; CI fails on missing keys for new translations.",
+        "severity": "warning",
+        "check": "bun i18n:check exits 0 and reports zero missing or orphan keys across id/en/ar.",
+        "specRefs": [
+          "SPEC-14",
+          "SPEC-27"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-007"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "i18n:check CI output with per-locale key counts."
+      },
+      {
+        "ruleId": "i18n-005",
+        "title": "Content Translation Structure",
+        "description": "Content translations are child records with independent publication status, revision reference, translator, reviewer, translation source, and status per locale.",
+        "severity": "error",
+        "check": "Predicate: translation schema fields include revisionRef, translator, reviewer, source, status, publishedAt; publishing ar does not publish id or en; data-006 provenance rules apply to translated research claims.",
+        "specRefs": [
+          "SPEC-12",
+          "SPEC-14"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-007"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "Schema dump plus test showing independent publication status per locale."
+      }
+    ],
+    "design": [
+      {
+        "ruleId": "design-001",
+        "title": "Living Atlas Visual Identity",
+        "description": "All interfaces reflect THE LIVING ATLAS DNA: parchment/antique ivory backgrounds, deep charcoal text, vermilion red accents, muted gold highlights, editorial serif typography, asymmetric layouts, paper layers, hand-drawn linework.",
+        "severity": "error",
+        "check": "Predicate: design tokens match design.json dna/colors + typography; component showcase demonstrates each DNA element; visual review signed against DS-DNA-01.",
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "designRefs": [
+          "DS-ID-01",
+          "DS-DNA-01"
+        ],
+        "adrRefs": [
+          "ADR-008"
+        ],
+        "enforcementStage": "design",
+        "evidenceRequired": "Token diff result, showcase route path, and signed visual review note."
+      },
+      {
+        "ruleId": "design-002",
+        "title": "No Generic SaaS Patterns",
+        "description": "Avoid generic dashboard templates, repetitive card grids, glassmorphism, generic icon grids, fake metrics, fake activity, and AI-generated screenshot placeholders. Token-level radius and contrast limits are enforced by design-005.",
+        "severity": "warning",
+        "check": "Predicate: component audit against DS-AVOID-01 records zero violations; artwork is original/replaceable SVG rather than stock or generated screenshots.",
+        "specRefs": [
+          "SPEC-19"
+        ],
+        "designRefs": [
+          "DS-AVOID-01"
+        ],
+        "adrRefs": [
+          "ADR-008"
+        ],
+        "enforcementStage": "design",
+        "evidenceRequired": "Component audit checklist and asset inventory showing original artwork."
+      },
+      {
+        "ruleId": "design-003",
+        "title": "Responsive and Accessible",
+        "description": "Interfaces are responsive (mobile → ultrawide) and meet WCAG AA: 4.5:1 text contrast, 3:1 UI contrast, visible focus, keyboard navigation, screen reader support, reduced-motion respect.",
+        "severity": "error",
+        "check": "Predicate: Playwright/Axe accessibility run reports zero critical or serious violations; viewport tests pass at all breakpoints in design.json tokens.breakpoints.",
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "designRefs": [
+          "DS-A11Y-01"
+        ],
+        "adrRefs": [
+          "ADR-008"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Axe JSON report and viewport test matrix."
+      },
+      {
+        "ruleId": "design-004",
+        "title": "Workspace-Appropriate Density",
+        "description": "Each workspace has its own density: public spacious/reading-first, member comfortable, research dense/data-focused, editorial tool-rich, admin maximum density. No one-size-fits-all dashboard.",
+        "severity": "warning",
+        "check": "Predicate: five workspace shells (publicEditorialShell, memberShell, researchShell, editorialShell, adminShell) exist with distinct layout configs; density review recorded per shell.",
+        "specRefs": [
+          "SPEC-18",
+          "SPEC-19"
+        ],
+        "designRefs": [
+          "DS-WS-01",
+          "DS-WS-02",
+          "DS-WS-03",
+          "DS-WS-04",
+          "DS-WS-05"
+        ],
+        "adrRefs": [
+          "ADR-008"
+        ],
+        "enforcementStage": "design",
+        "evidenceRequired": "Five shell file paths plus density review table."
+      },
+      {
+        "ruleId": "design-005",
+        "title": "Contrast and Border-Radius Token Governance",
+        "description": "All color pairs used for text and UI components are defined as tokens and pass WCAG AA (4.5:1 text, 3:1 UI). Functional/interactive elements use a maximum 4px radius; the 8px/12px tokens are reserved for non-functional decorative paper layers only. No hardcoded color or radius values in components.",
+        "severity": "error",
+        "check": "Predicate: scripts/check-contrast.mjs reports zero AA failures over every token pair used in shipped components; grep -R -n -E 'border-radius:[[:space:]]*(5|6|8|12|16)px|#[0-9a-fA-F]{3,8}' apps/web/components apps/web/modules --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty for functional elements; borderRadius token audit maps functional elements to none/subtle/default (0/2/4px).",
+        "specRefs": [
+          "SPEC-19",
+          "SPEC-27"
+        ],
+        "designRefs": [
+          "DS-TOK-02",
+          "DS-A11Y-01",
+          "DS-AVOID-01"
+        ],
+        "adrRefs": [
+          "ADR-008"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Contrast checker output with measured ratios and the radius token audit log."
+      }
+    ],
+    "dataIntegrity": [
+      {
+        "ruleId": "data-001",
+        "title": "Source-Provenance Distinction",
+        "description": "Source, Citation, Claim, Evidence, Interpretation, Hypothesis, and Conclusion are stored as separate typed fields/records, never merged into generic text.",
+        "severity": "error",
+        "check": "Predicate: schema has distinct fields/tables for all seven types; domain models expose separate types; a claim cannot be written into a citation field.",
+        "specRefs": [
+          "SPEC-12"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "Schema dump plus type definitions showing seven distinct record types."
+      },
+      {
+        "ruleId": "data-002",
+        "title": "No Fabricated Content in Seed Data",
+        "description": "No fake citations, fabricated publications, invented authoritative content, or claims presented as verified without evidence. All generated seed examples are labeled illustrative.",
+        "severity": "error",
+        "check": "Predicate: every seed record carries an illustrative=true label and visible 'Illustrative example' marker; no real sacred citation text is generated by a script.",
+        "specRefs": [
+          "SPEC-12",
+          "SPEC-23"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Seed file scan log and rendered UI screenshot showing the illustrative label."
+      },
+      {
+        "ruleId": "data-003",
+        "title": "Revision History Preservation",
+        "description": "Published canonical knowledge is never silently overwritten. Revisions retain actor, timestamp, previous state, new state, and rationale.",
+        "severity": "error",
+        "check": "Predicate: updating a published record creates a Revision record with all five fields; direct overwrite without revision is rejected in tests.",
+        "specRefs": [
+          "SPEC-12"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Revision records fixture and update test output."
+      },
+      {
+        "ruleId": "data-004",
+        "title": "Relationship Integrity",
+        "description": "Ontology relationships are typed, directed, and have inverse semantics; self-relationships and duplicates are prevented.",
+        "severity": "error",
+        "check": "Predicate: schema constraints plus application validation reject self-loops and duplicate (from,type,to) tuples; inverse pair is created atomically; test cases cover both.",
+        "specRefs": [
+          "SPEC-11",
+          "SPEC-12"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-002"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Constraint definition and negative test output for self-loop/duplicate cases."
+      },
+      {
+        "ruleId": "data-005",
+        "title": "Stable public_id Distinct From PocketBase 15-Character ID",
+        "description": "Every public entity has an application-generated public_id (ULID/UUID). PocketBase's internal 15-character record id is stored only in an adapter mapping field (pb_record_id) and never used in URLs, API payloads, relation targets, or domain contracts. Storage-level counterpart to arch-006.",
+        "severity": "error",
+        "check": "Predicate: schema has public_id (indexed, unique) and pb_record_id (internal) on mapped collections; grep -R -n -E 'pb_record_id|\\bid\\b' apps/api packages/application --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' shows no exposure in public serializers; provider-switch test confirms public_id stability.",
+        "specRefs": [
+          "SPEC-06",
+          "SPEC-20"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-004"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "Schema field dump, serializer test log, and provider-switch stability result."
+      },
+      {
+        "ruleId": "data-006",
+        "title": "No Fabricated Content in Research Claims",
+        "description": "Research claims, references, sources, and citations must not be invented. Unverified material is labeled UNKNOWN/ILLUSTRATIVE, and translated research claims retain their source provenance.",
+        "severity": "error",
+        "check": "Predicate: every research claim record has a sourceRef and verificationStatus in {VERIFIED, NEEDS_REVIEW, UNKNOWN, ILLUSTRATIVE}; seed/review test rejects claims with empty sourceRef; translated claims preserve sourceRef per i18n-005.",
+        "specRefs": [
+          "SPEC-12",
+          "SPEC-23"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-006"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Claim validation test output and a sample of claim records with status/sourceRef."
+      }
+    ],
+    "operations": [
+      {
+        "ruleId": "ops-001",
+        "title": "No Placeholder Scripts",
+        "description": "package.json scripts only exist once their implementation exists; no script echoes TODO or exits successfully without doing work.",
+        "severity": "error",
+        "check": "Predicate: scripts/check-commands.mjs resolves every package.json script to an existing file and flags bodies containing TODO/echo-only success; all commands in SPEC-25 execute.",
+        "specRefs": [
+          "SPEC-25"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "check-commands.mjs output listing zero placeholder scripts."
+      },
+      {
+        "ruleId": "ops-002",
+        "title": "Environment Variable Policy",
+        "description": "All required environment variables are documented in .env.example and never committed. The concrete startup validation contract (including DATABASE_PROVIDER) is owned by ops-007; this rule covers documentation and secret-hygiene policy only.",
+        "severity": "error",
+        "check": "Predicate: .env.example lists every variable in SPEC-24 with no real values; comparison script reports zero required vars missing from .env.example.",
+        "specRefs": [
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "design",
+        "evidenceRequired": ".env.example path and env-diff script output showing zero missing variables."
+      },
+      {
+        "ruleId": "ops-003",
+        "title": "Secrets Never Committed",
+        "description": "No secrets, credentials, private keys, or tokens in git history. Use .env.local, secret managers, or CI secrets.",
+        "severity": "error",
+        "check": "Predicate: secret scanner reports zero findings on tracked files and history; .gitignore excludes .env*.local; CI secret-scan job is required.",
+        "specRefs": [
+          "SPEC-21",
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Secret-scan job log and .gitignore entries."
+      },
+      {
+        "ruleId": "ops-004",
+        "title": "Migration-Driven Schema",
+        "description": "All PocketBase schema changes live in version-controlled infra/pocketbase/pb_migrations/. No Dashboard-only changes.",
+        "severity": "error",
+        "check": "Predicate: pb:migrate applies cleanly on a fresh DB and produces all required collections; a schema diff between migrated DB and expected collections is empty.",
+        "specRefs": [
+          "SPEC-07"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-003",
+          "ADR-004"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Fresh-DB migration log and zero-diff schema comparison."
+      },
+      {
+        "ruleId": "ops-005",
+        "title": "Backup and Export Verification",
+        "description": "Backup/restore cycle is tested; export/import uses a versioned neutral format with dry-run support.",
+        "severity": "error",
+        "check": "Predicate: bun backup:create && bun backup:verify && bun db:import:dry-run all exit 0; exported JSONL carries an explicit schema version.",
+        "specRefs": [
+          "SPEC-07",
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Three command outputs with exit codes and a sample export header."
+      },
+      {
+        "ruleId": "ops-006",
+        "title": "Backup Retention, Scheduling and Off-Volume Storage",
+        "description": "A scheduled backup script, documented restore instructions, and a retention policy exist. Backups are stored outside the primary application volume, and restore is exercised against a disposable instance.",
+        "severity": "error",
+        "check": "Predicate: backup scheduler config exists; docs/backup-restore.md documents restore steps and retention window; backup target path is not under the app data volume; restore drill log shows successful recovery of a sampled backup.",
+        "specRefs": [
+          "SPEC-07",
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Scheduler config, restore document path, and restore-drill log."
+      },
+      {
+        "ruleId": "ops-007",
+        "title": "Startup Environment Validation With Canonical DATABASE_PROVIDER",
+        "description": "apps/api validates all required environment variables at startup and fails fast with a clear error. DATABASE_PROVIDER is the canonical variable name for selecting the persistence provider (values include pocketbase); no synonym such as DB_PROVIDER or DATABASE_TYPE is accepted. AUTH_STORAGE_PROVIDER, FILE_STORAGE_PROVIDER, SEARCH_PROVIDER, MAIL_PROVIDER and related settings are validated together.",
+        "severity": "error",
+        "check": "Predicate: starting apps/api with DATABASE_PROVIDER unset, or with DB_PROVIDER set instead, exits non-zero with an explicit message; valid config boots; validation covers every variable in SPEC-24.",
+        "specRefs": [
+          "SPEC-21",
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Negative-boot and positive-boot logs showing the canonical variable name in errors."
+      },
+      {
+        "ruleId": "ops-008",
+        "title": "PocketBase Version Pinning",
+        "description": "The exact PocketBase version is pinned in Docker Compose/deployment configuration (full image tag, not latest). Migrations and adapter tests record the version they were verified against.",
+        "severity": "warning",
+        "check": "Predicate: grep -R -n 'pocketbase/pocketbase' docker-compose*.yml infra/ returns a full immutable tag and zero occurrences of ':latest'; docs record the verified version.",
+        "specRefs": [
+          "SPEC-07",
+          "SPEC-24"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-003",
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Compose image tag lines and zero-latest grep log."
+      },
+      {
+        "ruleId": "ops-009",
+        "title": "Illustrative Seed and Empty-DB Resilience",
+        "description": "Illustrative seed content matches the SPEC-23 minimums (10 concepts, 12 relationships, 5 knowledge documents, 5 labeled example references, 2 collections, 2 research projects, 3 discussions, 3 contribution proposals) with ID/EN/AR translations. The application also works correctly with an empty database: no crashes, empty states render.",
+        "severity": "error",
+        "check": "Predicate: seed-count test asserts the minimums above and label=true; a fresh empty DB boots apps/web and apps/api with all key routes returning 200 or a proper empty state and zero 500s.",
+        "specRefs": [
+          "SPEC-23",
+          "SPEC-27"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-011"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Seed-count test output, translated key samples, and empty-DB route status matrix."
+      }
+    ],
+    "quality": [
+      {
+        "ruleId": "qual-001",
+        "title": "Independent Verification",
+        "description": "Code changes require independent critic/verifier review; the builder does not verify their own work.",
+        "severity": "error",
+        "check": "Predicate: each merged PR has an approving review from a non-author and a verifier checklist with actual commands and outputs.",
+        "specRefs": [
+          "SPEC-27",
+          "SPEC-29"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-012"
+        ],
+        "enforcementStage": "delivery",
+        "evidenceRequired": "PR review record and verifier checklist with evidence links."
+      },
+      {
+        "ruleId": "qual-002",
+        "title": "Test Coverage Threshold",
+        "description": "Unit test coverage >80% for kernel, domain, application, and adapters; integration tests exist for all critical paths.",
+        "severity": "warning",
+        "check": "bun test --coverage exits 0 and reports >=80% lines for kernel/domain/application/adapters.",
+        "specRefs": [
+          "SPEC-27",
+          "SPEC-29"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-012"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Coverage summary JSON with per-package percentages."
+      },
+      {
+        "ruleId": "qual-003",
+        "title": "No Silent Failures",
+        "description": "Errors are explicit: no empty catch blocks, fake success, or placeholder data in production paths. Fallible operations use result types and error boundaries.",
+        "severity": "error",
+        "check": "grep -R -n -E 'catch[[:space:]]*\\([^)]*\\)[[:space:]]*\\{[[:space:]]*\\}|catch[[:space:]]*\\{[[:space:]]*\\}' apps packages --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' returns empty; lint rule no-empty is enabled.",
+        "specRefs": [
+          "SPEC-29"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-012"
+        ],
+        "enforcementStage": "implementation",
+        "evidenceRequired": "Zero-match grep log plus lint config showing no-empty enabled."
+      },
+      {
+        "ruleId": "qual-004",
+        "title": "Adapter Conformance",
+        "description": "All persistence providers pass the shared adapter contract suite. PocketBase is tested first; the suite is reusable for future providers.",
+        "severity": "error",
+        "check": "bun adapters:test runs the full contract suite and exits 0 for every registered adapter.",
+        "specRefs": [
+          "SPEC-22"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-002",
+          "ADR-003"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Test output listing each adapter and case result."
+      },
+      {
+        "ruleId": "qual-005",
+        "title": "Plan Integrity Delivery Gate",
+        "description": "scripts/validate-plan.mjs is a required delivery gate. It must report 0 dangling refs, 0 cycles, 0 orphan leaves, counts that match computed contents, and a passing AA contrast check across all six plan JSONs plus the master prompt. A failing gate blocks execution and delivery.",
+        "severity": "error",
+        "check": "bun validate:plan exits 0 and prints: danglingRefs=0, cycles=0, orphanLeaves=0, countMismatches=0, contrastFailures=0; CI treats a non-zero exit as a blocking failure.",
+        "specRefs": [
+          "SPEC-27",
+          "SPEC-28",
+          "SPEC-29"
+        ],
+        "designRefs": [
+          "DS-A11Y-01"
+        ],
+        "adrRefs": [
+          "ADR-012"
+        ],
+        "enforcementStage": "delivery",
+        "evidenceRequired": "validate-plan.mjs JSON report with all five counters at zero and the CI job result."
+      }
+    ],
+    "security": [
+      {
+        "ruleId": "sec-001",
+        "title": "Authentication and API Rate Limiting",
+        "description": "Rate limits are applied to authentication endpoints (sign-in, sign-up, password reset, verification) and to API routes, with identity/keying, windows, and 429 responses tested.",
+        "severity": "error",
+        "check": "Predicate: rate-limit middleware wraps all auth routes and a configurable allowlist of API routes; a test exceeding the threshold receives 429 with Retry-After; grep -R -n 'rateLimit' apps/api shows coverage of auth and API routers.",
+        "specRefs": [
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "429 test output for auth and API endpoints plus middleware config."
+      },
+      {
+        "ruleId": "sec-002",
+        "title": "CSRF Protection",
+        "description": "CSRF tokens or strict same-origin/double-submit verification are required for POST/PUT/PATCH/DELETE; state-changing requests without a valid token are rejected with 403.",
+        "severity": "error",
+        "check": "Predicate: integration test sends each unsafe method with and without a CSRF token and observes 200/403 respectively; cookie SameSite is consistent with auth-002.",
+        "specRefs": [
+          "SPEC-08",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "CSRF test matrix with observed status codes."
+      },
+      {
+        "ruleId": "sec-003",
+        "title": "CORS and Origin Checks",
+        "description": "Trusted origins are explicit; state-changing requests are validated against Origin/Host/Referer. Wildcard origin with credentials is forbidden (auth-003 covers the CORS config surface; this rule covers runtime origin enforcement).",
+        "severity": "error",
+        "check": "Predicate: requests from untrusted Origin and mismatched Host to mutation endpoints return 403; CORS allowlist contains only APP_URL/API_URL-derived origins; no wildcard-with-credentials configuration.",
+        "specRefs": [
+          "SPEC-20",
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Origin/Host negative-test log and the CORS allowlist config."
+      },
+      {
+        "ruleId": "sec-004",
+        "title": "Security Headers and Strict Transport",
+        "description": "Responses include Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy, X-Frame-Options (or frame-ancestors), HSTS in production, and Permissions-Policy. No header grants unnecessary capability.",
+        "severity": "error",
+        "check": "Predicate: header assertion test runs against apps/web and apps/api in production profile and reports every required header with the expected value; CSP does not use unsafe-inline/unsafe-eval except nonce-based exceptions.",
+        "specRefs": [
+          "SPEC-21"
+        ],
+        "designRefs": [],
+        "adrRefs": [
+          "ADR-010"
+        ],
+        "enforcementStage": "verification",
+        "evidenceRequired": "Header assertion test output for both applications."
+      }
+    ]
+  },
+  "ruleRelationships": {
+    "arch-001": [
+      "arch-002",
+      "arch-003",
+      "arch-004",
+      "arch-005",
+      "arch-009"
+    ],
+    "arch-002": [
+      "arch-001",
+      "arch-003",
+      "arch-004",
+      "arch-006",
+      "arch-007",
+      "arch-008",
+      "authz-007",
+      "ops-008"
+    ],
+    "arch-003": [
+      "arch-001",
+      "arch-002",
+      "arch-007",
+      "data-005",
+      "qual-004"
+    ],
+    "arch-004": [
+      "arch-001",
+      "arch-002",
+      "auth-001",
+      "sec-001"
+    ],
+    "arch-005": [
+      "arch-001",
+      "arch-009",
+      "authz-002"
+    ],
+    "arch-006": [
+      "arch-002",
+      "data-004",
+      "data-005",
+      "ops-004"
+    ],
+    "arch-007": [
+      "arch-002",
+      "arch-003",
+      "arch-008",
+      "qual-004"
+    ],
+    "arch-008": [
+      "arch-002",
+      "arch-007",
+      "qual-004"
+    ],
+    "arch-009": [
+      "arch-001",
+      "arch-005"
+    ],
+    "auth-001": [
+      "arch-004",
+      "authz-007",
+      "ops-003",
+      "sec-003"
+    ],
+    "auth-002": [
+      "sec-002",
+      "sec-004"
+    ],
+    "auth-003": [
+      "sec-003",
+      "sec-004"
+    ],
+    "auth-004": [
+      "qual-004"
+    ],
+    "auth-005": [
+      "data-006",
+      "i18n-004",
+      "ops-007"
+    ],
+    "authz-001": [
+      "authz-002",
+      "authz-003",
+      "authz-004",
+      "authz-005",
+      "sec-001"
+    ],
+    "authz-002": [
+      "arch-005",
+      "authz-001",
+      "authz-003",
+      "authz-006"
+    ],
+    "authz-003": [
+      "authz-001",
+      "authz-002",
+      "authz-004",
+      "sec-003"
+    ],
+    "authz-004": [
+      "authz-001",
+      "authz-003",
+      "authz-005",
+      "authz-006"
+    ],
+    "authz-005": [
+      "authz-001",
+      "authz-004",
+      "authz-006",
+      "sec-002"
+    ],
+    "authz-006": [
+      "authz-002",
+      "authz-004",
+      "authz-005",
+      "data-003",
+      "ops-006",
+      "qual-003"
+    ],
+    "authz-007": [
+      "arch-002",
+      "auth-001",
+      "sec-001"
+    ],
+    "i18n-001": [
+      "i18n-005"
+    ],
+    "i18n-002": [
+      "design-003",
+      "design-005"
+    ],
+    "i18n-003": [
+      "design-004",
+      "i18n-004",
+      "sec-003"
+    ],
+    "i18n-004": [
+      "auth-005",
+      "i18n-003",
+      "i18n-005"
+    ],
+    "i18n-005": [
+      "data-001",
+      "data-006",
+      "i18n-001",
+      "i18n-004"
+    ],
+    "design-001": [
+      "design-002",
+      "design-004"
+    ],
+    "design-002": [
+      "design-001",
+      "design-005"
+    ],
+    "design-003": [
+      "design-005",
+      "i18n-002"
+    ],
+    "design-004": [
+      "design-001",
+      "i18n-003"
+    ],
+    "design-005": [
+      "design-002",
+      "design-003",
+      "i18n-002",
+      "qual-005"
+    ],
+    "data-001": [
+      "data-003",
+      "data-004",
+      "data-006",
+      "i18n-005"
+    ],
+    "data-002": [
+      "data-006",
+      "ops-009"
+    ],
+    "data-003": [
+      "authz-006",
+      "data-001"
+    ],
+    "data-004": [
+      "arch-006",
+      "data-001",
+      "data-005"
+    ],
+    "data-005": [
+      "arch-003",
+      "arch-006",
+      "data-004"
+    ],
+    "data-006": [
+      "auth-005",
+      "data-001",
+      "data-002",
+      "i18n-005"
+    ],
+    "ops-001": [
+      "ops-004",
+      "ops-008"
+    ],
+    "ops-002": [
+      "ops-007",
+      "sec-004"
+    ],
+    "ops-003": [
+      "auth-001",
+      "sec-004"
+    ],
+    "ops-004": [
+      "arch-006",
+      "ops-001",
+      "ops-006"
+    ],
+    "ops-005": [
+      "ops-006",
+      "ops-008"
+    ],
+    "ops-006": [
+      "authz-006",
+      "ops-004",
+      "ops-005"
+    ],
+    "ops-007": [
+      "auth-005",
+      "ops-002",
+      "ops-008",
+      "sec-003"
+    ],
+    "ops-008": [
+      "arch-002",
+      "ops-001",
+      "ops-005",
+      "ops-007"
+    ],
+    "ops-009": [
+      "data-002",
+      "qual-005"
+    ],
+    "qual-001": [
+      "qual-002",
+      "qual-004",
+      "qual-005"
+    ],
+    "qual-002": [
+      "qual-001",
+      "qual-003",
+      "qual-005"
+    ],
+    "qual-003": [
+      "authz-006",
+      "qual-002",
+      "sec-004"
+    ],
+    "qual-004": [
+      "arch-003",
+      "arch-007",
+      "arch-008",
+      "auth-004",
+      "qual-001"
+    ],
+    "qual-005": [
+      "design-005",
+      "ops-009",
+      "qual-001",
+      "qual-002"
+    ],
+    "sec-001": [
+      "arch-004",
+      "authz-001",
+      "authz-007",
+      "sec-002"
+    ],
+    "sec-002": [
+      "auth-002",
+      "authz-005",
+      "sec-001",
+      "sec-003"
+    ],
+    "sec-003": [
+      "auth-001",
+      "auth-003",
+      "authz-003",
+      "i18n-003",
+      "ops-007",
+      "sec-002",
+      "sec-004"
+    ],
+    "sec-004": [
+      "auth-002",
+      "auth-003",
+      "ops-002",
+      "ops-003",
+      "qual-003",
+      "sec-003"
+    ]
+  },
+  "coverage": {
+    "method": "computed from rules[] at generation time",
+    "byCategory": {
+      "architecture": 9,
+      "authentication": 5,
+      "authorization": 7,
+      "multilingual": 5,
+      "design": 5,
+      "dataIntegrity": 6,
+      "operations": 9,
+      "quality": 5,
+      "security": 4
+    },
+    "bySeverity": {
+      "error": 49,
+      "warning": 6,
+      "none": 0
+    },
+    "total": 55
+  },
+  "integrity": {
+    "schemaVersion": "v2",
+    "validated": true,
+    "checks": {
+      "jsonParse": "pass",
+      "requiredFieldsOnEveryRule": "pass",
+      "severityEnum_ErrorWarningNone": "pass",
+      "enforcementStageEnum_DesignImplementationVerificationDelivery": "pass",
+      "uniqueRuleIds": "pass",
+      "everyRuleIdHasRelationshipEntry": "pass",
+      "orphanRuleCount": 0,
+      "relationshipTargetsResolveToKnownRules": "pass",
+      "symmetricRelationships": "pass",
+      "coverageMatchesComputedCounts": "pass",
+      "canonicalRefIdRanges": "SPEC-01..SPEC-29, DS-*, ADR-001..ADR-012"
+    },
+    "validationCommand": "node -e \"const r=require('./.plan/20261202-073946-allah-com-mvp/rule.json');const ids=Object.values(r.rules).flat().map(x=>x.ruleId);const orphans=ids.filter(i=>!r.ruleRelationships[i]||r.ruleRelationships[i].length===0);if(orphans.length||ids.length!==r.coverage.total)process.exit(1);console.log(JSON.stringify({total:ids.length,orphans:orphans.length}))\"",
+    "notes": "Counts in coverage[] are generated from rules[]; relationship entries are symmetrized from an explicit edge list. Ref IDs use only the canonical SPEC-01..SPEC-29, DS-ID-01/DS-DNA-01/DS-AVOID-01/DS-TOK-01/DS-PRM-01/DS-PAT-01/DS-THM-01/DS-A11Y-01/DS-SHOW-01/DS-WS-01 and ADR-001..ADR-012 vocabularies."
+  }
+}

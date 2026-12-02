@@ -1,0 +1,5 @@
+:root { color-scheme: light; --paper: #fdf8f0; --ink: #1a1a1a; --vermilion: #c41e3a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Georgia, serif; }
+main { min-height: 100vh; padding: 4rem 2rem; max-width: 72rem; margin: 0 auto; }
+h1 { color: var(--vermilion); letter-spacing: .08em; }
