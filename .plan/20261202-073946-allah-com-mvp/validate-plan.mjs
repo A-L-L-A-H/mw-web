@@ -4,10 +4,9 @@
 
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const ROOT = path.resolve(
-  'Z:/RZ/repository/ecosystem/A-L-L-A-H/mw-web/.plan/20261202-073946-allah-com-mvp'
-);
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = ['task.json', 'spec.json', 'design.json', 'rule.json', 'adr.json', 'report.json'];
 const PHASES = Array.from({ length: 12 }, (_, i) => `phase-${i}`);
 const PHASE_REQUIREMENTS = {
