@@ -16,10 +16,12 @@ export default function DocumentsPage() {
   const { locale: routeLocale } = useParams<{ locale: string }>();
   const { roles } = useAuth();
   const locale = routeLocale === 'ar' || routeLocale === 'id' ? routeLocale : 'en';
-  const { useDocuments, useCreateDocument, useUpdateDocument, useDocumentRevisions, useCreateDocumentRevision } = useDocumentsApi(apiClient);
+  const { useDocuments, useCreateDocument, useUpdateDocument, useCreateDocumentRevision, useRollbackDocument } = useDocumentsApi(apiClient);
   const { data, isLoading, error } = useDocuments({ limit: 50, locale });
   const createMutation = useCreateDocument();
   const updateMutation = useUpdateDocument();
+  const rollbackMutation = useRollbackDocument();
+  const createRevisionMutation = useCreateDocumentRevision();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, JSONContent>>({});
   const [newDocTitle, setNewDocTitle] = useState('');
@@ -66,8 +68,6 @@ export default function DocumentsPage() {
 
   // Fetch revisions for a document
   const fetchRevisions = useCallback(async (publicId: string) => {
-    const { useDocumentRevisions: useRevisions } = useDocumentsApi(apiClient);
-    // Use a direct fetch for the revisions to avoid hook complexity
     try {
       const response = await apiClient.get<{ items: KnowledgeDocumentRevision[]; nextCursor: string | null }>(`/v1/documents/${publicId}/revisions`);
       setRevisionsCache((current) => ({ ...current, [publicId]: response.items }));
@@ -85,8 +85,7 @@ export default function DocumentsPage() {
         await saveDocument(publicId, content);
       }
       // Create a revision for the restore action
-      const createRevision = useCreateDocumentRevision();
-      await createRevision.mutateAsync({
+      await createRevisionMutation.mutateAsync({
         publicId,
         data: {
           previousState: { content: newState },
@@ -99,6 +98,12 @@ export default function DocumentsPage() {
     } catch {
       // Ignore
     }
+  };
+
+  const handleRollbackRevision = async (publicId: string, targetVersion: number) => {
+    await rollbackMutation.mutateAsync({ publicId, data: { targetVersion } });
+    // Refresh revisions; fetchRevisions handles its own read errors.
+    await fetchRevisions(publicId);
   };
 
   if (isLoading) return <p>Loading documents…</p>;
@@ -168,8 +173,7 @@ export default function DocumentsPage() {
                       }}
                       actorPublicId={item.authorPublicId ?? createPublicId()}
                       onRevisionCreate={async (revision) => {
-                        const createRevision = useCreateDocumentRevision();
-                        await createRevision.mutateAsync({
+                        await createRevisionMutation.mutateAsync({
                           publicId: item.publicId,
                           data: {
                             previousState: revision.previousState,
@@ -201,7 +205,8 @@ export default function DocumentsPage() {
                   <RevisionSidebar
                     revisions={revisions}
                     currentDocument={item as unknown as KnowledgeDocument}
-                    onRestore={(rev) => handleRestoreRevision(item.publicId, rev)}
+                    onRestore={(rev) => void handleRestoreRevision(item.publicId, rev)}
+                    onRollback={async (targetVersion) => { await handleRollbackRevision(item.publicId, targetVersion); }}
                     locale={locale}
                     isOpen={true}
                     onClose={() => setRevisionSidebarOpen((prev) => ({ ...prev, [item.publicId]: false }))}
