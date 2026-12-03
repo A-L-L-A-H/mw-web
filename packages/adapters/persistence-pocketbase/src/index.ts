@@ -1,5 +1,5 @@
-import type { PersistencePort, Repository } from '@allah-com/ports';
-import { createMappedRepository, type ProviderRecord, type RecordGateway } from './mapped-repository';
+import type { PersistencePort, Repository, SearchPort } from '@allah-com/ports';
+import { createMappedRepository, type ProviderRecord, type RecordGateway, type SearchGatewayFilters } from './mapped-repository';
 import { createPocketBaseGateway } from './pocketbase-gateway';
 import {
   createOntologyRepository,
@@ -13,6 +13,7 @@ import { createDocumentRevisionRepository } from './document-revision-repository
 import { createScheduledPublishingRepository } from './scheduled-publishing-repository';
 import { createDocumentNotificationRepository } from './document-notification-repository';
 import { createPublicationRollbackRepository } from './publication-rollback-repository';
+import { createPocketBaseSearchAdapter, type PocketBaseSearchGateway } from '@allah-com/search-pocketbase';
 
 export type PocketBaseRecord = ProviderRecord;
 
@@ -46,6 +47,7 @@ export interface PocketBasePersistencePort extends PersistencePort {
   readonly scheduledPublishing: ReturnType<typeof createScheduledPublishingRepository>;
   readonly documentNotification: ReturnType<typeof createDocumentNotificationRepository>;
   readonly publicationRollback: ReturnType<typeof createPublicationRollbackRepository>;
+  readonly search: SearchPort;
 }
 
 export async function createPocketBasePersistenceAdapter(
@@ -72,6 +74,8 @@ export async function createPocketBasePersistenceAdapter(
   }
 
   const repository = (collection: string): PocketBaseRepository => createMappedRepository(gateway, collection, (record) => record);
+
+  const searchGateway: PocketBaseSearchGateway = gateway as unknown as PocketBaseSearchGateway;
 
   return {
     capabilities: {
@@ -102,6 +106,7 @@ export async function createPocketBasePersistenceAdapter(
     scheduledPublishing: createScheduledPublishingRepository(gateway),
     documentNotification: createDocumentNotificationRepository(gateway),
     publicationRollback: createPublicationRollbackRepository(gateway),
+    search: createPocketBaseSearchAdapter(searchGateway),
     health: async () => gateway.health(),
   };
 }

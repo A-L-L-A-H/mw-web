@@ -16,6 +16,26 @@ interface PBListResult {
   totalPages: number;
   page: number;
   perPage: number;
+  nextCursor: string | null;
+}
+
+export interface SearchGatewayFilters {
+  readonly locale?: string;
+  readonly status?: string;
+  readonly author?: string;
+  readonly publishedOnly?: boolean;
+}
+
+/** Semantic search operation implemented by the PocketBase record gateway. */
+export interface PocketBaseSearchGateway {
+  search(
+    collection: string,
+    query: string,
+    filters: SearchGatewayFilters,
+    cursor: string | undefined,
+    perPage: number,
+    fields?: string,
+  ): Promise<{ items: Record<string, unknown>[]; totalItems: number; nextCursor: string | null }>;
 }
 
 // Whitelist of fields exposed from PocketBase records. Unknown fields (auth tokens,
@@ -177,7 +197,8 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
     throw new Error(`PocketBase health check failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  const gateway: RecordGateway = {
+  const gateway: RecordGateway & PocketBaseSearchGateway = {
+    // search implementation below
     async list(collection: string, request: PageRequest): Promise<Page<ProviderRecord>> {
       const filter = buildFilter(request);
       // Ascending public_id ordering for both offset and cursor pagination keeps
@@ -186,7 +207,7 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
       const page = Math.floor((request.offset ?? 0) / (request.limit ?? 50)) + 1;
       const perPage = request.limit ?? 50;
 
-      let result: PBListResult;
+      let result;
       try {
         const params: Record<string, unknown> = { sort };
         if (filter) params.filter = filter;
@@ -266,6 +287,78 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         return { status: 'ok', provider };
       } catch {
         return { status: 'degraded', provider };
+      }
+    },
+
+    async search(
+      collection: string,
+      query: string,
+      filters: SearchGatewayFilters,
+      cursor: string | undefined,
+      perPage: number,
+      fields?: string
+    ): Promise<PBListResult> {
+      try {
+        // Build PocketBase filter using the ~ (contains) operator for text search
+        // and equality filters for structured fields
+        const filterParts: string[] = [];
+
+        // Text search: use ~ operator on title and content
+        if (query && query.trim()) {
+          const escapedQuery = query.trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          filterParts.push(`(title ~ "${escapedQuery}" || content ~ "${escapedQuery}")`);
+        }
+
+        // Structured equality filters
+        if (filters.locale) {
+          filterParts.push(`locale = "${filters.locale}"`);
+        }
+        if (filters.status) {
+          filterParts.push(`status = "${filters.status}"`);
+        }
+        if (filters.author) {
+          filterParts.push(`author_public_id = "${filters.author}"`);
+        }
+        // Default to published-only unless explicitly requested
+        if (!filters.publishedOnly) {
+          filterParts.push(`status = "published"`);
+        }
+
+        const filter = filterParts.join(' && ');
+
+        const params: Record<string, unknown> = {
+          sort: cursorField(),
+        };
+        if (filter) params.filter = filter;
+        if (cursor) {
+          // Keyset pagination using public_id cursor
+          params.filter = filter ? `${filter} && public_id > "${cursor}"` : `public_id > "${cursor}"`;
+        }
+        if (fields) params.fields = fields;
+
+        const page = 1; // With cursor-based pagination, we always fetch page 1
+        const result = await withTimeout(
+          pb.collection(collection).getList(page, perPage, params),
+          timeoutMs
+        );
+        // Return nextCursor if there are more items
+        const lastItem = result.items[result.items.length - 1];
+        const hasMore = result.items.length === perPage;
+        const nextCursor = hasMore && lastItem ? String(lastItem.public_id) : null;
+        return {
+          items: result.items,
+          totalItems: result.totalItems,
+          totalPages: result.totalPages,
+          page: result.page,
+          perPage: result.perPage,
+          nextCursor,
+        };
+      } catch (error) {
+        const message = errorDetail(error).toLowerCase();
+        if (message.includes('collection')) {
+          throw new NotFoundError(collection, collection);
+        }
+        mapPBError(error, 'search', collection);
       }
     },
   };

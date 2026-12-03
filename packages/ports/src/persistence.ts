@@ -95,6 +95,8 @@ export interface Repository<TEntity, TCreate> {
   delete(publicId: string): Promise<void>;
 }
 
+import type { SearchPort } from './search';
+
 export interface PersistencePort {
   readonly capabilities: PersistenceCapabilityProfile;
   readonly repositories: {
@@ -105,5 +107,6 @@ export interface PersistencePort {
     readonly community: Repository<unknown, unknown>;
     readonly documents?: Repository<unknown, unknown>;
   };
+  readonly search: SearchPort;
   health(): Promise<{ readonly status: 'ok' | 'degraded'; readonly provider: string }>;
 }
