@@ -42,7 +42,16 @@ jobs:
   ci-verified:
     name: Verify CI Quality Gate
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    # `workflow_run.branches` matches the *triggering workflow's* branch. For
+    # pull_request events that is refs/pull/N/merge, so a fork PR whose head
+    # branch is named "main" would also match. Only a push to this repository's
+    # own main branch may ever trigger a release.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.conclusion == 'success')
     outputs:
       sha: ${{ steps.gate.outputs.sha }}
     steps:
@@ -51,12 +60,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_EVENT: ${{ github.event.workflow_run.event }}
+          WORKFLOW_RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
           if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # Defense in depth: the job-level `if` already enforces these.
+            if [ "$WORKFLOW_RUN_EVENT" != "push" ]; then
+              echo "::error::Blocking release: triggering CI run was '${WORKFLOW_RUN_EVENT}', expected 'push'."
+              exit 1
+            fi
+            if [ "$WORKFLOW_RUN_HEAD_REPO" != "$REPO" ]; then
+              echo "::error::Blocking release: triggering CI run came from '${WORKFLOW_RUN_HEAD_REPO}', expected '${REPO}'."
+              exit 1
+            fi
             if [ "$WORKFLOW_RUN_CONCLUSION" != "success" ]; then
               echo "::error::Blocking release because CI workflow concluded with '${WORKFLOW_RUN_CONCLUSION}' for ${TARGET_SHA}."
               exit 1
@@ -97,8 +117,23 @@ jobs:
         id: semver
         env:
           BUMP_OVERRIDE: ${{ inputs.bump || 'auto' }}
+          RELEASE_SHA: ${{ needs.ci-verified.outputs.sha }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          LAST_TAG=$(git describe --tags --abbrev=0 --match "v*.*.*" 2>/dev/null || echo "")
+          # Only the current tip of main may be released. If a newer commit is
+          # already on main, this CI run finished out of order — releasing it
+          # now would move the version/tag backwards.
+          git fetch --quiet --no-tags origin main || true
+          MAIN_TIP=$(git rev-parse origin/main 2>/dev/null || echo "")
+          if [ -n "$MAIN_TIP" ] && [ "$MAIN_TIP" != "$RELEASE_SHA" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "::notice::Skipping release: ${RELEASE_SHA} is not the current tip of main (${MAIN_TIP}); a newer commit is already on main."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Highest existing version tag by version sort (not commit reachability),
+          # so a late-arriving run can never recompute an already-published tag.
+          LAST_TAG=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)
           echo "previous_tag=${LAST_TAG}" >> "$GITHUB_OUTPUT"
 
           if [ -z "$LAST_TAG" ]; then
@@ -174,6 +209,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.ci-verified.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Verify release tag ownership before publishing
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+          RELEASE_SHA: ${{ needs.ci-verified.outputs.sha }}
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/${TAG}" >/dev/null; then
+            EXISTING_SHA=$(git rev-list -n 1 "refs/tags/${TAG}")
+            if [ "$EXISTING_SHA" != "$RELEASE_SHA" ]; then
+              echo "::error::Tag ${TAG} already points to ${EXISTING_SHA}; refusing to publish images for ${RELEASE_SHA} under it."
+              exit 1
+            fi
+            echo "Tag ${TAG} already belongs to ${RELEASE_SHA}; re-publishing identical images."
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -284,9 +334,9 @@ jobs:
           DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
           DEPLOY_WEBHOOK_TOKEN: ${{ secrets.DEPLOY_WEBHOOK_TOKEN }}
         run: |
-          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
-            echo "::error::DEPLOY_WEBHOOK_URL secret is not configured."
-            exit 1
+          if [ -z "$DEPLOY_WEBHOOK_URL" ] || [ -z "$DEPLOY_WEBHOOK_TOKEN" ]; then
+            echo "::notice::DEPLOY_WEBHOOK_URL or DEPLOY_WEBHOOK_TOKEN not configured; skipping webhook trigger."
+            exit 0
           fi
           curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
             -H "Authorization: Bearer ${DEPLOY_WEBHOOK_TOKEN}" \

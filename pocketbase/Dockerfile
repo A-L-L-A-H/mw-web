@@ -15,4 +15,4 @@ WORKDIR /pb
 USER pocketbase
 EXPOSE 8090
 VOLUME ["/pb/pb_data"]
-CMD ["pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--migrationsDir=/pb/pb_migrations", "--hooksDir=/pb/pb_hooks"]
+CMD ["pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--migrationsDir=/pb/pb_migrations", "--hooksDir=/pb/pb_hooks", "--encryptionEnv=POCKETBASE_ENCRYPTION_KEY"]

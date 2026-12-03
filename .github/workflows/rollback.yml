@@ -28,15 +28,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify release tag exists
+      - name: Verify release tag exists and images are published
         env:
           TARGET_TAG: ${{ inputs.target_tag }}
+          REGISTRY: ${{ env.REGISTRY }}
         run: |
           if ! git rev-parse "refs/tags/${TARGET_TAG}" >/dev/null 2>&1; then
             echo "::error::Tag ${TARGET_TAG} does not exist."
             exit 1
           fi
-          echo "Verified git tag ${TARGET_TAG} -> $(git rev-list -n 1 "${TARGET_TAG}")"
+          TAG_SHA=$(git rev-list -n 1 "${TARGET_TAG}")
+          echo "Verified git tag ${TARGET_TAG} -> ${TAG_SHA}"
+
+          # Verify all three service images exist at this tag in GHCR
+          for SERVICE in pocketbase api web; do
+            IMAGE="${REGISTRY}/${{ github.repository_owner }}/mw-web-${SERVICE}:${TARGET_TAG}"
+            if ! docker manifest inspect "${IMAGE}" >/dev/null 2>&1; then
+              echo "::error::Image ${IMAGE} does not exist in registry. Cannot roll back to unpublished tag."
+              exit 1
+            fi
+            echo "Image ${IMAGE} exists."
+          done
 
       - name: Trigger rollback webhook (if configured)
         if: vars.DEPLOY_ENABLED == 'true'
@@ -79,5 +91,9 @@ jobs:
         run: |
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           echo "Automated deploy webhook is disabled (DEPLOY_ENABLED != 'true')."
-          echo "Run on target host to roll back:"
-          echo "IMAGE_TAG=${TARGET_TAG} PB_IMAGE=ghcr.io/${OWNER}/mw-web-pocketbase API_IMAGE=ghcr.io/${OWNER}/mw-web-api WEB_IMAGE=ghcr.io/${OWNER}/mw-web-web docker compose -f docker-compose.yml pull && docker compose -f docker-compose.yml up -d --wait"
+          echo "Run on target host to roll back (export vars first so they apply to both commands):"
+          printf 'export IMAGE_TAG=%s\n' "${TARGET_TAG}"
+          printf 'export PB_IMAGE=ghcr.io/%s/mw-web-pocketbase\n' "${OWNER}"
+          printf 'export API_IMAGE=ghcr.io/%s/mw-web-api\n' "${OWNER}"
+          printf 'export WEB_IMAGE=ghcr.io/%s/mw-web-web\n' "${OWNER}"
+          printf 'docker compose -f docker-compose.yml pull && docker compose -f docker-compose.yml up -d --wait\n'

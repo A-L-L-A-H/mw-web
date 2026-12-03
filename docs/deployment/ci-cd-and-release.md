@@ -56,10 +56,10 @@ To enable automated production deployment after release:
 ### Manual Docker Compose Rollback
 
 ```bash
-IMAGE_TAG=v0.2.0 \
-PB_IMAGE=ghcr.io/a-l-l-a-h/mw-web-pocketbase \
-API_IMAGE=ghcr.io/a-l-l-a-h/mw-web-api \
-WEB_IMAGE=ghcr.io/a-l-l-a-h/mw-web-web \
-  docker compose -f docker-compose.yml pull && \
-  docker compose -f docker-compose.yml up -d --wait
+# Export vars first so they apply to BOTH pull and up
+export IMAGE_TAG=v0.2.0
+export PB_IMAGE=ghcr.io/a-l-l-a-h/mw-web-pocketbase
+export API_IMAGE=ghcr.io/a-l-l-a-h/mw-web-api
+export WEB_IMAGE=ghcr.io/a-l-l-a-h/mw-web-web
+docker compose -f docker-compose.yml pull && docker compose -f docker-compose.yml up -d --wait
 ```
