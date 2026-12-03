@@ -5,6 +5,8 @@ export type { Page, PageRequest };
 export interface ProviderRecord {
   readonly id: string;
   readonly public_id: string;
+  readonly locale?: string;
+  readonly status?: string;
   readonly [key: string]: unknown;
 }
 
@@ -13,6 +15,8 @@ export interface RecordGateway {
   findByPublicId(collection: string, publicId: string): Promise<ProviderRecord | null>;
   findByProviderId(collection: string, providerId: string): Promise<ProviderRecord | null>;
   create(collection: string, input: Record<string, unknown>): Promise<ProviderRecord>;
+  update(collection: string, providerId: string, input: Record<string, unknown>): Promise<ProviderRecord>;
+  delete(collection: string, providerId: string): Promise<void>;
   health(): Promise<{ status: "ok" | "degraded"; provider: string }>;
 }
 
@@ -75,7 +79,10 @@ export function createInMemoryGateway(seed: Record<string, readonly ProviderReco
   return {
     list: async (collection: string, request: PageRequest): Promise<Page<ProviderRecord>> => {
       const all = ensure(collection).records;
-      const filtered = request.locale ? all.filter((record) => record.locale === request.locale) : all;
+      let filtered = request.locale ? all.filter((record) => record.locale === request.locale) : all;
+      if (request.status) {
+        filtered = filtered.filter((record) => record.status === request.status);
+      }
       return { items: filtered.slice(0, request.limit ?? 50), nextCursor: null };
     },
     findByPublicId: async (collection: string, publicId: string) =>
@@ -86,6 +93,20 @@ export function createInMemoryGateway(seed: Record<string, readonly ProviderReco
       const record: ProviderRecord = { id: `pb-${nextId++}`, public_id: String(input.public_id ?? ''), ...input };
       ensure(collection).records.push(record);
       return record;
+    },
+    update: async (collection: string, providerId: string, input: Record<string, unknown>) => {
+      const coll = ensure(collection);
+      const idx = coll.records.findIndex((r) => r.id === providerId);
+      const existing = coll.records[idx];
+      if (!existing) throw new Error(`Record ${providerId} not found`);
+      const updated: ProviderRecord = { ...existing, ...input, id: providerId, public_id: existing.public_id };
+      coll.records[idx] = updated;
+      return updated;
+    },
+    delete: async (collection: string, providerId: string) => {
+      const coll = ensure(collection);
+      const idx = coll.records.findIndex((r) => r.id === providerId);
+      if (idx !== -1) coll.records.splice(idx, 1);
     },
     health,
     dump: () => Object.fromEntries([...store.entries()].map(([key, value]) => [key, value.records])),

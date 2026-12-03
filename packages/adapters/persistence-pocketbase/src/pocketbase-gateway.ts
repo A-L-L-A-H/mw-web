@@ -179,6 +179,23 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
       }
     },
 
+    async update(collection: string, providerId: string, input: Record<string, unknown>): Promise<ProviderRecord> {
+      try {
+        const record = await withTimeout(pb.collection(collection).update(providerId, input), timeoutMs);
+        return mapPBRecord(record);
+      } catch (error) {
+        throw new Error(`Failed to update record: ${errorDetail(error)}`);
+      }
+    },
+
+    async delete(collection: string, providerId: string): Promise<void> {
+      try {
+        await withTimeout(pb.collection(collection).delete(providerId), timeoutMs);
+      } catch (error) {
+        throw new Error(`Failed to delete record: ${errorDetail(error)}`);
+      }
+    },
+
     async health(): Promise<{ status: 'ok' | 'degraded'; provider: string }> {
       try {
         await withTimeout(pb.health.check(), timeoutMs);

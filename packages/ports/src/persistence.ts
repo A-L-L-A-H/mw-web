@@ -3,6 +3,8 @@ export interface PageRequest {
   readonly cursor?: string;
   readonly offset?: number;
   readonly locale?: string;
+  readonly filter?: string;
+  readonly status?: string;
 }
 
 export interface Page<T> {

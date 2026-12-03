@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@allah-com/domain": "workspace:*",
     "@allah-com/ports": "workspace:*",
     "pocketbase": "^0.29.0"
   },

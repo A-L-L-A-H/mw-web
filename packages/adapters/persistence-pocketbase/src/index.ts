@@ -1,6 +1,14 @@
 import type { PersistencePort, Repository } from '@allah-com/ports';
 import { createMappedRepository, type ProviderRecord, type RecordGateway } from './mapped-repository';
 import { createPocketBaseGateway } from './pocketbase-gateway';
+import {
+  createOntologyRepository,
+  createTaxonomyRepository,
+  createClassificationRepository,
+  createRelationTypeRepository,
+  createConceptRelationshipRepository,
+  createOntologyRevisionRepository,
+} from './ontology-repository';
 
 export type PocketBaseRecord = ProviderRecord;
 
@@ -21,6 +29,12 @@ export interface PocketBasePersistencePort extends PersistencePort {
     readonly research: PocketBaseRepository;
     readonly community: PocketBaseRepository;
   };
+  readonly ontology: ReturnType<typeof createOntologyRepository>;
+  readonly taxonomy: ReturnType<typeof createTaxonomyRepository>;
+  readonly classification: ReturnType<typeof createClassificationRepository>;
+  readonly relationType: ReturnType<typeof createRelationTypeRepository>;
+  readonly conceptRelationship: ReturnType<typeof createConceptRelationshipRepository>;
+  readonly ontologyRevision: ReturnType<typeof createOntologyRevisionRepository>;
 }
 
 export async function createPocketBasePersistenceAdapter(
@@ -61,6 +75,12 @@ export async function createPocketBasePersistenceAdapter(
       research: repository('research_claims'),
       community: repository('member_profiles'),
     },
+    ontology: createOntologyRepository(gateway),
+    taxonomy: createTaxonomyRepository(gateway),
+    classification: createClassificationRepository(gateway),
+    relationType: createRelationTypeRepository(gateway),
+    conceptRelationship: createConceptRelationshipRepository(gateway),
+    ontologyRevision: createOntologyRevisionRepository(gateway),
     health: async () => gateway.health(),
   };
 }

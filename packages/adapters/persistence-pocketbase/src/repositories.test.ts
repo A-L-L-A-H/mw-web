@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { createPublicId } from '@allah-com/domain';
 import { createInMemoryGateway } from './mapped-repository';
 import { createConceptRepository } from './concept-repository';
 import { createOntologyRepository } from './ontology-repository';
@@ -24,8 +25,9 @@ describe('concept-repository', () => {
 describe('ontology-repository', () => {
   test('maps ontology records through persistence port', async () => {
     const repo = createOntologyRepository(createInMemoryGateway());
-    const env = await repo.create('PUBLIC-O', { title: 'Atlas' });
-    expect((await repo.findByProviderId(env.providerId))?.publicId).toBe('PUBLIC-O');
+    const publicId = createPublicId();
+    const env = await repo.create({ publicId, locale: 'en', title: 'Atlas', description: '', status: 'draft' });
+    expect((await repo.findByPublicId(env.publicId))?.title).toBe('Atlas');
   });
 });
 

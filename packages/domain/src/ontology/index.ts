@@ -1,6 +1,6 @@
 import type { PublicId } from '../shared/public-id';
 
-export type RelationKind = 'broader' | 'narrower' | 'related' | 'see-also';
+export type TermRelationKind = 'broader' | 'narrower' | 'related' | 'see-also';
 
 export interface OntologyTerm {
   readonly publicId: PublicId;
@@ -13,7 +13,7 @@ export interface OntologyTerm {
 export interface OntologyRelation {
   readonly fromPublicId: PublicId;
   readonly toPublicId: PublicId;
-  readonly kind: RelationKind;
+  readonly kind: TermRelationKind;
 }
 
 export interface OntologyGraph {
@@ -60,3 +60,6 @@ export function findCycle(graph: OntologyGraph): readonly PublicId[] | null {
   }
   return null;
 }
+
+// Re-export new ontology entities
+export * from './entities';
