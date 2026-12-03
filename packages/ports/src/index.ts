@@ -7,7 +7,6 @@ import type {
   PageRequest as PersistencePageRequest,
   Page as PersistencePage,
   PersistenceCapabilityProfile,
-  UnsupportedOperationError,
   EntityEnvelope,
   Repository,
   PersistencePort,
@@ -48,7 +47,8 @@ import type {
 export type PageRequest = PersistencePageRequest;
 export type Page<T> = PersistencePage<T>;
 export type CapabilityProfile = PersistenceCapabilityProfile;
-export { UnsupportedOperationError, EntityEnvelope, Repository, PersistencePort };
+export { UnsupportedOperationError } from './persistence';
+export type { EntityEnvelope, Repository, PersistencePort };
 export type { FileObject, UploadFileInput, FileStorageCapabilityProfile, FileStoragePort };
 export type { SearchRequest, SearchHit, SearchPage, SearchCapabilityProfile, SearchPort };
 export type { DomainEvent, RealtimeSubscription, RealtimeCapabilityProfile, RealtimePort };

@@ -1,9 +1,16 @@
-export default function LocaleNotFound() {
+import { defaultLocale, parseLocaleData, translate } from '@allah-com/i18n';
+
+export default async function LocaleNotFound({
+  params,
+}: Readonly<{ params: Promise<{ locale: string }> }>) {
+  const { locale: rawLocale } = await (params ?? Promise.resolve({ locale: '' }));
+  const locale = parseLocaleData(rawLocale)?.code ?? defaultLocale;
+
   return (
-    <section aria-label="Not found">
-      <h1>404 — Page Not Found</h1>
-      <p>The requested page does not exist in this locale.</p>
-      <a href="/id/">Return to the Indonesian home page</a>
+    <section aria-label={translate(locale, 'notFound.title')}>
+      <h1>{translate(locale, 'notFound.title')}</h1>
+      <p>{translate(locale, 'notFound.description')}</p>
+      <a href="/id/">{translate(locale, 'notFound.returnHome')}</a>
     </section>
   );
 }

@@ -1,0 +1,99 @@
+name: Rollback Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: "Stable release tag to roll back to (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  rollback:
+    name: Rollback to ${{ inputs.target_tag }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Checkout repository with tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify release tag exists and images are published
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+          REGISTRY: ${{ env.REGISTRY }}
+        run: |
+          if ! git rev-parse "refs/tags/${TARGET_TAG}" >/dev/null 2>&1; then
+            echo "::error::Tag ${TARGET_TAG} does not exist."
+            exit 1
+          fi
+          TAG_SHA=$(git rev-list -n 1 "${TARGET_TAG}")
+          echo "Verified git tag ${TARGET_TAG} -> ${TAG_SHA}"
+
+          # Verify all three service images exist at this tag in GHCR
+          for SERVICE in pocketbase api web; do
+            IMAGE="${REGISTRY}/${{ github.repository_owner }}/mw-web-${SERVICE}:${TARGET_TAG}"
+            if ! docker manifest inspect "${IMAGE}" >/dev/null 2>&1; then
+              echo "::error::Image ${IMAGE} does not exist in registry. Cannot roll back to unpublished tag."
+              exit 1
+            fi
+            echo "Image ${IMAGE} exists."
+          done
+
+      - name: Trigger rollback webhook (if configured)
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+          DEPLOY_WEBHOOK_TOKEN: ${{ secrets.DEPLOY_WEBHOOK_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "::error::DEPLOY_WEBHOOK_URL secret is not configured."
+            exit 1
+          fi
+          curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
+            -H "Authorization: Bearer ${DEPLOY_WEBHOOK_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"tag\":\"${TARGET_TAG}\",\"rollback\":true}"
+
+      - name: Verify post-rollback healthcheck
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "${PRODUCTION_API_URL}/health" >/dev/null 2>&1 && \
+               curl -fsS -I "${PRODUCTION_URL}/" >/dev/null 2>&1; then
+              echo "Rollback to ${TARGET_TAG} verified healthy!"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Post-rollback healthcheck failed!"
+          exit 1
+
+      - name: Print manual rollback command when webhook is disabled
+        if: vars.DEPLOY_ENABLED != 'true'
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "Automated deploy webhook is disabled (DEPLOY_ENABLED != 'true')."
+          echo "Run on target host to roll back (export vars first so they apply to both commands):"
+          printf 'export IMAGE_TAG=%s\n' "${TARGET_TAG}"
+          printf 'export PB_IMAGE=ghcr.io/%s/mw-web-pocketbase\n' "${OWNER}"
+          printf 'export API_IMAGE=ghcr.io/%s/mw-web-api\n' "${OWNER}"
+          printf 'export WEB_IMAGE=ghcr.io/%s/mw-web-web\n' "${OWNER}"
+          printf 'docker compose -f docker-compose.yml pull && docker compose -f docker-compose.yml up -d --wait\n'

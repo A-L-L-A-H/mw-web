@@ -1,14 +1,378 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [dev, main, "feat/**"]
+  pull_request:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.5"
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
-  verify:
+  # ---------------------------------------------------------------------------
+  # Stage 1: Code Quality (Plan validation, Typecheck, Lint, Architecture)
+  # ---------------------------------------------------------------------------
+  quality:
+    name: Code Quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: '1.4.5' }
-      - run: bun install --frozen-lockfile
-      - run: node .plan/20261202-073946-allah-com-mvp/validate-plan.mjs
-      - run: bun typecheck
-      - run: bun lint
-      - run: bun test
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Validate plan contract
+        run: node .plan/20261202-073946-allah-com-mvp/validate-plan.mjs
+
+      - name: Typecheck
+        run: bun typecheck
+
+      - name: Lint & architecture checks
+        run: bun lint
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: Testing (Unit & Contract Tests)
+  # ---------------------------------------------------------------------------
+  test:
+    name: Unit & Contract Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run test suite
+        run: bun test
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Security (Secret Scanning, Tracked .env Guard, Dependency Audit)
+  # ---------------------------------------------------------------------------
+  security:
+    name: Security & Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Gitleaks CLI
+        run: |
+          GITLEAKS_VERSION=8.28.0
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Secret scan (Gitleaks)
+        run: gitleaks detect --source . --no-git --verbose --redact
+
+      - name: Check tracked .env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.(local|production|development|test)$)'; then
+            echo "::error::Tracked .env file detected! Remove it from git."
+            exit 1
+          fi
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Dependency vulnerability audit (high+)
+        id: bun_audit
+        continue-on-error: true
+        run: |
+          bun audit --audit-level=high --json > bun-audit-report.json
+          bun audit --audit-level=high || true
+          echo "audit_exit=0" >> "$GITHUB_OUTPUT"
+
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bun-audit-report
+          path: bun-audit-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Production Build & Artifact Verification
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build Applications
+    runs-on: ubuntu-latest
+    needs: [quality]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Cache Turborepo build outputs
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build all workspaces
+        run: bun run build
+
+      - name: Upload API build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-dist
+          path: apps/api/dist
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Stage 5: End-to-End Tests (Playwright Chromium)
+  # ---------------------------------------------------------------------------
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build workspaces for E2E
+        run: bun run build
+
+      - name: Install Playwright Chromium & system dependencies
+        run: bun --cwd apps/web playwright install --with-deps chromium
+
+      - name: Run Playwright E2E suite
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:3100
+        run: bun --cwd apps/web run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Stage 6: Docker Build, Container Security Scan & Compose Smoke Test
+  # ---------------------------------------------------------------------------
+  docker:
+    name: Docker Build & Compose Smoke Test
+    runs-on: ubuntu-latest
+    needs: [quality, test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose configuration (dev & prod)
+        env:
+          POCKETBASE_ADMIN_TOKEN: ci-dummy-token-for-validation
+          BETTER_AUTH_SECRET: ci-dummy-secret-placeholder-value
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build PocketBase image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./pocketbase
+          file: ./pocketbase/Dockerfile
+          load: true
+          tags: mw-web-pocketbase:ci
+          cache-from: type=gha,scope=pocketbase
+          cache-to: type=gha,mode=max,scope=pocketbase
+
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          target: api
+          load: true
+          tags: mw-web-api:ci
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          target: web
+          build-args: |
+            API_URL_INTERNAL=http://api:3001
+          load: true
+          tags: mw-web-web:ci
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Container vulnerability scan (Trivy — API)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: mw-web-api:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Container vulnerability scan (Trivy — Web)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: mw-web-web:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Container vulnerability scan (Trivy — PocketBase)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: mw-web-pocketbase:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Start stack & run healthcheck, networking, and persistence smoke tests
+        env:
+          PB_IMAGE: mw-web-pocketbase
+          API_IMAGE: mw-web-api
+          WEB_IMAGE: mw-web-web
+          IMAGE_TAG: ci
+          POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
+          BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 120
+          docker compose ps
+          echo "=== PocketBase health ==="
+          curl -fsS http://127.0.0.1:8090/api/health
+          echo ""
+          echo "=== API health ==="
+          curl -fsS http://127.0.0.1:3001/health
+          echo ""
+          echo "=== Web root ==="
+          curl -fsS -I http://127.0.0.1:3000/ | head -n 5
+          echo "=== Web -> API internal rewrite (/health) ==="
+          curl -fsS http://127.0.0.1:3000/health
+          echo ""
+          echo "=== PocketBase restart & pb_data persistence check ==="
+          docker compose exec -T pocketbase ls -la /pb/pb_data/data.db
+          docker compose restart pocketbase
+          docker compose up -d --no-build --wait --wait-timeout 60
+          curl -fsS http://127.0.0.1:8090/api/health
+          echo ""
+          docker compose exec -T pocketbase ls -la /pb/pb_data/data.db
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Tear down stack
+        if: always()
+        env:
+          PB_IMAGE: mw-web-pocketbase
+          API_IMAGE: mw-web-api
+          WEB_IMAGE: mw-web-web
+          IMAGE_TAG: ci
+          POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
+          BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
+        run: docker compose down -v
+
+  # ---------------------------------------------------------------------------
+  # Final Aggregate Quality Gate
+  # ---------------------------------------------------------------------------
+  ci-gate:
+    name: CI Quality Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [quality, test, security, build, e2e, docker]
+    steps:
+      - name: Verify all required gates passed
+        run: |
+          for result in \
+            "${{ needs.quality.result }}" \
+            "${{ needs.test.result }}" \
+            "${{ needs.security.result }}" \
+            "${{ needs.build.result }}" \
+            "${{ needs.e2e.result }}" \
+            "${{ needs.docker.result }}"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::One or more CI quality gates failed."
+              exit 1
+            fi
+          done
+          echo "All CI quality gates passed!"

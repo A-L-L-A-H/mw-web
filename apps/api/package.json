@@ -12,7 +12,13 @@
     "typecheck": "bun x tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "hono": "^4.6.13"
+    "@allah-com/authorization": "workspace:*",
+    "@allah-com/domain": "workspace:*",
+    "@allah-com/persistence-pocketbase": "workspace:*",
+    "@allah-com/ports": "workspace:*",
+    "hono": "^4.6.13",
+    "pocketbase": "0.29.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/bun": "^1.1.13",

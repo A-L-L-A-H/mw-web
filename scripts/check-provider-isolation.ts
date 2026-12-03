@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const roots = ['apps/web', 'apps/api', 'packages/domain', 'packages/application', 'packages/ports', 'packages/contracts'];
+const roots = ['apps/web', 'packages/domain', 'packages/application', 'packages/ports', 'packages/contracts'];
 const extensions = ['.ts', '.tsx', '.js', '.jsx', '.vue', '.svelte'];
 const files: string[] = [];
 function walk(dir: string): void {

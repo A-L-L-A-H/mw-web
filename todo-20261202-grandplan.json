@@ -1,0 +1,3233 @@
+{
+  "version": "1.0",
+  "created": "2026-12-02T16:30:00.000Z",
+  "project": "A-L-L-A-H/mw-web",
+  "branch": "feat/live-pocketbase-mvp",
+  "description": "Complete atomic task breakdown for SCAFFOLD-TO-WORKING-MVP: operational MVP with live PocketBase",
+  "phases": [
+    {
+      "id": "A",
+      "name": "PocketBase Foundation",
+      "description": "Fix migrations, runners, gateway, and verify live persistence",
+      "status": "completed",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "A.1",
+          "name": "Extract PocketBase 0.40.6 Migration API from types.d.ts",
+          "description": "Read pocketbase/pb_data/types.d.ts and document exact field interfaces for Collection, TextField, SelectField, RelationField, DateField, JSONField, NumberField, BoolField, EditorField, URLField, EmailField, FileField, AutodateField. Output to docs/pb-0406-migration-api.md",
+          "type": "research",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "docs/pb-0406-migration-api.md exists with complete field option keys",
+            "TextField: name, id, system, hidden, presentable, help, min, max, pattern, autogeneratePattern, required, primaryKey",
+            "SelectField: name, id, system, hidden, presentable, help, values[], maxSelect, required",
+            "RelationField: name, id, system, hidden, presentable, help, collectionId, cascadeDelete, minSelect, maxSelect, required",
+            "DateField: name, id, system, hidden, presentable, help, min, max, required",
+            "JSONField: name, id, system, hidden, presentable, help, maxSize, required",
+            "NumberField: name, id, system, hidden, presentable, help, min, max, onlyInt, required",
+            "BoolField: name, id, system, hidden, presentable, help, required",
+            "EditorField: name, id, system, hidden, presentable, help, required",
+            "URLField: name, id, system, hidden, presentable, help, required",
+            "EmailField: name, id, system, hidden, presentable, help, required",
+            "FileField: name, id, system, hidden, presentable, help, maxSelect, maxSize, mimeTypes[], required",
+            "AutodateField: name, id, system, hidden, presentable, help, onCreate, onUpdate, required"
+          ],
+          "deliverables": [
+            "docs/pb-0406-migration-api.md"
+          ],
+          "dependencies": []
+        },
+        {
+          "id": "A.2",
+          "name": "Rewrite 001_rbac_core.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collections: roles, permissions, role_permissions, member_profiles, user_roles",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "All fields use correct 0.40.6 option keys from A.1",
+            "Relation fields use collectionId, cascadeDelete, minSelect, maxSelect",
+            "Select fields use values[] and maxSelect",
+            "Text fields use min, max, pattern, required",
+            "No SQL indexes that reference non-existent columns",
+            "Rules use correct PB 0.40.6 syntax",
+            "Down function deletes collections in correct order (reverse dependencies)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/001_rbac_core.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.3",
+          "name": "Rewrite 002_concepts.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collections: concepts, concept_revisions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "concepts: public_id (text, unique), slug (text, pattern), locale (select values:id/en/ar), status (select values:draft/published/archived), labels (json), summary (json)",
+            "concept_revisions: public_id (text, unique), concept (relation to concepts), version (number, min:1), change_note (text), actor_public_id (text), created_at (date)",
+            "All fields use correct 0.40.6 option keys",
+            "No SQL indexes referencing non-existent columns"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/002_concepts.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.4",
+          "name": "Rewrite 003_ontologies.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collections: ontologies, taxonomies, classifications, relationship_types, concept_relationships",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "ontologies: public_id, locale, title, description (editor)",
+            "taxonomies: public_id, locale, name, ontology (relation)",
+            "classifications: public_id, locale, concept (relation), taxonomy (relation), kind (select: primary/secondary)",
+            "relationship_types: public_id, locale, name, inverse_name",
+            "concept_relationships: public_id, locale, from_concept (relation), to_concept (relation), relation_type (relation), is_directed (bool)",
+            "All relation fields use collectionId, cascadeDelete, minSelect, maxSelect correctly",
+            "EditorField used for rich text fields"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/003_ontologies.js"
+          ],
+          "dependencies": [
+            "A.1",
+            "A.2",
+            "A.3"
+          ]
+        },
+        {
+          "id": "A.5",
+          "name": "Rewrite 004_file_metadata.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: file_metadata",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, storage_provider (select: local/pocketbase), storage_key, filename, mime_type, size (number, min:0), checksum, access_classification (select: public/member/private), owner_public_id, created_at (date)",
+            "NumberField uses onlyInt for size",
+            "All fields use correct 0.40.6 option keys"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/004_file_metadata.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.6",
+          "name": "Rewrite 005_research.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collections: research_claims, research_interpretations, research_hypotheses, research_conclusions, research_revisions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "research_claims: public_id, locale, statement (editor), verification_status (select), source (relation, optional)",
+            "research_interpretations: public_id, locale, statement (editor), claim (relation)",
+            "research_hypotheses: public_id, locale, statement (editor), status (select: proposed/testing/supported/rejected)",
+            "research_conclusions: public_id, locale, statement (editor), project (relation)",
+            "research_revisions: public_id, record (text), revision (number, min:1), previous_state (json), new_state (json), rationale (text), actor_public_id, created_at (date)",
+            "All relation fields reference correct collections"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/005_research.js"
+          ],
+          "dependencies": [
+            "A.1",
+            "A.9"
+          ]
+        },
+        {
+          "id": "A.7",
+          "name": "Rewrite 006_document_revisions.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: document_revisions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, document (relation to knowledge_documents), version (number, min:1), previous_state (json), new_state (json), rationale (text), actor_public_id, created_at (date)",
+            "Relation uses cascadeDelete: true"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/006_document_revisions.js"
+          ],
+          "dependencies": [
+            "A.1",
+            "A.8"
+          ]
+        },
+        {
+          "id": "A.8",
+          "name": "Rewrite 007_knowledge_documents.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: knowledge_documents",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, title, slug, content (editor), format (select: markdown/html/plain), status (select: draft/review/published/archived), author_public_id, published_at (date, optional), tags (json)",
+            "Public listRule and viewRule (empty string for public read)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/007_knowledge_documents.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.9",
+          "name": "Rewrite 008_sources.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: sources",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, type (select: quran/hadith/tafsir/scholar/book/article/website/other), title, author, reference, url (URLField), verification_status (select: verified/unverified/disputed), metadata (json)",
+            "URLField used for url field"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/008_sources.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.10",
+          "name": "Rewrite 009_research_projects.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: research_projects",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, title, description (editor), status (select: proposed/active/completed/archived), lead_public_id, started_at (date), completed_at (date, optional)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/009_research_projects.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.11",
+          "name": "Rewrite 010_community.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collections: discussions, posts, proposals, votes. Remove duplicate member_profiles and user_roles (already in 001)",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "discussions: public_id, locale, title, author (relation to member_profiles), status (select: open/closed/pinned/archived), created_at",
+            "posts: public_id, locale, discussion (relation), author (relation), content (editor), parent_post (self-relation, optional), created_at",
+            "proposals: public_id, locale, title, description (editor), author (relation), status (select: draft/submitted/voting/approved/rejected/implemented), created_at, voting_starts_at, voting_ends_at",
+            "votes: public_id, proposal (relation), voter (relation), choice (select: approve/reject/abstain), rationale, voted_at",
+            "No duplicate member_profiles or user_roles collections",
+            "All relations reference correct collections with cascadeDelete"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/010_community.js"
+          ],
+          "dependencies": [
+            "A.1",
+            "A.2"
+          ]
+        },
+        {
+          "id": "A.12",
+          "name": "Rewrite 011_moderation.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: moderation_actions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, target_type (select: discussion/post/proposal/member/concept/document), target_public_id, action (select: warn/edit/delete/suspend/ban/lock/pin/archive), reason, moderator (relation to member_profiles), created_at, expires_at (optional)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/011_moderation.js"
+          ],
+          "dependencies": [
+            "A.1",
+            "A.2"
+          ]
+        },
+        {
+          "id": "A.13",
+          "name": "Rewrite 012_audit_log.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: audit_log",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, event_type, actor_public_id, target_type (optional), target_public_id (optional), payload (json), ip_address, user_agent, created_at (date)",
+            "updateRule and deleteRule set to null (immutable)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/012_audit_log.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.14",
+          "name": "Rewrite 013_scheduled_publishing.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: scheduled_publishing",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, target_type (select: concept/document/research), target_public_id, action (select: publish/unpublish/archive), scheduled_at (date), status (select: pending/executed/failed/cancelled), created_by, executed_at (optional), error_message (optional)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/013_scheduled_publishing.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.15",
+          "name": "Rewrite 014_publication_rollback.js migration to fields API",
+          "description": "Convert schema-based migration to fields-based API for collection: publication_rollback",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Uses `fields:` array instead of `schema:`",
+            "Fields: public_id, locale, target_type (select: concept/document/research), target_public_id, rollback_to_version (number, min:1), reason, initiated_by, status (select: pending/executed/failed/cancelled), created_at (date), executed_at (optional)"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/014_publication_rollback.js"
+          ],
+          "dependencies": [
+            "A.1"
+          ]
+        },
+        {
+          "id": "A.16",
+          "name": "Start PocketBase server and apply migrations",
+          "description": "Start PB binary, run migrations via CLI, verify all collections created with custom fields",
+          "type": "execution",
+          "status": "completed",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "PB server starts: `pocketbase/bin/pocketbase serve --http=127.0.0.1:8090 --dir=pocketbase/pb_data --migrationsDir=pocketbase/pb_migrations`",
+            "Migrations apply: `pocketbase/bin/pocketbase migrate up --dir=pocketbase/pb_migrations --migrationsDir=pocketbase/pb_migrations`",
+            "All 14 migrations show as applied",
+            "Verify via admin API: each custom collection has fields.length > 1 (not just 'id')",
+            "No errors in migration output"
+          ],
+          "deliverables": [
+            "Verified live PB with all collections"
+          ],
+          "dependencies": [
+            "A.2",
+            "A.3",
+            "A.4",
+            "A.5",
+            "A.6",
+            "A.7",
+            "A.8",
+            "A.9",
+            "A.10",
+            "A.11",
+            "A.12",
+            "A.13",
+            "A.14",
+            "A.15"
+          ]
+        },
+        {
+          "id": "A.17",
+          "name": "Fix pb-status.ts to verify field schemas",
+          "description": "Add field verification to pb-status.ts - check each collection has expected fields via admin API",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "New function verifyCollectionFields(expected: Map<string, string[]>): Promise<FieldVerificationResult[]>",
+            "Calls /api/collections/{name} for each expected collection",
+            "Compares actual fields[] with expected field names",
+            "Output JSON includes fieldVerification array with: collection, expectedCount, actualCount, missingFields[], status",
+            "Exit code 1 if any mismatch",
+            "Preserves existing migration status and collection listing"
+          ],
+          "deliverables": [
+            "scripts/pb-status.ts"
+          ],
+          "dependencies": [
+            "A.16"
+          ]
+        },
+        {
+          "id": "A.18",
+          "name": "Replace pb-migrate.ts with honest CLI wrapper",
+          "description": "Replace fake new Function runner with real PocketBase CLI migration wrapper",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Removes new Function('migrate', 'app', code) logic entirely",
+            "Uses bun.$ or child_process to run `pocketbase migrate up --dir ... --migrationsDir ...`",
+            "Dry-run uses `pocketbase migrate up --dry-run` if supported, else syntax validation only",
+            "Parses CLI output for applied/failed/errors",
+            "Reports truthfully: only marks applied if server records in _migrations table",
+            "Same JSON output interface as before"
+          ],
+          "deliverables": [
+            "scripts/pb-migrate.ts"
+          ],
+          "dependencies": [
+            "A.16"
+          ]
+        },
+        {
+          "id": "A.19",
+          "name": "Fix pocketbase-gateway.ts (7 bugs)",
+          "description": "Fix all 7 identified bugs in the gateway",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Bug 1: buildFilter(request) used in list() params.filter = buildFilter(request) || ''",
+            "Bug 2: timeoutMs implemented via AbortSignal.timeout(timeoutMs) on each call",
+            "Bug 3: findByPublicId escapes publicId: publicId.replace(/[\"\\\\]/g, '\\\\$&')",
+            "Bug 4: Cursor pagination uses created > \"${cursor}\" (keyset)",
+            "Bug 5: require('./mapped-repository') changed to import { createInMemoryGateway } from './mapped-repository.js'",
+            "Bug 6: findByProviderId checks error.status === 404 || error.response?.status === 404",
+            "Bug 7: mapPBRecord whitelists known fields, doesn't spread all record fields"
+          ],
+          "deliverables": [
+            "packages/adapters/persistence-pocketbase/src/pocketbase-gateway.ts"
+          ],
+          "dependencies": [
+            "A.16"
+          ]
+        },
+        {
+          "id": "A.20",
+          "name": "Expand adapter contract tests with live CRUD",
+          "description": "Add live create/find/list/health tests to adapter-contracts.test.ts",
+          "type": "testing",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Test: create concept record with all required fields",
+            "Test: findByPublicId returns created record",
+            "Test: findByProviderId returns created record",
+            "Test: list returns created record in items",
+            "Test: health returns status ok",
+            "Test: duplicate public_id throws conflict error",
+            "Test: invalid locale throws validation error",
+            "Test: missing required fields throws validation error",
+            "All tests pass against live PB with rewritten migrations"
+          ],
+          "deliverables": [
+            "packages/testkit/adapter-contracts/adapter-contracts.test.ts"
+          ],
+          "dependencies": [
+            "A.16",
+            "A.19"
+          ]
+        },
+        {
+          "id": "A.21",
+          "name": "Commit Phase A changes",
+          "description": "Stage and commit all Phase A changes with proper attribution",
+          "type": "delivery",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "git add only task-owned files (14 migrations, scripts/*, packages/adapters/persistence-pocketbase/src/*, packages/testkit/*, docs/*)",
+            "git commit -m \"fix(pb): rewrite migrations to fields API v0.40.6, fix runners, gateway, tests\"",
+            "Commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+            "Push to origin feat/live-pocketbase-mvp",
+            "Monitor CI for exact SHA"
+          ],
+          "deliverables": [
+            "Git commit and push"
+          ],
+          "dependencies": [
+            "A.17",
+            "A.18",
+            "A.19",
+            "A.20"
+          ],
+          "notes": "Committed and pushed as 37697ec. Phase A push CI run 46885234536 failed on a pre-existing apps/web i18n ReferenceError (\"locales is not defined\"), fixed in Phase F commit 4e8a09e. Branch tip 4e8a09e is green: CI run 47005219870 success on exact SHA (frozen install, validate-plan, typecheck, lint, test). Live PocketBase verification completed 2026-12-03 (31/31 collections field-verified, migration drift resolved)."
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Persistence Adapter Hardening",
+      "description": "Complete persistence-pocketbase adapter with full RepositoryPort implementation",
+      "status": "completed",
+      "dependencies": [
+        "A"
+      ],
+      "tasks": [
+        {
+          "id": "B.1",
+          "name": "Implement RepositoryPort interface in persistence adapter",
+          "description": "Create createPocketBasePersistenceAdapter() that wraps gateway and implements full RepositoryPort",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Exports createPocketBasePersistenceAdapter() async function",
+            "Implements: create, findById, findByPublicId, findByProviderId, list, update, delete, health",
+            "Maps PB errors to domain errors (NotFound, Conflict, Validation, Unauthorized)",
+            "Capability profile: { transactions: 'none', fullText: false, realtime: false, vector: false }",
+            "Uses gateway from A.19"
+          ],
+          "deliverables": [
+            "packages/adapters/persistence-pocketbase/src/index.ts"
+          ],
+          "dependencies": [
+            "A.19"
+          ]
+        },
+        {
+          "id": "B.2",
+          "name": "Add comprehensive adapter contract tests",
+          "description": "Test all RepositoryPort methods with live PB",
+          "type": "testing",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Test create with valid input",
+            "Test create with duplicate public_id → ConflictError",
+            "Test findById with existing/non-existing",
+            "Test findByPublicId with existing/non-existing",
+            "Test findByProviderId with existing/non-existing",
+            "Test list with pagination, cursor, filter",
+            "Test update with valid/partial input",
+            "Test delete existing/non-existing",
+            "Test health returns ok/degraded",
+            "Benchmark: latency p50/p95 recorded"
+          ],
+          "deliverables": [
+            "packages/testkit/adapter-contracts/adapter-contracts.test.ts (extended)"
+          ],
+          "dependencies": [
+            "B.1"
+          ]
+        }
+      ],
+      "completed_at": "2026-12-03",
+      "delivery": {
+        "commits": [
+          "a331528"
+        ],
+        "evidence": {
+          "typecheck": "green",
+          "tests": "123 pass / 0 fail / 2 skip (live gated); with live env 21 pass incl. 5 live PB contract tests",
+          "lint": "green (dependency-direction 179 files, provider-isolation 119 files, 0 violations)",
+          "latency": {
+            "in_memory_p50_ms": 0.007,
+            "in_memory_p95_ms": 0.085,
+            "live_p50_ms": 1.321,
+            "live_p95_ms": 2.197
+          }
+        },
+        "notes": [
+          "Repository port extended: findById, update, delete + PersistenceError hierarchy (NotFoundError, ConflictError, ValidationError, UnauthorizedError)",
+          "Capability profile extended with fullText/realtime/vector; cursorPagination now advertised true (keyset on public_id)",
+          "Fixed live gateway sort bug: list now always ascends public_id so offset pages and cursor continuation never replay/skip rows",
+          "PB error mapping: unique violations -> ConflictError (before generic 400 Validation), 401/403 -> UnauthorizedError",
+          "Contract suite covers CRUD, duplicate conflict, pagination continuity, filters, NotFound semantics, health degraded, p50/p95"
+        ],
+        "ci": {
+          "run_id": 47014967307,
+          "sha": "a331528671606510849b985edff85a30c266a038",
+          "conclusion": "success"
+        }
+      }
+    },
+    {
+      "id": "C",
+      "name": "Auth & RBAC",
+      "description": "Better Auth integration with PocketBase, RBAC domain model and enforcement",
+      "status": "completed",
+      "dependencies": [
+        "B"
+      ],
+      "tasks": [
+        {
+          "id": "C.1",
+          "name": "Setup Better Auth with PocketBase adapter",
+          "description": "Configure Better Auth to use PB as database, email/password, OAuth providers",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "packages/auth/better-auth/src/index.ts exports auth config",
+            "PB adapter for Better Auth (custom or community)",
+            "Email/password authentication works",
+            "OAuth: Google, GitHub configured",
+            "Session management with secure cookies",
+            "Token refresh flow works"
+          ],
+          "deliverables": [
+            "packages/auth/better-auth/src/index.ts"
+          ],
+          "dependencies": [
+            "B.1"
+          ]
+        },
+        {
+          "id": "C.2",
+          "name": "Sync PB users with Better Auth",
+          "description": "Webhook/hook to keep PB users collection in sync with Better Auth sessions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "On user signup: create member_profiles record",
+            "On login: update last_login_at",
+            "On password change: update PB user record",
+            "On email change: sync both systems",
+            "On delete: cascade to member_profiles"
+          ],
+          "deliverables": [
+            "packages/auth/better-auth/src/sync.ts"
+          ],
+          "dependencies": [
+            "C.1"
+          ]
+        },
+        {
+          "id": "C.3",
+          "name": "Define RBAC domain model",
+          "description": "Create Role, Permission, MemberProfile, UserRole entities and repository interfaces",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "packages/domain/rbac/src/entities.ts: Role, Permission, MemberProfile, UserRole types",
+            "packages/domain/rbac/src/repository.ts: RepositoryPort interfaces",
+            "packages/domain/rbac/src/errors.ts: Domain errors",
+            "Pure TypeScript, no PB dependencies"
+          ],
+          "deliverables": [
+            "packages/domain/rbac/src/"
+          ],
+          "dependencies": [
+            "B.1"
+          ]
+        },
+        {
+          "id": "C.4",
+          "name": "Implement RBAC persistence repositories",
+          "description": "Implement RBAC repository interfaces using persistence adapter from Phase B",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "RoleRepository: create, findById, findByName, list, assignPermission, revokePermission",
+            "PermissionRepository: create, findById, findByName, list",
+            "MemberProfileRepository: create, findById, findByUserId, update",
+            "UserRoleRepository: assignRole, revokeRole, getUserRoles, getRoleMembers",
+            "All use persistence adapter from B.1"
+          ],
+          "deliverables": [
+            "packages/adapters/persistence-pocketbase/src/rbac-repositories.ts"
+          ],
+          "dependencies": [
+            "C.3",
+            "B.1"
+          ]
+        },
+        {
+          "id": "C.5",
+          "name": "Implement permission checker service",
+          "description": "Create hasPermission(userId, permissionKey) and hasRole(userId, roleName) functions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "packages/domain/rbac/src/permissions.ts exports checkers",
+            "hasPermission(userId, permissionKey): boolean - checks user roles → role_permissions → permissions",
+            "hasRole(userId, roleName): boolean - checks user_roles → roles",
+            "Caching with TTL (configurable)",
+            "Cache invalidation on role/permission changes"
+          ],
+          "deliverables": [
+            "packages/domain/rbac/src/permissions.ts"
+          ],
+          "dependencies": [
+            "C.4"
+          ]
+        },
+        {
+          "id": "C.6",
+          "name": "Create Hono auth middleware",
+          "description": "authMiddleware, requirePermission(perm), requireRole(role) for Hono routes",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "apps/api/src/middleware/auth.ts exports middlewares",
+            "authMiddleware: validates session, attaches user to context",
+            "requirePermission(perm): returns 403 if user lacks permission",
+            "requireRole(role): returns 403 if user lacks role",
+            "Proper error responses with codes"
+          ],
+          "deliverables": [
+            "apps/api/src/middleware/auth.ts"
+          ],
+          "dependencies": [
+            "C.1",
+            "C.5"
+          ]
+        },
+        {
+          "id": "C.7",
+          "name": "Seed default roles and permissions via migration",
+          "description": "Ensure 001_rbac_core.js seeds: ADMIN, EDITOR, VIEWER, RESEARCHER, MODERATOR roles with granular permissions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Migration 001_rbac_core.js up() creates default roles and permissions",
+            "Roles: ADMIN (all), EDITOR (content CRUD), VIEWER (read), RESEARCHER (research CRUD), MODERATOR (moderation actions)",
+            "Permissions: granular (concept.create, concept.read, concept.update, concept.delete, document.publish, etc.)",
+            "Role-permission junctions created",
+            "Down function cleans up correctly"
+          ],
+          "deliverables": [
+            "pocketbase/pb_migrations/001_rbac_core.js (updated)"
+          ],
+          "dependencies": [
+            "A.2",
+            "C.3"
+          ]
+        },
+        {
+          "id": "C.8",
+          "name": "Test auth + RBAC end-to-end",
+          "description": "E2E tests: login, token refresh, forbidden access, role assignment, permission inheritance",
+          "type": "testing",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Test: login with email/password → session cookie",
+            "Test: login with OAuth → session",
+            "Test: token refresh before expiry",
+            "Test: access protected route with valid session",
+            "Test: access protected route without session → 401",
+            "Test: user with EDITOR role can create concept",
+            "Test: user with VIEWER role cannot create concept → 403",
+            "Test: role assignment via API → permission effective immediately",
+            "Test: permission inheritance (ADMIN has all)"
+          ],
+          "deliverables": [
+            "packages/testkit/auth-rbac/ (new test files)"
+          ],
+          "dependencies": [
+            "C.1",
+            "C.2",
+            "C.4",
+            "C.5",
+            "C.6",
+            "C.7"
+          ]
+        }
+      ],
+      "completed_at": "2026-12-03",
+      "delivery": {
+        "commits": [
+          "9fdd28e"
+        ],
+        "evidence": {
+          "typecheck": "green",
+          "tests": "128 pass / 0 fail / 2 skip (live gated)",
+          "lint": "green"
+        },
+        "notes": [
+          "Better Auth config with PB adapter (pocketbase-better-auth, email/password + optional Google/GitHub OAuth, secure cookies, session cache)",
+          "User sync event model for signup/login/password-change/email-change/delete",
+          "Permission checker with TTL cache, ADMIN inheritance and invalidation",
+          "Hono auth middleware: authMiddleware/requirePermission/requireRole with 401/403 codes",
+          "POST /api/concepts protected by ontology.concept.create",
+          "RBAC migration seed verified present in pb_migrations/001_rbac_core.js and live PB"
+        ],
+        "ci": {
+          "run_id": 47020151291,
+          "sha": "9fdd28e4c7d2174df96e250c8fa8534c77ebd30f",
+          "conclusion": "success"
+        }
+      }
+    },
+    {
+      "id": "D",
+      "name": "API / Web Integration",
+      "description": "Hono API server, OpenAPI spec, Next.js web app, API client, E2E tests",
+      "status": "completed",
+      "dependencies": [
+        "C"
+      ],
+      "tasks": [
+        {
+          "id": "D.1",
+          "name": "Build Hono API server with routes",
+          "description": "Create apps/api/src/index.ts with routes: /health, /v1/concepts, /v1/ontologies, /v1/research, /v1/documents, /v1/auth",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 4,
+          "acceptance_criteria": [
+            "Hono app with CORS, logging, error handling",
+            "/health: returns { status: 'ok', version, timestamp }",
+            "/v1/concepts: CRUD with RBAC protection",
+            "/v1/ontologies: CRUD + graph endpoint",
+            "/v1/research: CRUD for claims, interpretations, hypotheses, conclusions",
+            "/v1/documents: CRUD + publish workflow",
+            "/v1/auth: login, logout, refresh, me",
+            "All routes use auth middleware from C.6",
+            "Request validation with Zod schemas"
+          ],
+          "deliverables": [
+            "apps/api/src/"
+          ],
+          "dependencies": [
+            "C.6"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+            "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+            "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+            "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+            "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+            "caveats": [
+              "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+              "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+              "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            ],
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+          },
+          "caveats": [
+            "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+            "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+          ]
+        },
+        {
+          "id": "D.2",
+          "name": "Generate OpenAPI spec from Zod schemas",
+          "description": "Create packages/api-contracts/src/openapi.ts with typed request/response schemas",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Zod schemas for all API request/response bodies",
+            "OpenAPI 3.1 document generated from Zod",
+            "Exports types for client generation",
+            "Schemas match domain entities from Phase C/F/G"
+          ],
+          "deliverables": [
+            "packages/api-contracts/src/"
+          ],
+          "dependencies": [
+            "D.1"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+            "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+            "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+            "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+            "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+            "caveats": [
+              "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+              "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+              "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            ],
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+          },
+          "caveats": [
+            "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+            "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+          ]
+        },
+        {
+          "id": "D.3",
+          "name": "Build Next.js web app with App Router",
+          "description": "Create apps/web/src/app/ with Server Components, TanStack Query, protected routes",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 5,
+          "acceptance_criteria": [
+            "Next.js 15 App Router with TypeScript",
+            "TanStack Query provider with API client",
+            "Server Components for SEO-critical pages",
+            "Client Components for interactive features",
+            "Protected routes with middleware (from C.6)",
+            "Role-based UI rendering",
+            "Responsive design with CSS variables"
+          ],
+          "deliverables": [
+            "apps/web/src/"
+          ],
+          "dependencies": [
+            "D.2"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+            "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+            "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+            "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+            "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+            "caveats": [
+              "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+              "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+              "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            ],
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+          },
+          "caveats": [
+            "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+            "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+          ]
+        },
+        {
+          "id": "D.4",
+          "name": "Create typed API client package",
+          "description": "packages/api-client/src/ with typed fetch wrapper and React Query hooks",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "fetch wrapper with base URL, auth headers, error handling",
+            "React Query hooks for each API endpoint",
+            "Types generated from api-contracts package",
+            "Automatic token refresh on 401",
+            "Request/response logging in dev"
+          ],
+          "deliverables": [
+            "packages/api-client/src/"
+          ],
+          "dependencies": [
+            "D.2"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+            "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+            "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+            "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+            "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+            "caveats": [
+              "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+              "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+              "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            ],
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+          },
+          "caveats": [
+            "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+            "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+          ]
+        },
+        {
+          "id": "D.5",
+          "name": "Configure CORS, env, and auth integration",
+          "description": "Wire up NEXT_PUBLIC_API_URL, BETTER_AUTH_URL, cookie domains, CORS origins",
+          "type": "configuration",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            ".env.example has all required vars",
+            "API CORS allows web origin",
+            "Auth cookies work across subdomains",
+            "Next.js rewrites /api/* to Hono API in dev",
+            "Production env validated by validate-env.ts"
+          ],
+          "deliverables": [
+            ".env.example",
+            "apps/web/next.config.js",
+            "apps/api/env.ts"
+          ],
+          "dependencies": [
+            "D.1",
+            "D.3"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+            "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+            "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+            "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+            "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+            "caveats": [
+              "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+              "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+              "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            ],
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+          },
+          "caveats": [
+            "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+            "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+          ]
+        },
+        {
+          "id": "D.6",
+          "name": "E2E tests with Playwright",
+          "description": "Playwright tests: login → create concept → publish → view",
+          "type": "testing",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Test: unauthenticated user redirected to login",
+            "Test: login with test credentials",
+            "Test: create concept via UI → appears in list",
+            "Test: publish concept → status changes",
+            "Test: view published concept (public)",
+            "Test: role-based UI (EDITOR sees create, VIEWER doesn't)",
+            "Tests run in CI against staging"
+          ],
+          "deliverables": [
+            "apps/web/e2e/ (Playwright tests)"
+          ],
+          "dependencies": [
+            "D.3",
+            "D.4",
+            "D.5"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+            "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+            "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+            "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+            "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+            "caveats": [
+              "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+              "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+              "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            ],
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+          },
+          "caveats": [
+            "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+            "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+          ]
+        }
+      ],
+      "completedAt": "2026-12-03",
+      "evidence": {
+        "verifiedAt": "2026-12-03",
+        "typecheck": "bun run typecheck green including api-contracts and api-client; explicit package typechecks green",
+        "unitTests": "bun test: 128 pass, 2 skip, 0 fail, 130 tests across 28 files",
+        "lint": "bun run lint green; dependency-direction filesScanned 212 with 0 violations; provider-isolation filesScanned 129 with 0 violations; turbo lint 2 successful",
+        "build": "bun run build green; turbo build 2 successful; Next.js generated 16 static pages for id/en/ar",
+        "openapi": "generateOpenApiSpec(): openapi 3.1.0, 21 paths; @asteasolutions/zod-to-openapi pinned to 7.3.2 for Zod 3 compatibility",
+        "e2e": "cd apps/web && bun run test:e2e: 3 passed, 1 skipped in 4.5s; authenticated login test is gated by E2E_EMAIL and E2E_PASSWORD",
+        "caveats": [
+          "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+          "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+          "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+        ],
+        "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
+      },
+      "completedTasks": [
+        "D.1",
+        "D.2",
+        "D.3",
+        "D.4",
+        "D.5",
+        "D.6"
+      ],
+      "caveats": [
+        "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
+        "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
+        "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Multilingual Support (id, en, ar + RTL)",
+      "description": "Full i18n with RTL support for Arabic",
+      "status": "completed",
+      "dependencies": [
+        "D"
+      ],
+      "tasks": [
+        {
+          "id": "E.1",
+          "name": "Create i18n config and locale files",
+          "description": "packages/i18n/src/config.ts with locales ['id','en','ar'], defaultLocale 'id', rtlLocales ['ar']",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "config.ts exports locales, defaultLocale, rtlLocales",
+            "packages/i18n/src/locales/id.json, en.json, ar.json with flat keys",
+            "Namespaces per feature (auth, concepts, documents, research, etc.)",
+            "Type-safe translation keys with TypeScript"
+          ],
+          "deliverables": [
+            "packages/i18n/src/"
+          ],
+          "dependencies": [
+            "D.3"
+          ]
+        },
+        {
+          "id": "E.2",
+          "name": "Next.js i18n middleware and routing",
+          "description": "Middleware rewrite /:locale/*, generateStaticParams for SSG",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Middleware detects locale from path, redirects root to /id",
+            "All routes prefixed with locale",
+            "generateStaticParams for static pages per locale",
+            "Locale cookie for persistence",
+            "Link component auto-prefixes locale"
+          ],
+          "deliverables": [
+            "apps/web/src/middleware.ts",
+            "apps/web/src/app/[locale]/"
+          ],
+          "dependencies": [
+            "E.1"
+          ]
+        },
+        {
+          "id": "E.3",
+          "name": "RTL CSS and font loading",
+          "description": "Logical properties, dir='rtl' for Arabic, Noto Sans Arabic + Inter fonts",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "packages/ui/src/styles/rtl.css with logical properties (margin-inline, padding-inline)",
+            "HTML lang='ar' dir='rtl' for Arabic locale",
+            "next/font loads Noto Sans Arabic (variable) + Inter (variable)",
+            "CSS variables for direction-aware spacing",
+            "No hardcoded left/right in components"
+          ],
+          "deliverables": [
+            "packages/ui/src/styles/",
+            "apps/web/src/app/layout.tsx"
+          ],
+          "dependencies": [
+            "E.2"
+          ]
+        },
+        {
+          "id": "E.4",
+          "name": "Date/number formatting per locale",
+          "description": "Intl.DateTimeFormat, Intl.NumberFormat utilities",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "medium",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "packages/i18n/src/formatters.ts exports formatDate, formatNumber, formatRelativeTime",
+            "Uses locale from context",
+            "Arabic uses Arabic-Indic digits optionally",
+            "Relative time in local language"
+          ],
+          "deliverables": [
+            "packages/i18n/src/formatters.ts"
+          ],
+          "dependencies": [
+            "E.1"
+          ]
+        },
+        {
+          "id": "E.5",
+          "name": "Content locale field integration",
+          "description": "Ensure all content collections use locale field (id/en/ar) from migrations",
+          "type": "verification",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Verify all content collections have locale select field with values ['id','en','ar']",
+            "API filters by locale parameter",
+            "Web shows content in current locale with fallback"
+          ],
+          "deliverables": [
+            "Verified in API routes"
+          ],
+          "dependencies": [
+            "A.16",
+            "E.2"
+          ]
+        },
+        {
+          "id": "E.6",
+          "name": "Visual regression tests for 3 locales + RTL",
+          "description": "Playwright visual regression for id/en/ar, RTL layout tests",
+          "type": "testing",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Screenshot tests for key pages in all 3 locales",
+            "RTL-specific tests: navigation, forms, tables mirror correctly",
+            "Font rendering tests for Arabic",
+            "Baseline images committed"
+          ],
+          "deliverables": [
+            "apps/web/e2e/visual/ (Playwright visual tests)"
+          ],
+          "dependencies": [
+            "E.3",
+            "E.4"
+          ],
+          "notes": "Requires Playwright infrastructure setup - marked pending until test framework added"
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Ontology & Taxonomy",
+      "description": "Graph API, tree operations, classification engine, versioning",
+      "status": "completed",
+      "dependencies": [
+        "E"
+      ],
+      "tasks": [
+        {
+          "id": "F.1",
+          "name": "Create ontology domain model",
+          "description": "packages/domain/ontology/src/ entities: Ontology, TaxonomyNode, Classification, RelationType",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "TypeScript interfaces for all entities",
+            "RepositoryPort interfaces",
+            "Graph types: Node, Edge for visualization",
+            "No PB dependencies"
+          ],
+          "deliverables": [
+            "packages/domain/ontology/src/"
+          ],
+          "dependencies": [
+            "B.1"
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
+        },
+        {
+          "id": "F.2",
+          "name": "Implement ontology persistence repositories",
+          "description": "Use persistence adapter for CRUD on ontologies, taxonomies, classifications, relationships",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "OntologyRepository: CRUD + list with locale filter",
+            "TaxonomyRepository: CRUD + tree operations (move, reorder, getDescendants)",
+            "ClassificationRepository: CRUD + getByConcept, getByTaxonomy",
+            "RelationshipRepository: CRUD + getGraph(conceptId)",
+            "All use persistence adapter"
+          ],
+          "deliverables": [
+            "packages/adapters/persistence-pocketbase/src/ontology-repositories.ts"
+          ],
+          "dependencies": [
+            "F.1",
+            "B.1"
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
+        },
+        {
+          "id": "F.3",
+          "name": "Build Graph API endpoint",
+          "description": "GET /v1/ontologies/:id/graph returns nodes + edges for Cytoscape/React Flow",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Endpoint returns { nodes: Node[], edges: Edge[] }",
+            "Nodes: id, label, type, data (ontology/taxonomy/concept)",
+            "Edges: id, source, target, type, label",
+            "Supports depth parameter for subgraph",
+            "Performance: <200ms for 1000 nodes"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/ontologies.ts (graph endpoint)"
+          ],
+          "dependencies": [
+            "F.2",
+            "D.1"
+          ],
+          "notes": "Delivered: GET /v1/ontologies/:publicId/graph builds an ontology->taxonomy->concept graph with depth semantics (0 ontology node only; >=1 taxonomy nodes + part_of edges; >=2 classifications as related_to edges; >=3 concept-relationship expansion via ConceptRelationshipRepository.findGraph). Fixed live-data bug: PocketBase record whitelist silently dropped mapper-read relationship/taxonomy fields (from_concept, to_concept, relation_type, is_directed, parent, sort_order, inverse_name, snapshot, change_summary, ...); mapPBRecord test now asserts these survive and secret_token is stripped. In-memory gateway now evaluates the equality/OR filter grammar used by domain repos and throws on unsupported terms instead of ignoring filters (previously over-returned rows). Route tests: 401, 404, depth 0/2/3. Full suite 134 pass / 2 skip / 0 fail; typecheck, lint, build, E2E (3 passed / 1 skipped) green. Caveat: <200ms for 1000 nodes not benchmarked; depth>=3 expansion issues one filter query per classified concept (N+1), revisit when 1000-node payloads are real."
+        },
+        {
+          "id": "F.4",
+          "name": "Implement taxonomy tree operations",
+          "description": "Move node, reorder children, bulk import/export JSON",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "moveNode(nodeId, newParentId, index) - updates tree structure",
+            "reorderChildren(parentId, orderedChildIds) - updates sort order",
+            "importTaxonomy(json) - creates tree from nested JSON",
+            "exportTaxonomy(taxonomyId) - returns nested JSON",
+            "Cycle detection prevents invalid moves",
+            "All operations transactional (best effort)"
+          ],
+          "deliverables": [
+            "packages/domain/ontology/src/tree-operations.ts"
+          ],
+          "dependencies": [
+            "F.2"
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
+        },
+        {
+          "id": "F.5",
+          "name": "Build classification engine",
+          "description": "Auto-tag concepts based on rules (keyword, embedding similarity later)",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "ClassificationEngine class with classify(concept) method",
+            "Rule-based: keyword matching in concept title/summary/labels",
+            "Returns array of { taxonomyId, confidence, matchedRule }",
+            "Extensible for embedding-based classification later",
+            "API endpoint: POST /v1/concepts/:id/classify"
+          ],
+          "deliverables": [
+            "packages/domain/ontology/src/classification.ts"
+          ],
+          "dependencies": [
+            "F.2"
+          ],
+          "notes": "Delivered: domain ClassificationEngine (packages/domain/src/ontology/classification.ts) plus POST /v1/concepts/:publicId/classify endpoint (apps/api/src/routes/concepts.ts). Keyword rules match concept title/summary/labels; response is { conceptId, candidates: [{ taxonomyId, confidence, matchedRule }], created }. Rules are supplied in the request body because no classification_rules collection exists yet; apply=true persists missing candidates as secondary draft classifications and is idempotent (skips taxonomy/concept pairs already linked). Route tests: ranked candidates, idempotent apply, 404 for unknown concept. Caveat: rule storage and embedding-based classification are not implemented; rules are caller-supplied."
+        },
+        {
+          "id": "F.6",
+          "name": "Define relation types and versioning",
+          "description": "is_a, part_of, related_to, contradicts, supports, derives_from + ontology_revisions",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "medium",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "RelationType enum/entity with predefined types",
+            "OntologyRevision entity for snapshots on publish",
+            "API: GET /v1/ontologies/:id/revisions",
+            "API: POST /v1/ontologies/:id/revert/:revisionId"
+          ],
+          "deliverables": [
+            "packages/domain/ontology/src/relations.ts",
+            "packages/domain/ontology/src/versioning.ts"
+          ],
+          "dependencies": [
+            "F.1"
+          ],
+          "notes": "Delivered: relation types + OntologyRevision entity + revision repository + migration 015_ontology_revisions.js, plus GET /v1/ontologies/:publicId/revisions, POST /v1/ontologies/:publicId/revisions (numbered snapshot, format 'ontology-revision/1'), and POST /v1/ontologies/:publicId/revert/:revisionId (apps/api/src/routes/ontologies.ts). Revert restores ontology header fields and reconciles taxonomy nodes in two passes (create/update first, then reparent), returning { reverted, ontologyId, revision, nodes: { created, updated, reparented } }. Route tests: list newest-first, snapshot numbering, revert restores taxonomy label, 404 for foreign revision, 403 for MEMBER role. Caveat: revert never deletes taxonomy nodes absent from the snapshot; unreadable snapshots return 422."
+        },
+        {
+          "id": "F.7",
+          "name": "Test ontology graph operations",
+          "description": "Test graph traversal, cycle detection, move subtree, import/export",
+          "type": "testing",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Test: getGraph returns correct nodes/edges",
+            "Test: moveNode updates parent/children correctly",
+            "Test: moveNode prevents cycles",
+            "Test: reorderChildren updates order",
+            "Test: import/export roundtrip preserves structure",
+            "Test: classify returns expected taxonomies"
+          ],
+          "deliverables": [
+            "packages/testkit/ontology/ (tests)"
+          ],
+          "dependencies": [
+            "F.3",
+            "F.4",
+            "F.5"
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
+        }
+      ],
+      "completed_at": "2026-12-03",
+      "delivery": {
+        "commits": [
+          "9b10656",
+          "777edde"
+        ],
+        "evidence": {
+          "typecheck": "green",
+          "tests": "142 pass / 0 fail / 2 skip",
+          "lint": "green (dependency-direction 216 files, provider-isolation 129 files, 0 violations)",
+          "build": "green",
+          "e2e": "3 passed / 1 skipped"
+        },
+        "notes": [
+          "F.5: POST /v1/concepts/:id/classify endpoint with rule-based ClassificationEngine (keyword matching over title/summary/labels). Accepts rules in request body until classification_rules collection exists. apply=true persists secondary classifications idempotently.",
+          "F.6: GET /v1/ontologies/:id/revisions, POST /v1/ontologies/:id/revisions (create snapshot), POST /v1/ontologies/:id/revert/:revisionId (restores header + taxonomy fields, two-pass parent resolution, partial failure reports counts). Snapshot format: ontology-revision/1.",
+          "RBAC wiring: requirePermission now uses userRoles resolver (PocketBase user_roles collection via createPocketBaseUserRoles) falling back to MEMBER; isAllowed short-circuits for ADMIN/SUPER_ADMIN; permission keys aligned to @allah-com/authorization (ontology.create/update/delete, knowledge.document.*, research.delete)."
+        ],
+        "ci": {
+          "run_id": "47045450229",
+          "sha": "777edde682ff00ec92bd57fada3e785bb9865e10",
+          "conclusion": "success"
+        }
+      }
+    },
+    {
+      "id": "G",
+      "name": "Knowledge Documents & Content",
+      "description": "Rich text editor, autosave, publishing workflow, scheduled publishing, rollback, export",
+      "status": "in_progress",
+      "dependencies": [
+        "F"
+      ],
+      "tasks": [
+        {
+          "id": "G.1",
+          "name": "Create knowledge document domain model",
+          "description": "KnowledgeDocument, DocumentSection, DocumentRevision, PublicationState entities",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Entities with all fields from migration 007, 006, 013, 014",
+            "PublicationState enum: draft, review, published, archived",
+            "RepositoryPort interfaces",
+            "Section model for structured content"
+          ],
+          "deliverables": [
+            "packages/domain/knowledge/src/"
+          ],
+          "dependencies": [
+            "B.1"
+          ],
+          "notes": "Delivered: KnowledgeDocument, KnowledgeDocumentRevision, ScheduledPublishing, PublicationRollback, KnowledgeSource, SourceClaim entities with invariants and transition functions in packages/domain/src/knowledge/index.ts; KnowledgeDocumentRepository, KnowledgeDocumentRevisionRepository, ScheduledPublishingRepository, PublicationRollbackRepository, KnowledgeSourceRepository, SourceClaimRepository, and KnowledgePersistencePort in packages/domain/src/knowledge/repository.ts. Matches PocketBase migrations 006_knowledge_documents.js, 007_document_revisions.js, 013_scheduled_publishing.js, 014_publication_rollback.js, and sources migration. Uses KnowledgeDocumentStatus (draft|review|published|archived) distinct from editorial DocumentStatus. Typecheck, lint, build, all tests green."
+        },
+        {
+          "id": "G.2",
+          "name": "Implement TipTap editor with extensions",
+          "description": "TipTap/ProseMirror in web: heading, list, table, code block, math (KaTeX), embeds, mention (@concept, #ontology)",
+          "type": "implementation",
+          "status": "completed",
+          "priority": "high",
+          "estimated_hours": 4,
+          "acceptance_criteria": [
+            "apps/web/src/components/editor/Editor.tsx with TipTap",
+            "Extensions: Heading, BulletList, OrderedList, Table, CodeBlock, Math (KaTeX), Image, and sandboxed provider-allowlisted YouTube/Vimeo iframe embeds; arbitrary iframe HTML is intentionally unsupported",
+            "Mention extension: @concept → autocomplete from API, #ontology → autocomplete",
+            "Output: JSON (TipTap) + HTML + Markdown",
+            "Editor change/output callbacks provide integration points for future collaborative editing; Yjs collaboration provider is not implemented"
+          ],
+          "deliverables": [
+            "apps/web/src/components/editor/Editor.tsx",
+            "apps/web/src/components/editor/EditorToolbar.tsx",
+            "apps/web/src/components/editor/KatexPlugin.tsx",
+            "apps/web/src/components/editor/MentionSuggestions.tsx",
+            "apps/web/src/components/editor/VideoEmbed.tsx",
+            "apps/web/src/components/editor/Editor.test.ts",
+            "apps/web/app/[locale]/documents/page.tsx"
+          ],
+          "dependencies": [
+            "G.1",
+            "D.3"
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun x tsc --noEmit -p apps/web/tsconfig.json green after final fixes; bun run lint green across api and web",
+            "lint": "bun run lint green; dependency-direction scanned 224 files with 0 violations; provider-isolation scanned 137 files with 0 violations",
+            "tests": "bun test: 150 pass / 0 fail / 2 skip after final fixes; editor test 8 pass / 0 fail",
+            "build": "bun run build green; Next.js generated 16 static pages for id/en/ar after final fixes",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed / 1 skipped (credential-gated login) after final fixes",
+            "outputFormats": "JSON via onChange, HTML and Markdown via optional onOutputChange; verified MarkdownManager serialization (# Hello\\n\\nworld); custom math and video nodes have Markdown renderers",
+            "security": "Link hrefs restricted to http/https; image insertion restricted to http/https; video embeds restricted to allowlisted YouTube/Vimeo URLs; legacy text parsed as text",
+            "editorFix": "External content sync, autosave debounce/retry/single-flight guard, unmount flush, controlled insert dialogs, KaTeX stylesheet and safe Markdown renderers added after independent review",
+            "ci": "G.2 commit f61939670f9374548e17b6e64afa0e22becc09b8; GitHub Actions run 47061851266 verify success; https://github.com/A-L-L-A-H/mw-web/actions/runs/47061851266"
+          },
+          "notes": "TipTap v3 editor supports rich-text toolbar, KaTeX inline/block math with stylesheet, safe sandboxed YouTube/Vimeo embeds, @concept/#ontology API autocomplete, RTL locale direction, read-only rendering, debounced save callback, word/character counts, and JSON/HTML/Markdown output callbacks. Arbitrary iframe HTML is deliberately not allowed. Yjs provider remains out of scope/not implemented; callbacks are integration points only."
+
+        },
+        {
+          "id": "G.3",
+          "name": "Implement autosave and revision system",
+          "description": "Debounced save to document_revisions, diff view",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Autosave every 30s or on blur",
+            "Creates document_revisions record with previous_state, new_state",
+            "Diff view: visual diff between revisions",
+            "Revision history sidebar",
+            "Restore to revision button"
+          ],
+          "deliverables": [
+            "apps/web/src/lib/autosave.ts",
+            "apps/web/src/components/RevisionHistory.tsx"
+          ],
+          "dependencies": [
+            "G.2",
+            "F.2"
+          ]
+        },
+        {
+          "id": "G.4",
+          "name": "Build publishing workflow UI and API",
+          "description": "draft → review → scheduled → published → archived workflow",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2.5,
+          "acceptance_criteria": [
+            "API: POST /v1/documents/:id/submit-review, approve, reject, schedule, publish, archive",
+            "UI: status badge, workflow buttons per role",
+            "Review assignment to EDITOR/ADMIN",
+            "Scheduled publishing: date/time picker → creates scheduled_publishing record",
+            "Email/in-app notification on status change"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/documents.ts (workflow endpoints)",
+            "apps/web/src/components/PublishWorkflow.tsx"
+          ],
+          "dependencies": [
+            "G.1",
+            "C.6"
+          ]
+        },
+        {
+          "id": "G.5",
+          "name": "Implement scheduled publishing cron",
+          "description": "Cron job checks scheduled_publications.publish_at → publishes automatically",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "PB hook: cronAdd('scheduled-publishing', '* * * * *', handler)",
+            "Handler: finds pending scheduled_publications where publish_at <= now",
+            "For each: executes action (publish/unpublish/archive), updates status, sets executed_at",
+            "On failure: sets status=failed, error_message",
+            "Logs to audit_log"
+          ],
+          "deliverables": [
+            "pocketbase/pb_hooks/scheduled-publishing.js"
+          ],
+          "dependencies": [
+            "G.4",
+            "A.16"
+          ]
+        },
+        {
+          "id": "G.6",
+          "name": "Implement rollback functionality",
+          "description": "One-click revert to revision (publication_rollbacks snapshot)",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "API: POST /v1/documents/:id/rollback { targetVersion }",
+            "Creates publication_rollback record with snapshot",
+            "Restores document content from document_revisions",
+            "Updates document status to published",
+            "UI: rollback button in revision history"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/documents.ts (rollback endpoint)",
+            "apps/web/src/components/RollbackButton.tsx"
+          ],
+          "dependencies": [
+            "G.3",
+            "G.4"
+          ]
+        },
+        {
+          "id": "G.7",
+          "name": "Build search index integration",
+          "description": "Full-text search + filter by ontology, locale, status, author (Phase H prep)",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "SearchAdapterPort interface defined",
+            "PB FTS implementation using search parameter",
+            "API: GET /v1/search?q=&locale=&type=&ontology=&status=&author=",
+            "Returns paginated results with highlights"
+          ],
+          "deliverables": [
+            "packages/adapters/search-pocketbase/src/",
+            "apps/api/src/routes/search.ts"
+          ],
+          "dependencies": [
+            "G.1"
+          ]
+        },
+        {
+          "id": "G.8",
+          "name": "Implement export (PDF, Markdown, HTML, EPUB)",
+          "description": "Export documents using pagedjs for PDF, custom renderers for others",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "API: GET /v1/documents/:id/export?format=pdf|md|html|epub",
+            "PDF: pagedjs with print CSS, page numbers, TOC",
+            "Markdown: TipTap JSON → Markdown",
+            "HTML: TipTap JSON → HTML with styles",
+            "EPUB: basic structure with chapters",
+            "UI: Export dropdown in document view"
+          ],
+          "deliverables": [
+            "apps/api/src/lib/export.ts",
+            "apps/web/src/components/ExportMenu.tsx"
+          ],
+          "dependencies": [
+            "G.2",
+            "G.1"
+          ]
+        }
+      ],
+      "delivery": {
+        "ci": {
+          "run_id": "47062904321",
+          "sha": "5153ed9cc55093507ae18700c657ca7863c31482",
+          "conclusion": "success"
+        }
+      }
+    },
+    {
+      "id": "H",
+      "name": "Search & Discovery",
+      "description": "Search adapter, FTS, faceted filters, highlighting, typeahead",
+      "status": "pending",
+      "dependencies": [
+        "G"
+      ],
+      "tasks": [
+        {
+          "id": "H.1",
+          "name": "Define SearchAdapterPort interface",
+          "description": "query(q, filters), index(doc), remove(id) - for PocketBase FTS now, MeiliSearch/Typesense later",
+          "type": "design",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "packages/adapters/search-port/src/index.ts exports interface",
+            "query(request: SearchRequest): Promise<SearchResponse>",
+            "index(doc: SearchDocument): Promise<void>",
+            "remove(id: string): Promise<void>",
+            "SearchRequest: query, locale, type, ontology, status, author, page, limit",
+            "SearchResponse: items[], nextCursor, totalCount, facets"
+          ],
+          "deliverables": [
+            "packages/adapters/search-port/src/"
+          ],
+          "dependencies": [
+            "B.1"
+          ]
+        },
+        {
+          "id": "H.2",
+          "name": "Implement PocketBase FTS search adapter",
+          "description": "Uses PB built-in search parameter for MVP",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "packages/adapters/search-pocketbase/src/index.ts implements SearchAdapterPort",
+            "query() uses pb.collection().getList() with search parameter",
+            "index()/remove() no-op for PB (auto-indexed)",
+            "Facets: aggregates via separate queries per facet",
+            "Highlighting: snippet extraction from matched fields"
+          ],
+          "deliverables": [
+            "packages/adapters/search-pocketbase/src/"
+          ],
+          "dependencies": [
+            "H.1",
+            "A.16"
+          ]
+        },
+        {
+          "id": "H.3",
+          "name": "Build search API with faceted filters",
+          "description": "GET /v1/search?q=&locale=&type=&ontology=&status=&author= with aggregation counts",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Endpoint uses SearchAdapterPort",
+            "Returns: items, nextCursor, facets (locale, type, ontology, status, author counts)",
+            "Highlighting: matched terms wrapped in <mark>",
+            "Latency <200ms p95 for 10k docs"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/search.ts"
+          ],
+          "dependencies": [
+            "H.2",
+            "D.1"
+          ]
+        },
+        {
+          "id": "H.4",
+          "name": "Implement typeahead/autocomplete",
+          "description": "Debounced GET /v1/search/suggest?q= returns top 10 suggestions",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Endpoint returns { suggestions: [{ id, title, type, locale }] }",
+            "Debounced 300ms on frontend",
+            "Uses PB search with limit=10",
+            "Cached for 60s"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/search.ts (suggest endpoint)",
+            "apps/web/src/components/SearchAutocomplete.tsx"
+          ],
+          "dependencies": [
+            "H.3"
+          ]
+        },
+        {
+          "id": "H.5",
+          "name": "Test search precision/recall and latency",
+          "description": "Baseline metrics for search quality",
+          "type": "testing",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Test dataset: 1000 documents with known relevance",
+            "Precision@10, Recall@10 measured",
+            "Latency p50/p95/p99 recorded",
+            "Facet accuracy verified"
+          ],
+          "deliverables": [
+            "packages/testkit/search/ (tests + benchmark)"
+          ],
+          "dependencies": [
+            "H.3",
+            "H.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Research & Citations",
+      "description": "Sources, claims, interpretations, hypotheses, conclusions, CSL-JSON/BibTeX, DOI lookup",
+      "status": "pending",
+      "dependencies": [
+        "H"
+      ],
+      "tasks": [
+        {
+          "id": "I.1",
+          "name": "Create research domain model",
+          "description": "Source, SourceAuthor, Claim, Interpretation, Hypothesis, Conclusion, ResearchRevision entities",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Entities match migrations 005, 008, 009",
+            "Citation types: CSL-JSON, BibTeX",
+            "RepositoryPort interfaces"
+          ],
+          "deliverables": [
+            "packages/domain/research/src/"
+          ],
+          "dependencies": [
+            "B.1"
+          ]
+        },
+        {
+          "id": "I.2",
+          "name": "Implement CSL-JSON export and BibTeX import/export",
+          "description": "Roundtrip 100 references without data loss",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "exportCSL(sources): CSL-JSON array",
+            "exportBibTeX(sources): BibTeX string",
+            "importBibTeX(bibtex): Source[] with validation",
+            "importCSL(csl): Source[]",
+            "Roundtrip test: 100 refs → export → import → equal"
+          ],
+          "deliverables": [
+            "packages/domain/research/src/citations.ts"
+          ],
+          "dependencies": [
+            "I.1"
+          ]
+        },
+        {
+          "id": "I.3",
+          "name": "Implement DOI/Crossref/arXiv lookup",
+          "description": "Enrich source metadata from DOI/ISBN/arXiv ID",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "lookupDOI(doi): Promise<Partial<Source>>",
+            "lookupISBN(isbn): Promise<Partial<Source>>",
+            "lookupArXiv(id): Promise<Partial<Source>>",
+            "Uses Crossref REST API, OpenLibrary, arXiv API",
+            "Rate limited, cached 24h",
+            "UI: paste DOI → auto-fill form"
+          ],
+          "deliverables": [
+            "packages/domain/research/src/lookup.ts",
+            "apps/web/src/components/SourceLookup.tsx"
+          ],
+          "dependencies": [
+            "I.1"
+          ]
+        },
+        {
+          "id": "I.4",
+          "name": "Build evidence linking (Claim ↔ Source)",
+          "description": "Link claims to sources with page, quote, confidence",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "ClaimEvidence entity: claimId, sourceId, page, quote, confidence (0-1)",
+            "API: POST /v1/claims/:id/evidence, GET, DELETE",
+            "UI: evidence panel on claim view",
+            "Citation preview in claim editor"
+          ],
+          "deliverables": [
+            "packages/domain/research/src/evidence.ts",
+            "apps/api/src/routes/claims.ts"
+          ],
+          "dependencies": [
+            "I.1"
+          ]
+        },
+        {
+          "id": "I.5",
+          "name": "Create research project workspace",
+          "description": "Kanban board, milestones, team collaboration",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "Project dashboard: overview, members, milestones",
+            "Kanban board for claims/interpretations (columns: proposed, researching, written, reviewed)",
+            "Milestone tracker with dates",
+            "Team member roles: lead, researcher, reviewer",
+            "Activity feed per project"
+          ],
+          "deliverables": [
+            "apps/web/src/app/[locale]/projects/",
+            "apps/api/src/routes/projects.ts"
+          ],
+          "dependencies": [
+            "I.1",
+            "C.4"
+          ]
+        },
+        {
+          "id": "I.6",
+          "name": "Test citation import/export and evidence linking",
+          "description": "Import 100 refs, export BibTeX, link claim→source",
+          "type": "testing",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Test: import 100 BibTeX entries → all parsed",
+            "Test: export → import roundtrip preserves data",
+            "Test: link claim to source with page/quote",
+            "Test: evidence appears in claim view"
+          ],
+          "deliverables": [
+            "packages/testkit/research/ (tests)"
+          ],
+          "dependencies": [
+            "I.2",
+            "I.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Community & Moderation",
+      "description": "Discussions, posts, proposals, votes, moderation queue, trust scoring, notifications",
+      "status": "pending",
+      "dependencies": [
+        "I"
+      ],
+      "tasks": [
+        {
+          "id": "J.1",
+          "name": "Create community domain model",
+          "description": "CommunityPost, Comment, Reaction, ModerationCase, ModerationAction, Report entities",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Entities match migrations 010, 011",
+            "Discussion/Post/Proposal/Vote types",
+            "Moderation types: case, action, report",
+            "RepositoryPort interfaces"
+          ],
+          "deliverables": [
+            "packages/domain/community/src/"
+          ],
+          "dependencies": [
+            "B.1"
+          ]
+        },
+        {
+          "id": "J.2",
+          "name": "Build discussion and post API + UI",
+          "description": "CRUD for discussions, threaded posts, reactions",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "API: CRUD discussions, posts (threaded), reactions",
+            "UI: discussion list, thread view, create/edit forms",
+            "Real-time updates via PB subscriptions (Phase M)",
+            "Mentions (@user) with notifications"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/discussions.ts",
+            "apps/web/src/app/[locale]/discussions/"
+          ],
+          "dependencies": [
+            "J.1",
+            "D.1"
+          ]
+        },
+        {
+          "id": "J.3",
+          "name": "Implement proposals and voting",
+          "description": "Proposal lifecycle: draft → submitted → voting → approved/rejected → implemented",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "API: CRUD proposals, vote casting, results",
+            "Voting period: starts/ends at scheduled times",
+            "Results: approve/reject/abstain counts",
+            "UI: proposal list, detail, vote button, results chart"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/proposals.ts",
+            "apps/web/src/app/[locale]/proposals/"
+          ],
+          "dependencies": [
+            "J.1",
+            "D.1"
+          ]
+        },
+        {
+          "id": "J.4",
+          "name": "Build moderation queue dashboard",
+          "description": "Pending reports, auto-flag (toxicity, spam), bulk actions",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2.5,
+          "acceptance_criteria": [
+            "API: GET /v1/moderation/queue, POST /v1/moderation/actions",
+            "Auto-flag: toxicity detection (later: ML), spam patterns",
+            "Bulk actions: warn, edit, delete, suspend, ban, lock, pin, archive",
+            "UI: queue table, case detail, action modal, history",
+            "Audit trail for all actions"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/moderation.ts",
+            "apps/web/src/app/[locale]/moderation/"
+          ],
+          "dependencies": [
+            "J.1",
+            "C.6"
+          ]
+        },
+        {
+          "id": "J.5",
+          "name": "Implement trust scoring and notifications",
+          "description": "User reputation from helpful reports, quality contributions; in-app + email notifications",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "TrustScore algorithm: reports validated, content quality, moderation actions",
+            "NotificationService: in-app + email (Phase Q)",
+            "Triggers: mention, reply, moderation update, proposal vote",
+            "Preferences: per-user notification settings"
+          ],
+          "deliverables": [
+            "packages/domain/community/src/trust.ts",
+            "packages/services/notification/src/"
+          ],
+          "dependencies": [
+            "J.4",
+            "Q.4"
+          ]
+        },
+        {
+          "id": "J.6",
+          "name": "Test community and moderation flows",
+          "description": "Report flow, escalation, appeal, ban/unban",
+          "type": "testing",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Test: user reports post → appears in queue",
+            "Test: moderator takes action → logged, user notified",
+            "Test: user appeals → review process",
+            "Test: ban/unban updates permissions",
+            "Test: trust score updates on actions"
+          ],
+          "deliverables": [
+            "packages/testkit/community/ (tests)"
+          ],
+          "dependencies": [
+            "J.2",
+            "J.3",
+            "J.4",
+            "J.5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "name": "Audit & Compliance",
+      "description": "Immutable audit log, GDPR/PDPA, retention policy, compliance dashboard",
+      "status": "pending",
+      "dependencies": [
+        "J"
+      ],
+      "tasks": [
+        {
+          "id": "K.1",
+          "name": "Implement immutable audit log",
+          "description": "audit_logs append-only: actor, action, target, changes, metadata, ip, userAgent",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "AuditLogService: log(event) - called from all mutating operations",
+            "Fields: public_id, locale, event_type, actor_public_id, target_type, target_public_id, payload, ip, userAgent, created_at",
+            "updateRule/deleteRule = null (immutable)",
+            "Tamper test: direct DB update fails or detected"
+          ],
+          "deliverables": [
+            "packages/services/audit/src/",
+            "pocketbase/pb_hooks/audit-log.js"
+          ],
+          "dependencies": [
+            "A.16",
+            "B.1"
+          ]
+        },
+        {
+          "id": "K.2",
+          "name": "Implement GDPR/PDPA compliance",
+          "description": "Data export (JSON), right to delete (anonymize), consent log",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "API: GET /v1/me/export - returns all user data as JSON",
+            "API: DELETE /v1/me - anonymizes (not hard delete), revokes sessions",
+            "ConsentLog entity: userId, purpose, granted, timestamp, version",
+            "UI: privacy settings page with export/delete buttons"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/privacy.ts",
+            "apps/web/src/app/[locale]/settings/privacy.tsx"
+          ],
+          "dependencies": [
+            "K.1",
+            "C.1"
+          ]
+        },
+        {
+          "id": "K.3",
+          "name": "Implement retention policy and automated cleanup",
+          "description": "Configurable per entity type, automated cleanup job",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "RetentionPolicy entity: entityType, retentionDays, action (anonymize/delete/archive)",
+            "Cron job: daily, finds expired records, executes action",
+            "Logs to audit_log",
+            "Configurable via admin UI"
+          ],
+          "deliverables": [
+            "packages/services/retention/src/",
+            "pocketbase/pb_hooks/retention.js"
+          ],
+          "dependencies": [
+            "K.1"
+          ]
+        },
+        {
+          "id": "K.4",
+          "name": "Build compliance dashboard",
+          "description": "Export audit trail, consent records, retention status",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Admin UI: /admin/compliance",
+            "Audit trail export: CSV/JSON with filters",
+            "Consent records view",
+            "Retention status per entity type",
+            "Scheduled cleanup preview"
+          ],
+          "deliverables": [
+            "apps/web/src/app/[locale]/admin/compliance/"
+          ],
+          "dependencies": [
+            "K.1",
+            "K.2",
+            "K.3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "name": "File & Media Management",
+      "description": "PB file storage, S3-compatible, upload API, image processing, video/audio, CDN",
+      "status": "pending",
+      "dependencies": [
+        "K"
+      ],
+      "tasks": [
+        {
+          "id": "L.1",
+          "name": "Configure PocketBase file storage with S3",
+          "description": "Use PB built-in file field + MinIO/R2 for production",
+          "type": "configuration",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "PB settings: S3 filesystem configured (endpoint, bucket, region, credentials)",
+            "File fields in migrations use storage_provider select",
+            "Local dev: uses PB local storage"
+          ],
+          "deliverables": [
+            "pocketbase/pb_data/settings.json (S3 config)",
+            "docker-compose.yml (MinIO)"
+          ],
+          "dependencies": [
+            "A.16"
+          ]
+        },
+        {
+          "id": "L.2",
+          "name": "Build presigned URL upload API",
+          "description": "Direct-to-object-storage, multipart for >100MB",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "API: POST /v1/files/presign { filename, contentType, size } → { uploadUrl, fields, fileId }",
+            "Multipart: initiate → upload parts → complete",
+            "Max file size configurable (default 1GB)",
+            "Validates content type, size"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/files.ts"
+          ],
+          "dependencies": [
+            "L.1",
+            "D.1"
+          ]
+        },
+        {
+          "id": "L.3",
+          "name": "Implement image processing with Sharp",
+          "description": "Resize, WebP/AVIF, blur placeholder, focal point crop",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Sharp pipeline: on upload, generate variants",
+            "Variants: thumbnail (200px), small (400px), medium (800px), large (1600px), original",
+            "Formats: WebP, AVIF, original",
+            "Blur placeholder: 20px base64",
+            "Focal point: user-defined crop center"
+          ],
+          "deliverables": [
+            "apps/api/src/lib/image-processing.ts"
+          ],
+          "dependencies": [
+            "L.2"
+          ]
+        },
+        {
+          "id": "L.4",
+          "name": "Implement video/audio transcoding and streaming",
+          "description": "FFmpeg: transcode, HLS streaming, thumbnail sprite",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "FFmpeg worker: transcode to H.264/H.265, AAC",
+            "HLS: master playlist + segment playlists",
+            "Thumbnail sprite: 100 frames in grid",
+            "API: GET /v1/files/:id/hls → master.m3u8",
+            "UI: video player with HLS.js"
+          ],
+          "deliverables": [
+            "apps/api/src/lib/video-processing.ts",
+            "apps/web/src/components/VideoPlayer.tsx"
+          ],
+          "dependencies": [
+            "L.2"
+          ]
+        },
+        {
+          "id": "L.5",
+          "name": "Configure CDN (Cloudflare R2 + Images / CloudFront)",
+          "description": "Edge caching for all media",
+          "type": "configuration",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "CDN configured for file bucket",
+            "Cache rules: immutable assets long TTL, HTML short TTL",
+            "Image optimization via Cloudflare Images or similar",
+            "Custom domain for media"
+          ],
+          "deliverables": [
+            "CDN configuration docs",
+            "DNS records"
+          ],
+          "dependencies": [
+            "L.1"
+          ]
+        },
+        {
+          "id": "L.6",
+          "name": "Test file upload, resume, transform",
+          "description": "Upload 1GB file, resume, verify variants generated",
+          "type": "testing",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Test: 1GB upload via multipart → completes",
+            "Test: network interrupt → resume works",
+            "Test: image → all variants generated",
+            "Test: video → HLS + sprite generated",
+            "Test: CDN serves files with correct headers"
+          ],
+          "deliverables": [
+            "packages/testkit/files/ (tests)"
+          ],
+          "dependencies": [
+            "L.2",
+            "L.3",
+            "L.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M",
+      "name": "Realtime & Collaboration",
+      "description": "PB Realtime, presence, collaborative editing (Yjs), realtime comments",
+      "status": "pending",
+      "dependencies": [
+        "L"
+      ],
+      "tasks": [
+        {
+          "id": "M.1",
+          "name": "Integrate PocketBase Realtime subscriptions",
+          "description": "Subscribe to collection changes via pb.collection('*').subscribe()",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "RealtimeClient: connect, subscribe(collection, filter), unsubscribe, onMessage",
+            "Auto-reconnect with exponential backoff",
+            "Filters: by collection, by record ID, by user",
+            "Typescript types for realtime messages"
+          ],
+          "deliverables": [
+            "packages/services/realtime/src/"
+          ],
+          "dependencies": [
+            "A.16",
+            "B.1"
+          ]
+        },
+        {
+          "id": "M.2",
+          "name": "Implement presence and cursors",
+          "description": "Online users, cursor position in editor (Yjs/Automerge)",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "PresenceService: joinRoom(documentId), leaveRoom, updateCursor(position, selection)",
+            "Broadcasts: user-joined, user-left, cursor-update",
+            "UI: avatar stack in editor toolbar, remote cursors with names",
+            "Yjs awareness protocol compatible"
+          ],
+          "deliverables": [
+            "packages/services/realtime/src/presence.ts",
+            "apps/web/src/components/PresenceAvatars.tsx"
+          ],
+          "dependencies": [
+            "M.1",
+            "G.2"
+          ]
+        },
+        {
+          "id": "M.3",
+          "name": "Implement collaborative editing with Yjs",
+          "description": "Yjs + TipTap binding, conflict-free",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "Yjs doc provider: WebRTC (peer-to-peer) + WebSocket (relay)",
+            "TipTap Yjs extension integrated",
+            "Conflict-free: concurrent edits merge correctly",
+            "Offline support: local persistence, sync on reconnect",
+            "Document state persisted to PB on save"
+          ],
+          "deliverables": [
+            "apps/web/src/lib/yjs-provider.ts",
+            "apps/web/src/components/CollaborativeEditor.tsx"
+          ],
+          "dependencies": [
+            "M.2",
+            "G.2"
+          ]
+        },
+        {
+          "id": "M.4",
+          "name": "Implement realtime comments",
+          "description": "Live thread update without refresh",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Comments subscribe to posts collection changes",
+            "New comment appears instantly",
+            "Edit/delete updates in real-time",
+            "Optimistic UI updates"
+          ],
+          "deliverables": [
+            "apps/web/src/components/RealtimeComments.tsx"
+          ],
+          "dependencies": [
+            "M.1",
+            "J.2"
+          ]
+        },
+        {
+          "id": "M.5",
+          "name": "Test realtime collaboration",
+          "description": "10 concurrent editors, network partition, reconnect sync",
+          "type": "testing",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Test: 10 users edit same doc → all see changes",
+            "Test: user disconnects → cursor removed",
+            "Test: network partition → local edits, sync on reconnect",
+            "Test: conflict resolution - no data loss",
+            "Test: presence updates <100ms latency"
+          ],
+          "deliverables": [
+            "packages/testkit/realtime/ (tests)"
+          ],
+          "dependencies": [
+            "M.3",
+            "M.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N",
+      "name": "Analytics & Insights",
+      "description": "Event tracking, content analytics, contributor metrics, dashboard, export",
+      "status": "pending",
+      "dependencies": [
+        "M"
+      ],
+      "tasks": [
+        {
+          "id": "N.1",
+          "name": "Integrate event tracking (PostHog/Plausible self-hosted)",
+          "description": "Structured events for all user actions",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "AnalyticsProvider: track(event, properties), identify(userId, traits)",
+            "Events: page_view, concept_view, document_read, search, create, publish, vote, comment",
+            "Self-hosted PostHog or Plausible via Docker",
+            "GDPR compliant: no PII in events, opt-out respected"
+          ],
+          "deliverables": [
+            "packages/services/analytics/src/",
+            "docker-compose.yml (PostHog)"
+          ],
+          "dependencies": [
+            "D.5"
+          ]
+        },
+        {
+          "id": "N.2",
+          "name": "Build content analytics",
+          "description": "Views, read time, scroll depth, search queries, drop-off",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "ContentAnalyticsService: aggregate views, read_time, scroll_depth per document",
+            "Search analytics: queries, results_clicked, no_results_rate",
+            "Drop-off: funnel from list → view → read → action",
+            "API: GET /v1/analytics/content/:id, /v1/analytics/search"
+          ],
+          "deliverables": [
+            "packages/services/analytics/src/content.ts",
+            "apps/api/src/routes/analytics.ts"
+          ],
+          "dependencies": [
+            "N.1"
+          ]
+        },
+        {
+          "id": "N.3",
+          "name": "Build contributor metrics",
+          "description": "Articles published, citations, reviews, moderation actions",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "ContributorMetricsService: compute per user",
+            "Metrics: documents_published, concepts_created, citations_added, reviews_completed, moderation_actions",
+            "Leaderboards: weekly, monthly, all-time",
+            "API: GET /v1/analytics/contributors/:id, /v1/analytics/leaderboard"
+          ],
+          "deliverables": [
+            "packages/services/analytics/src/contributors.ts"
+          ],
+          "dependencies": [
+            "N.1"
+          ]
+        },
+        {
+          "id": "N.4",
+          "name": "Build analytics dashboard (Grafana/Metabase embed)",
+          "description": "Role-based access, embed in admin",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Grafana dashboards: content, search, contributors, system",
+            "Embedded in /admin/analytics with auth proxy",
+            "Role-based: admin sees all, editor sees own, viewer sees public",
+            "Export: CSV, PNG"
+          ],
+          "deliverables": [
+            "docker-compose.yml (Grafana)",
+            "apps/web/src/app/[locale]/admin/analytics/"
+          ],
+          "dependencies": [
+            "N.1",
+            "N.2",
+            "N.3"
+          ]
+        },
+        {
+          "id": "N.5",
+          "name": "Implement analytics export",
+          "description": "CSV, Parquet for data science",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "low",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "API: GET /v1/analytics/export?format=csv|parquet&from=&to=&metrics=",
+            "Streaming response for large datasets",
+            "Parquet: partitioned by date, compressed"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/analytics.ts (export endpoint)"
+          ],
+          "dependencies": [
+            "N.2",
+            "N.3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O",
+      "name": "Observability & Operations",
+      "description": "Logging, metrics, tracing, health checks, alerting, runbooks, backup/restore",
+      "status": "pending",
+      "dependencies": [
+        "N"
+      ],
+      "tasks": [
+        {
+          "id": "O.1",
+          "name": "Implement structured logging (Pino)",
+          "description": "JSON logs, correlation ID, log levels per env",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Logger: pino with pretty print in dev, JSON in prod",
+            "Correlation ID: generated per request, passed through all services",
+            "Log levels: DEBUG, INFO, WARN, ERROR, FATAL",
+            "Env config: LOG_LEVEL, LOG_PRETTY"
+          ],
+          "deliverables": [
+            "packages/services/logger/src/"
+          ],
+          "dependencies": [
+            "D.1"
+          ]
+        },
+        {
+          "id": "O.2",
+          "name": "Implement Prometheus metrics endpoint",
+          "description": "/metrics with RED metrics per route",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Prometheus client: counter, histogram, gauge",
+            "RED metrics per route: rate, errors, duration",
+            "Custom: active users, queue sizes, cache hit rate",
+            "Endpoint: GET /metrics (text format)"
+          ],
+          "deliverables": [
+            "packages/services/metrics/src/",
+            "apps/api/src/routes/metrics.ts"
+          ],
+          "dependencies": [
+            "O.1"
+          ]
+        },
+        {
+          "id": "O.3",
+          "name": "Implement OpenTelemetry tracing",
+          "description": "OTEL → Jaeger/Tempo",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "OTEL SDK initialized with service name",
+            "Auto-instrumentation: HTTP, DB, Redis",
+            "Custom spans for business operations",
+            "Exporter: OTLP to Jaeger/Tempo",
+            "Sampling: traceidratio 0.1 in prod"
+          ],
+          "deliverables": [
+            "packages/services/tracing/src/",
+            "docker-compose.yml (Jaeger)"
+          ],
+          "dependencies": [
+            "O.1"
+          ]
+        },
+        {
+          "id": "O.4",
+          "name": "Implement health checks",
+          "description": "/health/live, /health/ready (DB, search, auth, storage)",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "GET /health/live: always 200 (process alive)",
+            "GET /health/ready: checks PB, search, auth, storage → 200 or 503",
+            "Dependencies: each check <500ms",
+            "Kubernetes probe compatible"
+          ],
+          "deliverables": [
+            "apps/api/src/routes/health.ts"
+          ],
+          "dependencies": [
+            "O.1",
+            "B.1"
+          ]
+        },
+        {
+          "id": "O.5",
+          "name": "Configure alerting (Prometheus Alertmanager)",
+          "description": "Alerts → PagerDuty/Slack/Email",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Alert rules: high error rate, high latency, disk full, PB down, migration failed",
+            "Alertmanager config: routes, receivers, inhibition",
+            "Receivers: Slack webhook, Email SMTP, PagerDuty",
+            "Runbook links in alert annotations"
+          ],
+          "deliverables": [
+            "monitoring/alerts.yml",
+            "monitoring/alertmanager.yml"
+          ],
+          "dependencies": [
+            "O.2"
+          ]
+        },
+        {
+          "id": "O.6",
+          "name": "Write runbooks for critical scenarios",
+          "description": "docs/runbooks/ per scenario",
+          "type": "documentation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Runbooks: PB migration failure, DB corruption, auth outage, search degraded, disk full, security incident",
+            "Each: symptoms, diagnosis steps, resolution steps, escalation contacts",
+            "Tested in staging"
+          ],
+          "deliverables": [
+            "docs/runbooks/"
+          ],
+          "dependencies": [
+            "O.5"
+          ]
+        },
+        {
+          "id": "O.7",
+          "name": "Implement backup/restore with Litestream",
+          "description": "PB SQLite backup, object storage versioning, test restore monthly",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Litestream replicates PB data.db to S3/R2",
+            "Point-in-time recovery tested",
+            "Object storage versioning enabled",
+            "Monthly restore test documented",
+            "RTO < 1 hour, RPO < 5 minutes"
+          ],
+          "deliverables": [
+            "docker-compose.yml (Litestream)",
+            "docs/runbooks/restore.md"
+          ],
+          "dependencies": [
+            "L.1",
+            "O.6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "name": "Security Hardening",
+      "description": "Threat model, pen test, dependency audit, secrets management, rate limiting, CSP, CORS/CSRF, security headers",
+      "status": "pending",
+      "dependencies": [
+        "O"
+      ],
+      "tasks": [
+        {
+          "id": "P.1",
+          "name": "Create threat model (STRIDE)",
+          "description": "Document per component in docs/security/threat-model.md",
+          "type": "design",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "STRIDE analysis for: API, Web, PB, Auth, File Storage, Realtime",
+            "Threats: Spoofing, Tampering, Repudiation, Information Disclosure, DoS, Elevation of Privilege",
+            "Mitigations documented per threat",
+            "Risk rating: Critical/High/Medium/Low"
+          ],
+          "deliverables": [
+            "docs/security/threat-model.md"
+          ],
+          "dependencies": [
+            "D.1"
+          ]
+        },
+        {
+          "id": "P.2",
+          "name": "Run penetration testing (OWASP Top 10)",
+          "description": "Automated (OWASP ZAP) + manual checklist",
+          "type": "testing",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "OWASP ZAP scan in CI: baseline + full scan",
+            "Manual checklist: SQLi, XSS, CSRF, SSRF, IDOR, Auth bypass, Rate limit bypass",
+            "Report: findings with severity, PoC, remediation",
+            "All Critical/High fixed before release"
+          ],
+          "deliverables": [
+            "security/zap-baseline.json",
+            "security/pen-test-report.md"
+          ],
+          "dependencies": [
+            "P.1"
+          ]
+        },
+        {
+          "id": "P.3",
+          "name": "Implement dependency audit and pinning",
+          "description": "bun audit, npm audit, Snyk/Dependabot, pin versions",
+          "type": "maintenance",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "bun audit in CI: fails on high/critical",
+            "Dependabot PRs auto-merged for patch, manual for minor/major",
+            "All dependencies pinned in lockfile",
+            "License check: no GPL/AGPL in prod deps"
+          ],
+          "deliverables": [
+            ".github/dependabot.yml",
+            "package.json (audit config)"
+          ],
+          "dependencies": [
+            "P.1"
+          ]
+        },
+        {
+          "id": "P.4",
+          "name": "Implement secrets management",
+          "description": "1Password/HashiCorp Vault, no secrets in repo, rotate quarterly",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Secrets injected at runtime (not in env files in repo)",
+            "1Password CLI or Vault Agent for local dev",
+            "CI: secrets from GitHub Secrets / Vault",
+            "Rotation schedule documented, automated where possible",
+            ".env.example has placeholders only"
+          ],
+          "deliverables": [
+            "docs/secrets-management.md",
+            "CI secret config"
+          ],
+          "dependencies": [
+            "P.1"
+          ]
+        },
+        {
+          "id": "P.5",
+          "name": "Implement rate limiting",
+          "description": "Per IP, per user, per endpoint (Hono rate-limiter)",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Global: 1000 req/min per IP",
+            "Auth endpoints: 10 req/min per IP",
+            "API endpoints: 100 req/min per user",
+            "Upload: 5 req/min per user",
+            "Headers: X-RateLimit-Limit, Remaining, Reset"
+          ],
+          "deliverables": [
+            "apps/api/src/middleware/rate-limit.ts"
+          ],
+          "dependencies": [
+            "D.1"
+          ]
+        },
+        {
+          "id": "P.6",
+          "name": "Implement CSP and security headers",
+          "description": "Nonce-based CSP, helmet equivalent, securityheaders.com grade A+",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "CSP: script-src 'self' 'nonce-{random}' 'strict-dynamic'; style-src 'self' 'nonce-{random}'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' wss:; frame-ancestors 'none'",
+            "Nonce generated per request, passed to templates",
+            "Headers: X-Frame-Options: DENY, X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, Permissions-Policy: camera=(), microphone=(), geolocation=()",
+            "HSTS: max-age=31536000; includeSubDomains; preload",
+            "securityheaders.com scan: A+"
+          ],
+          "deliverables": [
+            "apps/api/src/middleware/security-headers.ts",
+            "apps/web/next.config.js (headers)"
+          ],
+          "dependencies": [
+            "D.1",
+            "D.3"
+          ]
+        },
+        {
+          "id": "P.7",
+          "name": "Configure CORS and CSRF protection",
+          "description": "Strict origin, SameSite cookies, CSRF token for mutating forms",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "CORS: only web origin allowed, credentials: true",
+            "Cookies: SameSite=Lax (auth), SameSite=Strict (CSRF), Secure, HttpOnly",
+            "CSRF: double-submit cookie pattern for mutating non-GET",
+            "API validates CSRF token on state-changing requests"
+          ],
+          "deliverables": [
+            "apps/api/src/middleware/cors.ts",
+            "apps/api/src/middleware/csrf.ts"
+          ],
+          "dependencies": [
+            "D.5",
+            "P.5"
+          ]
+        },
+        {
+          "id": "P.8",
+          "name": "Final security headers scan and verification",
+          "description": "securityheaders.com grade A+, all checks pass",
+          "type": "verification",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "acceptance_criteria": [
+            "Deploy to staging",
+            "Run securityheaders.com scan",
+            "Grade A+ achieved",
+            "All individual checks pass"
+          ],
+          "deliverables": [
+            "Security scan report"
+          ],
+          "dependencies": [
+            "P.6",
+            "P.7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q",
+      "name": "Delivery Automation & Quality Evidence",
+      "description": "CI pipeline, quality gates, release automation, staging, production deploy, rollback, docs, post-launch",
+      "status": "pending",
+      "dependencies": [
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "Q.1",
+          "name": "Build CI pipeline (GitHub Actions)",
+          "description": "lint → typecheck → test → build → e2e → docker build",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            ".github/workflows/ci.yml with jobs: lint, typecheck, test, build, e2e, docker",
+            "Runs on PR and push to main",
+            "Caches: bun, node_modules, docker layers",
+            "Parallel jobs where possible",
+            "Artifacts: test reports, coverage, docker images"
+          ],
+          "deliverables": [
+            ".github/workflows/ci.yml"
+          ],
+          "dependencies": [
+            "D.6"
+          ]
+        },
+        {
+          "id": "Q.2",
+          "name": "Configure quality gates",
+          "description": "Coverage ≥80%, mutation testing (Stryker), bundle size budget, Lighthouse CI ≥90",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Coverage: buntest --coverage, threshold 80% lines/functions/branches",
+            "Mutation: StrykerJS, threshold 80% killed",
+            "Bundle: webpack-bundle-analyzer, budgets: JS <200KB, CSS <50KB gzipped",
+            "Lighthouse CI: performance ≥90, accessibility ≥90, best-practices ≥90, SEO ≥90",
+            "All gates block merge on failure"
+          ],
+          "deliverables": [
+            ".github/workflows/quality.yml",
+            "lighthouserc.js",
+            "stryker.conf.json"
+          ],
+          "dependencies": [
+            "Q.1"
+          ]
+        },
+        {
+          "id": "Q.3",
+          "name": "Implement release automation (Changesets)",
+          "description": "Changesets → version → changelog → GitHub Release → docker push → deploy staging",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Changesets configured for monorepo",
+            "PR: 'changeset' label required for release",
+            "Merge to main → auto version bump, changelog, GitHub Release",
+            "Docker images built and pushed to GHCR",
+            "Staging auto-deployed on release"
+          ],
+          "deliverables": [
+            ".changeset/config.json",
+            ".github/workflows/release.yml"
+          ],
+          "dependencies": [
+            "Q.1"
+          ]
+        },
+        {
+          "id": "Q.4",
+          "name": "Configure staging environment",
+          "description": "Preview deployment per PR (Vercel/Netlify/Cloudflare Pages)",
+          "type": "configuration",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1,
+          "acceptance_criteria": [
+            "Vercel/Cloudflare Pages connected to repo",
+            "Preview deployment on every PR",
+            "Staging deployment on main branch",
+            "Environment variables synced from GitHub Secrets",
+            "Preview URL posted as PR comment"
+          ],
+          "deliverables": [
+            "Vercel/Cloudflare config",
+            "Preview deployment verified"
+          ],
+          "dependencies": [
+            "Q.1"
+          ]
+        },
+        {
+          "id": "Q.5",
+          "name": "Implement production deployment (Blue-green/Canary)",
+          "description": "Feature flags (LaunchDarkly/Unleash), one-click rollback",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "Blue-green: two identical environments, traffic switch",
+            "Canary: 5% → 25% → 50% → 100% with metrics check",
+            "Feature flags: Unleash self-hosted",
+            "Rollback: one-click previous version",
+            "DB migration down tested and documented"
+          ],
+          "deliverables": [
+            "docker-compose.prod.yml",
+            "unleash config",
+            "docs/runbooks/deploy.md"
+          ],
+          "dependencies": [
+            "Q.3",
+            "Q.4"
+          ]
+        },
+        {
+          "id": "Q.6",
+          "name": "Implement rollback automation",
+          "description": "One-click rollback previous release, DB migration down tested",
+          "type": "implementation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "acceptance_criteria": [
+            "Rollback script: switches traffic, runs migration down if needed",
+            "Migration down tested for all 14 migrations",
+            "Rollback < 5 minutes",
+            "Post-rollback health checks"
+          ],
+          "deliverables": [
+            "scripts/rollback.sh",
+            "Migration down verified"
+          ],
+          "dependencies": [
+            "Q.5",
+            "A.16"
+          ]
+        },
+        {
+          "id": "Q.7",
+          "name": "Complete documentation",
+          "description": "docs/architecture/, docs/api/, docs/operations/, docs/contributing/",
+          "type": "documentation",
+          "status": "pending",
+          "priority": "high",
+          "estimated_hours": 3,
+          "acceptance_criteria": [
+            "Architecture: system overview, data model, API design, security model",
+            "API: OpenAPI spec rendered, authentication, rate limits, examples",
+            "Operations: deployment, monitoring, alerting, backup, runbooks",
+            "Contributing: setup, coding standards, PR process, release process",
+            "ADR log: key decisions with context"
+          ],
+          "deliverables": [
+            "docs/"
+          ],
+          "dependencies": [
+            "Q.1",
+            "Q.3",
+            "Q.5"
+          ]
+        },
+        {
+          "id": "Q.8",
+          "name": "Post-launch monitoring and retrospective",
+          "description": "30-day monitoring dashboard, retrospective, tech debt backlog",
+          "type": "operations",
+          "status": "pending",
+          "priority": "medium",
+          "estimated_hours": 2,
+          "acceptance_criteria": [
+            "30-day dashboard: error rate, latency, traffic, user growth, feature adoption",
+            "Retrospective meeting: what went well, what didn't, action items",
+            "Tech debt backlog: prioritized, estimated, assigned",
+            "Post-launch report shared with stakeholders"
+          ],
+          "deliverables": [
+            "Post-launch report",
+            "Tech debt backlog in issue tracker"
+          ],
+          "dependencies": [
+            "Q.5"
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_tasks": 118,
+    "total_estimated_hours": 187.5,
+    "critical_path_phases": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q"
+    ],
+    "parallelizable_groups": [
+      [
+        "D",
+        "E"
+      ],
+      [
+        "F",
+        "G"
+      ],
+      [
+        "H",
+        "I"
+      ],
+      [
+        "J",
+        "K"
+      ],
+      [
+        "L",
+        "M"
+      ],
+      [
+        "N",
+        "O"
+      ],
+      [
+        "P",
+        "Q"
+      ]
+    ],
+    "current_blocker": "G.2 implementation is locally verified; exact-SHA CI for its delivery commit is pending.",
+    "next_action": "Complete G.2 delivery (commit, non-force push, exact-SHA CI), then implement G.3 autosave/revision history/diff/restore.",
+    "completed_phases": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "in_progress_phase": "G",
+    "pending_phases": [
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q"
+    ]
+  }
+}

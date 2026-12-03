@@ -1,0 +1,105 @@
+services:
+  pocketbase:
+    build:
+      context: ./pocketbase
+      dockerfile: Dockerfile
+    image: ${PB_IMAGE:-mw-web-pocketbase}:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    volumes:
+      - pb_data:/pb/pb_data
+      - ./pocketbase/pb_migrations:/pb/pb_migrations:ro
+      - ./pocketbase/pb_hooks:/pb/pb_hooks:ro
+    networks:
+      - mw_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8090/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    image: ${API_IMAGE:-mw-web-api}:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      PB_URL_INTERNAL: http://pocketbase:8090
+      POCKETBASE_ADMIN_TOKEN: ${POCKETBASE_ADMIN_TOKEN:?set POCKETBASE_ADMIN_TOKEN in environment}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in environment}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
+      DATABASE_PROVIDER: ${DATABASE_PROVIDER:-pocketbase}
+      AUTH_STORAGE_PROVIDER: ${AUTH_STORAGE_PROVIDER:-pocketbase}
+      FILE_STORAGE_PROVIDER: ${FILE_STORAGE_PROVIDER:-pocketbase}
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-pocketbase}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-console}
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    networks:
+      - mw_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+      args:
+        API_URL_INTERNAL: http://api:3001
+    image: ${WEB_IMAGE:-mw-web-web}:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      API_URL_INTERNAL: http://api:3001
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+      NEXT_PUBLIC_POCKETBASE_URL: ${NEXT_PUBLIC_POCKETBASE_URL:-http://localhost:8090}
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - mw_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  mw_network:
+    driver: bridge
+
+volumes:
+  pb_data:

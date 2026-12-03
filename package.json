@@ -22,10 +22,11 @@
     "build:api": "turbo run build --filter=@allah-com/api",
     "test": "bun test",
     "lint": "bun scripts/check-dependency-direction.ts && bun scripts/check-provider-isolation.ts && turbo run lint",
-    "typecheck": "bun x tsc --noEmit -p apps/api/tsconfig.json && bun x tsc --noEmit -p apps/web/tsconfig.json && bun x tsc --noEmit -p packages/ports/tsconfig.json && bun x tsc --noEmit -p packages/domain/tsconfig.json && bun x tsc --noEmit -p packages/application/tsconfig.json && bun x tsc --noEmit -p packages/adapters/tsconfig.json && bun x tsc --noEmit -p packages/adapters/persistence-pocketbase/tsconfig.json && bun x tsc --noEmit -p packages/adapters/auth-pocketbase/tsconfig.json && bun x tsc --noEmit -p packages/authorization/tsconfig.json && bun x tsc --noEmit -p packages/mail/tsconfig.json && bun x tsc --noEmit -p packages/adapters/mail-smtp/tsconfig.json && bun x tsc --noEmit -p packages/adapters/mail-console/tsconfig.json && bun x tsc --noEmit -p packages/adapters/better-auth-pocketbase/tsconfig.json -p packages/config/tsconfig.json && bun x tsc --noEmit -p packages/adapters/search-pocketbase/tsconfig.json",
+    "typecheck": "bun x tsc --noEmit -p apps/api/tsconfig.json && bun x tsc --noEmit -p apps/web/tsconfig.json && bun x tsc --noEmit -p packages/api-contracts/tsconfig.json && bun x tsc --noEmit -p packages/api-client/tsconfig.json && bun x tsc --noEmit -p packages/ports/tsconfig.json && bun x tsc --noEmit -p packages/domain/tsconfig.json && bun x tsc --noEmit -p packages/application/tsconfig.json && bun x tsc --noEmit -p packages/adapters/tsconfig.json && bun x tsc --noEmit -p packages/adapters/persistence-pocketbase/tsconfig.json && bun x tsc --noEmit -p packages/adapters/auth-pocketbase/tsconfig.json && bun x tsc --noEmit -p packages/authorization/tsconfig.json && bun x tsc --noEmit -p packages/mail/tsconfig.json && bun x tsc --noEmit -p packages/adapters/mail-smtp/tsconfig.json && bun x tsc --noEmit -p packages/adapters/mail-console/tsconfig.json && bun x tsc --noEmit -p packages/adapters/better-auth-pocketbase/tsconfig.json -p packages/config/tsconfig.json && bun x tsc --noEmit -p packages/adapters/search-pocketbase/tsconfig.json && bun x tsc --noEmit -p packages/i18n/tsconfig.json",
     "clean": "turbo run clean",
     "pb:migrate": "bun scripts/pb-migrate.ts",
     "pb:status": "bun scripts/pb-status.ts",
+    "validate:env": "bun scripts/validate-env.ts",
     "db:seed": "bun scripts/db-seed.ts",
     "db:export": "bun scripts/db-export.ts",
     "db:import:dry-run": "bun scripts/db-import.ts --dry-run",
@@ -37,7 +38,14 @@
     "adapters:test": "bun test packages/testkit/adapter-contracts"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "better-sqlite3": "^13.2.0",
+    "pocketbase": "0.29.0",
     "turbo": "^2.5.4",
     "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.29",
+    "pocketbase-better-auth": "^1.0.16"
   }
 }

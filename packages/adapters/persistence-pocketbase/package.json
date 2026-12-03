@@ -8,7 +8,9 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@allah-com/ports": "workspace:*"
+    "@allah-com/domain": "workspace:*",
+    "@allah-com/ports": "workspace:*",
+    "pocketbase": "^0.29.0"
   },
   "scripts": {
     "test": "bun test"

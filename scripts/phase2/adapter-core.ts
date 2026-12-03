@@ -1,4 +1,5 @@
 import type { EntityEnvelope, Page, PageRequest, PersistencePort, Repository } from '@allah-com/ports';
+import { NotFoundError, ValidationError } from '../../packages/ports/src/index';
 
 export interface ProviderRecord {
   readonly id: string;
@@ -11,6 +12,8 @@ export interface RecordGateway {
   findByPublicId(collection: string, publicId: string): Promise<ProviderRecord | null>;
   findByProviderId(collection: string, providerId: string): Promise<ProviderRecord | null>;
   create(collection: string, input: Record<string, unknown>): Promise<ProviderRecord>;
+  update(collection: string, providerId: string, input: Record<string, unknown>): Promise<ProviderRecord>;
+  delete(collection: string, providerId: string): Promise<void>;
 }
 
 export class MappedRepository<TEntity> implements Repository<TEntity, Record<string, unknown>> {
@@ -19,6 +22,10 @@ export class MappedRepository<TEntity> implements Repository<TEntity, Record<str
     private readonly collection: string,
     private readonly map: (record: ProviderRecord) => TEntity,
   ) {}
+
+  async findById(id: string): Promise<TEntity | null> {
+    return this.findByPublicId(id);
+  }
 
   async findByPublicId(publicId: string): Promise<TEntity | null> {
     const record = await this.gateway.findByPublicId(this.collection, publicId);
@@ -36,9 +43,25 @@ export class MappedRepository<TEntity> implements Repository<TEntity, Record<str
   }
 
   async create(publicId: string, input: Record<string, unknown>): Promise<EntityEnvelope<TEntity>> {
-    if (!publicId) throw new Error('public ID required');
+    if (!publicId) throw new ValidationError(`public ID required to create ${this.collection}`);
     const record = await this.gateway.create(this.collection, { ...input, public_id: publicId });
     return { publicId: record.public_id, providerId: record.id, entity: this.map(record) };
+  }
+
+  async update(publicId: string, input: Partial<Record<string, unknown>>): Promise<EntityEnvelope<TEntity>> {
+    const existing = await this.gateway.findByPublicId(this.collection, publicId);
+    if (!existing) throw new NotFoundError(this.collection, publicId);
+    const patch: Record<string, unknown> = { ...input };
+    delete patch.public_id;
+    delete patch.id;
+    const record = await this.gateway.update(this.collection, existing.id, patch);
+    return { publicId: record.public_id, providerId: record.id, entity: this.map(record) };
+  }
+
+  async delete(publicId: string): Promise<void> {
+    const existing = await this.gateway.findByPublicId(this.collection, publicId);
+    if (!existing) throw new NotFoundError(this.collection, publicId);
+    await this.gateway.delete(this.collection, existing.id);
   }
 }
 
@@ -59,6 +82,9 @@ export function createPocketBasePersistenceAdapter(options: PocketBasePersistenc
       offsetPagination: true,
       optimisticConcurrency: false,
       atomicUpsert: false,
+      fullText: false,
+      realtime: false,
+      vector: false,
     },
     repositories: {
       concepts: repository('concepts', identity),

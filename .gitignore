@@ -9,3 +9,5 @@ coverage/
 pb_data/
 *.tsbuildinfo
 .turbo/
+playwright-report/
+test-results/
