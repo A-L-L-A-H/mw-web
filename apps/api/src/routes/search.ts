@@ -35,6 +35,13 @@ export function registerSearchRoutes(
     const hasWorkflowPermission = roles.some((role) => ROLE_PERMISSIONS[role]?.includes('knowledge.document.workflow'));
 
     const p = parsed.data;
+    if (p.type && p.type !== 'document') {
+      return c.json({ error: 'unsupported search type', code: 'UNSUPPORTED_SEARCH_FILTER' }, 400);
+    }
+    if (p.ontology) {
+      return c.json({ error: 'unsupported ontology filter', code: 'UNSUPPORTED_SEARCH_FILTER' }, 400);
+    }
+
     const request: Parameters<typeof persistence.search.search>[0] = {
       query: p.q,
       locale: p.locale ?? 'en',

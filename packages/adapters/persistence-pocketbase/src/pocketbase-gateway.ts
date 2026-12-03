@@ -1,6 +1,6 @@
 import Client from 'pocketbase';
 import { ConflictError, NotFoundError, UnauthorizedError, ValidationError } from '@allah-com/ports';
-import { createInMemoryGateway } from './mapped-repository';
+import { createInMemoryGateway, escapeFilterValue } from './mapped-repository';
 import type { ProviderRecord, Page, PageRequest, RecordGateway } from './mapped-repository';
 
 interface PocketBaseGatewayOptions {
@@ -74,10 +74,6 @@ export function mapPBRecord(record: Record<string, unknown>): ProviderRecord {
     if (ALLOWED_FIELDS.has(key)) mapped[key] = value;
   }
   return mapped as ProviderRecord;
-}
-
-function escapeFilterValue(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
 function errorDetail(error: unknown): string {
@@ -305,22 +301,23 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
 
         // Text search: use ~ operator on title and content
         if (query && query.trim()) {
-          const escapedQuery = query.trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          const escapedQuery = escapeFilterValue(query.trim());
           filterParts.push(`(title ~ "${escapedQuery}" || content ~ "${escapedQuery}")`);
         }
 
-        // Structured equality filters
+        // Structured equality filters. Values originate from query parameters,
+        // so every interpolation is escaped to keep filter syntax intact.
         if (filters.locale) {
-          filterParts.push(`locale = "${filters.locale}"`);
+          filterParts.push(`locale = "${escapeFilterValue(filters.locale)}"`);
         }
         if (filters.status) {
-          filterParts.push(`status = "${filters.status}"`);
+          filterParts.push(`status = "${escapeFilterValue(filters.status)}"`);
         }
         if (filters.author) {
-          filterParts.push(`author_public_id = "${filters.author}"`);
+          filterParts.push(`author_public_id = "${escapeFilterValue(filters.author)}"`);
         }
-        // Default to published-only unless explicitly requested
-        if (!filters.publishedOnly) {
+        // Default to published-only unless explicitly allowed to see drafts.
+        if (filters.publishedOnly && !filters.status) {
           filterParts.push(`status = "published"`);
         }
 
@@ -332,7 +329,8 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         if (filter) params.filter = filter;
         if (cursor) {
           // Keyset pagination using public_id cursor
-          params.filter = filter ? `${filter} && public_id > "${cursor}"` : `public_id > "${cursor}"`;
+          const escapedCursor = escapeFilterValue(cursor);
+          params.filter = filter ? `${filter} && public_id > "${escapedCursor}"` : `public_id > "${escapedCursor}"`;
         }
         if (fields) params.fields = fields;
 

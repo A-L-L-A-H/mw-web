@@ -41,6 +41,15 @@ function persistence(overrides: RepositoryOverrides = {}): PersistencePort {
       research: { ...repository, ...overrides.research },
       community: { ...repository, ...overrides.community },
     },
+    search: {
+      capabilities: {
+        fullText: false,
+        faceted: false,
+        localizedAnalyzers: false,
+        relevanceScores: false,
+      },
+      search: async () => ({ items: [], nextCursor: null }),
+    },
     health: async () => ({ status: 'ok', provider: 'test' }),
   };
 }
