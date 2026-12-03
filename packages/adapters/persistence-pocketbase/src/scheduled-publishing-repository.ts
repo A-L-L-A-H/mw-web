@@ -42,6 +42,9 @@ export function createScheduledPublishingRepository(gateway: RecordGateway) {
       });
     },
     async listPending(request: PageRequest = {}): Promise<Page<ScheduledPublishing>> {
+      // request.filter is an internal-only provider filter expression: all
+      // current callers pass constants, never user input. Never forward raw
+      // request data here; escape values with escapeFilterValue first.
       return base.list({ ...request, filter: request.filter ? `${request.filter} && status = "pending"` : 'status = "pending"', limit: request.limit ?? 100 });
     },
   };

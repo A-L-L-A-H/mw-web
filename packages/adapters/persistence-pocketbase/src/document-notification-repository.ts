@@ -1,5 +1,5 @@
 import type { EntityEnvelope } from '@allah-com/ports';
-import { createMappedRepository, type ProviderRecord, type RecordGateway } from './mapped-repository';
+import { createMappedRepository, escapeFilterValue, type ProviderRecord, type RecordGateway } from './mapped-repository';
 
 export interface DocumentNotification {
   readonly publicId: string;
@@ -49,7 +49,10 @@ export function createDocumentNotificationRepository(gateway: RecordGateway) {
     },
     async listForDocument(documentPublicId: string) {
       const docRecord = await gateway.findByPublicId('knowledge_documents', documentPublicId);
-      const page = await base.list({ filter: `document = "${docRecord?.id ?? documentPublicId}"`, limit: 200 });
+      // The fallback value can originate from a route param, so it is escaped
+      // before interpolation into the filter literal.
+      const target = escapeFilterValue(docRecord?.id ?? documentPublicId);
+      const page = await base.list({ filter: `document = "${target}"`, limit: 200 });
       return page.items;
     },
   };
