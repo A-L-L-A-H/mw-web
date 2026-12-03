@@ -507,7 +507,7 @@
       "id": "B",
       "name": "Persistence Adapter Hardening",
       "description": "Complete persistence-pocketbase adapter with full RepositoryPort implementation",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         "A"
       ],
@@ -517,7 +517,7 @@
           "name": "Implement RepositoryPort interface in persistence adapter",
           "description": "Create createPocketBasePersistenceAdapter() that wraps gateway and implements full RepositoryPort",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
@@ -539,7 +539,7 @@
           "name": "Add comprehensive adapter contract tests",
           "description": "Test all RepositoryPort methods with live PB",
           "type": "testing",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
@@ -561,7 +561,31 @@
             "B.1"
           ]
         }
-      ]
+      ],
+      "completed_at": "2026-12-03",
+      "delivery": {
+        "commits": [
+          "pending"
+        ],
+        "evidence": {
+          "typecheck": "green",
+          "tests": "123 pass / 0 fail / 2 skip (live gated); with live env 21 pass incl. 5 live PB contract tests",
+          "lint": "green (dependency-direction 179 files, provider-isolation 119 files, 0 violations)",
+          "latency": {
+            "in_memory_p50_ms": 0.007,
+            "in_memory_p95_ms": 0.085,
+            "live_p50_ms": 1.321,
+            "live_p95_ms": 2.197
+          }
+        },
+        "notes": [
+          "Repository port extended: findById, update, delete + PersistenceError hierarchy (NotFoundError, ConflictError, ValidationError, UnauthorizedError)",
+          "Capability profile extended with fullText/realtime/vector; cursorPagination now advertised true (keyset on public_id)",
+          "Fixed live gateway sort bug: list now always ascends public_id so offset pages and cursor continuation never replay/skip rows",
+          "PB error mapping: unique violations -> ConflictError (before generic 400 Validation), 401/403 -> UnauthorizedError",
+          "Contract suite covers CRUD, duplicate conflict, pagination continuity, filters, NotFound semantics, health degraded, p50/p95"
+        ]
+      }
     },
     {
       "id": "C",
@@ -2953,6 +2977,6 @@
       ]
     ],
     "current_blocker": "D.1 - API route layer (blocks F.3 and the HTTP surfaces of F.5/F.6)",
-    "next_action": "Phase F delivered as 4e8a09e (CI green, run 47005219870); only F.3 remains, blocked on D.1. Proceed to Phase B (persistence adapter hardening) or D (API/web integration) per owner direction."
+    "next_action": "Phase B delivered; dependency order B -> C -> D now points at Phase C (per plan dependency graph). Await owner go for Phase C."
   }
 }

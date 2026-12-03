@@ -17,6 +17,8 @@ export interface PocketBasePersistenceAdapterOptions {
   readonly token?: string;
   readonly provider?: string;
   readonly timeoutMs?: number;
+  /** Inject a pre-built gateway (seed data, stubs, or a shared production gateway). */
+  readonly gateway?: RecordGateway;
 }
 
 export type PocketBaseRepository = Repository<ProviderRecord, Record<string, unknown>>;
@@ -44,7 +46,9 @@ export async function createPocketBasePersistenceAdapter(
 
   let gateway: RecordGateway;
 
-  if (!options.endpoint || !options.token) {
+  if (options.gateway) {
+    gateway = options.gateway;
+  } else if (!options.endpoint || !options.token) {
     // Development/test mode: use in-memory gateway
     const { createInMemoryGateway } = await import('./mapped-repository');
     gateway = createInMemoryGateway();
@@ -63,10 +67,13 @@ export async function createPocketBasePersistenceAdapter(
   return {
     capabilities: {
       transactions: 'none',
-      cursorPagination: false,
+      cursorPagination: true,
       offsetPagination: true,
       optimisticConcurrency: false,
       atomicUpsert: false,
+      fullText: false,
+      realtime: false,
+      vector: false,
     },
     repositories: {
       concepts: repository('concepts'),

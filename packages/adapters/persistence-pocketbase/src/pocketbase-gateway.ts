@@ -1,4 +1,5 @@
 import Client from 'pocketbase';
+import { ConflictError, NotFoundError, UnauthorizedError, ValidationError } from '@allah-com/ports';
 import { createInMemoryGateway } from './mapped-repository';
 import type { ProviderRecord, Page, PageRequest, RecordGateway } from './mapped-repository';
 
@@ -75,6 +76,50 @@ function isNotFound(error: unknown): boolean {
   return detail.includes('404') || detail.includes("wasn't found") || detail.includes('not found');
 }
 
+function pbStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined;
+  const record = error as Record<string, unknown>;
+  if (typeof record.status === 'number' && record.status !== 0) return record.status;
+  if (record.response && typeof record.response === 'object') {
+    const code = (record.response as Record<string, unknown>).code;
+    if (typeof code === 'number' && code !== 0) return code;
+  }
+  return undefined;
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  const detail = errorDetail(error).toLowerCase();
+  return detail.includes('unique') || detail.includes('already exists');
+}
+
+/**
+ * Map a PocketBase client error to a provider-neutral persistence error.
+ * PocketBase reports unique-index violations as 400 with "must be unique" in
+ * response.data, so conflict detection must precede the generic 400 validation case.
+ */
+function mapPBError(error: unknown, operation: string, entity: string, id?: string): never {
+  const status = pbStatus(error);
+  const detail = errorDetail(error);
+  if (status === 404 || isNotFound(error)) {
+    throw new NotFoundError(entity, id ?? entity);
+  }
+  if (status === 401) {
+    throw new UnauthorizedError(`${operation} ${entity}: authentication required`);
+  }
+  if (status === 403) {
+    throw new UnauthorizedError(`${operation} ${entity}: forbidden`);
+  }
+  if (isUniqueViolation(error)) {
+    throw new ConflictError(entity, detail);
+  }
+  if (status === 400 || status === 422) {
+    const response = (error as Record<string, unknown>).response;
+    const data = response && typeof response === 'object' ? (response as Record<string, unknown>).data : undefined;
+    throw new ValidationError(`invalid ${entity} payload: ${detail}`, data);
+  }
+  throw new Error(`Failed to ${operation} ${entity}: ${detail}`);
+}
+
 function buildFilter(request: PageRequest): string {
   const filters: string[] = [];
   if (request.cursor) {
@@ -83,6 +128,13 @@ function buildFilter(request: PageRequest): string {
   }
   if (request.locale) {
     filters.push(`locale = "${escapeFilterValue(request.locale)}"`);
+  }
+  if (request.status) {
+    filters.push(`status = "${escapeFilterValue(request.status)}"`);
+  }
+  if (request.filter) {
+    // Caller-supplied provider-specific filter expression (advanced use only).
+    filters.push(`(${request.filter})`);
   }
   return filters.join(' && ');
 }
@@ -119,9 +171,10 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
   const gateway: RecordGateway = {
     async list(collection: string, request: PageRequest): Promise<Page<ProviderRecord>> {
       const filter = buildFilter(request);
-      // Sort by public_id (text). Ascending for cursor pagination, descending for offset.
-      const sort = request.cursor ? cursorField() : `-${cursorField()}`;
-      const page = request.cursor ? 1 : Math.floor((request.offset ?? 0) / (request.limit ?? 50)) + 1;
+      // Ascending public_id ordering for both offset and cursor pagination keeps
+      // nextCursor continuous: a cursor handed to the caller never replays or skips rows.
+      const sort = cursorField();
+      const page = Math.floor((request.offset ?? 0) / (request.limit ?? 50)) + 1;
       const perPage = request.limit ?? 50;
 
       let result: PBListResult;
@@ -130,11 +183,11 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         if (filter) params.filter = filter;
         result = await withTimeout(pb.collection(collection).getList(page, perPage, params), timeoutMs);
       } catch (error) {
-        const message = errorDetail(error);
-        if (message.includes('404') || message.toLowerCase().includes('collection')) {
-          throw new Error(`Collection "${collection}" not found or inaccessible: ${message}`);
+        const message = errorDetail(error).toLowerCase();
+        if (message.includes('collection')) {
+          throw new NotFoundError(collection, collection);
         }
-        throw new Error(`Failed to list records: ${message}`);
+        mapPBError(error, 'list', collection);
       }
 
       const lastItem = result.items[result.items.length - 1];
@@ -152,11 +205,11 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         const first = records[0];
         return first ? mapPBRecord(first as Record<string, unknown>) : null;
       } catch (error) {
-        const message = errorDetail(error);
-        if (message.includes('404') || message.toLowerCase().includes('collection')) {
-          throw new Error(`Collection "${collection}" not found or inaccessible: ${message}`);
+        const message = errorDetail(error).toLowerCase();
+        if (message.includes('collection')) {
+          throw new NotFoundError(collection, collection);
         }
-        throw new Error(`Failed to find by public_id: ${message}`);
+        mapPBError(error, 'find', collection, publicId);
       }
     },
 
@@ -166,7 +219,7 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         return mapPBRecord(record);
       } catch (error) {
         if (isNotFound(error)) return null;
-        throw new Error(`Failed to find by provider ID: ${errorDetail(error)}`);
+        mapPBError(error, 'find', collection, providerId);
       }
     },
 
@@ -175,7 +228,7 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         const record = await withTimeout(pb.collection(collection).create(input), timeoutMs);
         return mapPBRecord(record);
       } catch (error) {
-        throw new Error(`Failed to create record: ${errorDetail(error)}`);
+        mapPBError(error, 'create', collection, String(input.public_id ?? ''));
       }
     },
 
@@ -184,7 +237,8 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
         const record = await withTimeout(pb.collection(collection).update(providerId, input), timeoutMs);
         return mapPBRecord(record);
       } catch (error) {
-        throw new Error(`Failed to update record: ${errorDetail(error)}`);
+        if (isNotFound(error)) throw new NotFoundError(collection, providerId);
+        mapPBError(error, 'update', collection, providerId);
       }
     },
 
@@ -192,7 +246,8 @@ export async function createPocketBaseGateway(options: PocketBaseGatewayOptions)
       try {
         await withTimeout(pb.collection(collection).delete(providerId), timeoutMs);
       } catch (error) {
-        throw new Error(`Failed to delete record: ${errorDetail(error)}`);
+        if (isNotFound(error)) throw new NotFoundError(collection, providerId);
+        mapPBError(error, 'delete', collection, providerId);
       }
     },
 

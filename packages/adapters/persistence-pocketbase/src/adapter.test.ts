@@ -6,8 +6,9 @@ describe('pocketbase-adapter', () => {
   test('declares honest capability profile', async () => {
     const adapter = await createPocketBasePersistenceAdapter();
     expect(adapter.capabilities).toEqual({
-      transactions: 'none', cursorPagination: false, offsetPagination: true,
+      transactions: 'none', cursorPagination: true, offsetPagination: true,
       optimisticConcurrency: false, atomicUpsert: false,
+      fullText: false, realtime: false, vector: false,
     });
     expect(await adapter.health()).toEqual({ status: 'ok', provider: 'in-memory' });
   });

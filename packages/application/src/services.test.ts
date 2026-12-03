@@ -9,13 +9,19 @@ import {
   ResearchService,
 } from './index';
 
-function persistence(overrides: Partial<PersistencePort['repositories']> = {}): PersistencePort {
+type RepositoryStub = PersistencePort['repositories']['concepts'];
+type RepositoryOverrides = Partial<Record<keyof PersistencePort['repositories'], Partial<RepositoryStub>>>;
+
+function persistence(overrides: RepositoryOverrides = {}): PersistencePort {
   const emptyPage = { items: [], nextCursor: null };
-  const repository = {
+  const repository: RepositoryStub = {
+    findById: async () => null,
     findByPublicId: async () => null,
     findByProviderId: async () => null,
     list: async () => emptyPage,
     create: async (publicId: string) => ({ publicId, providerId: 'provider-1', entity: {} }),
+    update: async (publicId: string) => ({ publicId, providerId: 'provider-1', entity: {} }),
+    delete: async () => undefined,
   };
   return {
     capabilities: {
@@ -24,14 +30,16 @@ function persistence(overrides: Partial<PersistencePort['repositories']> = {}): 
       offsetPagination: true,
       optimisticConcurrency: false,
       atomicUpsert: false,
+      fullText: false,
+      realtime: false,
+      vector: false,
     },
     repositories: {
-      concepts: repository,
-      ontologies: repository,
-      sources: repository,
-      research: repository,
-      community: repository,
-      ...overrides,
+      concepts: { ...repository, ...overrides.concepts },
+      ontologies: { ...repository, ...overrides.ontologies },
+      sources: { ...repository, ...overrides.sources },
+      research: { ...repository, ...overrides.research },
+      community: { ...repository, ...overrides.community },
     },
     health: async () => ({ status: 'ok', provider: 'test' }),
   };

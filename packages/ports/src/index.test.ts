@@ -9,6 +9,9 @@ describe('ports-contracts', () => {
       offsetPagination: true,
       optimisticConcurrency: false,
       atomicUpsert: false,
+      fullText: false,
+      realtime: false,
+      vector: false,
     };
     const concepts: ConceptRepository = {
       findById: async () => null,

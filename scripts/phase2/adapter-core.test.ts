@@ -16,6 +16,18 @@ function gateway(records: ProviderRecord[]): RecordGateway {
       records.push(record);
       return record;
     },
+    update: async (_collection: string, providerId: string, input: Record<string, unknown>) => {
+      const idx = records.findIndex((r) => r.id === providerId);
+      const existing = records[idx];
+      if (!existing) throw new Error(`Record ${providerId} not found`);
+      const updated = { ...existing, ...input, id: providerId, public_id: existing.public_id };
+      records[idx] = updated;
+      return updated;
+    },
+    delete: async (_collection: string, providerId: string) => {
+      const idx = records.findIndex((r) => r.id === providerId);
+      if (idx !== -1) records.splice(idx, 1);
+    },
   };
 }
 
@@ -25,6 +37,7 @@ describe('PocketBase persistence adapter', () => {
     expect(adapter.capabilities).toEqual({
       transactions: 'none', cursorPagination: false, offsetPagination: true,
       optimisticConcurrency: false, atomicUpsert: false,
+      fullText: false, realtime: false, vector: false,
     });
     expect(await adapter.health()).toEqual({ status: 'ok', provider: 'pocketbase' });
   });

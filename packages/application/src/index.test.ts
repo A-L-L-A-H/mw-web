@@ -10,6 +10,9 @@ describe('application-ports', () => {
       offsetPagination: true,
       optimisticConcurrency: false,
       atomicUpsert: false,
+      fullText: false,
+      realtime: false,
+      vector: false,
     };
     const ports: Ports = {
       capabilities: capability,
