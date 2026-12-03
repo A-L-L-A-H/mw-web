@@ -34,9 +34,14 @@ const ALLOWED_FIELDS = new Set([
   'voter', 'choice', 'voted_at', 'moderator', 'parent_post', 'ontology',
   'taxonomy', 'concept', 'value', 'source', 'target', 'voting_starts_at',
   'voting_ends_at',
+  // Fields consumed by domain mappers (taxonomy, ontology revisions, research,
+  // and concept graph traversal); omitting these silently drops live data.
+  'change_summary', 'evidence_count', 'from_concept', 'inverse_name',
+  'is_directed', 'kind', 'locator', 'message', 'parent', 'record_public_id',
+  'relation_type', 'role', 'snapshot', 'sort_order', 'to_concept',
 ]);
 
-function mapPBRecord(record: Record<string, unknown>): ProviderRecord {
+export function mapPBRecord(record: Record<string, unknown>): ProviderRecord {
   const mapped: Record<string, unknown> = {
     id: String(record.id ?? ''),
     public_id: String(record.public_id ?? ''),

@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { prettyJSON } from 'hono/pretty-json';
 import { createPocketBaseAuthAdapter } from './auth/pocketbase-adapter';
+import type { AuthAdapter } from './auth/adapter';
 import { SESSION_COOKIE, CSRF_COOKIE } from './auth';
 import { registerConceptRoutes } from './routes/concepts';
 import { registerOntologyRoutes } from './routes/ontologies';
@@ -18,6 +19,7 @@ interface AppOptions {
   readonly pbUrl: string;
   readonly adminToken: string;
   readonly persistence?: PersistencePort;
+  readonly authAdapter?: AuthAdapter;
 }
 
 export interface CorsOptions {
@@ -45,8 +47,8 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   }));
 
-  // Initialize auth adapter
-  const authAdapter = createPocketBaseAuthAdapter({
+  // Initialize auth adapter (injectable for tests)
+  const authAdapter = options.authAdapter ?? createPocketBaseAuthAdapter({
     endpoint: options.pbUrl,
     adminToken: options.adminToken,
   });

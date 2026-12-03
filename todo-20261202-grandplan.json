@@ -1322,7 +1322,7 @@
           "name": "Build Graph API endpoint",
           "description": "GET /v1/ontologies/:id/graph returns nodes + edges for Cytoscape/React Flow",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
@@ -1339,7 +1339,7 @@
             "F.2",
             "D.1"
           ],
-          "notes": "Blocked on D.1: apps/api route layer does not exist yet. Graph data is available at repository level via ConceptRelationshipRepository.findGraph(conceptId, depth) returning { nodes, edges } with depth limiting; expose as GET /v1/ontologies/:id/graph once D.1 lands."
+          "notes": "Delivered: GET /v1/ontologies/:publicId/graph builds an ontology->taxonomy->concept graph with depth semantics (0 ontology node only; >=1 taxonomy nodes + part_of edges; >=2 classifications as related_to edges; >=3 concept-relationship expansion via ConceptRelationshipRepository.findGraph). Fixed live-data bug: PocketBase record whitelist silently dropped mapper-read relationship/taxonomy fields (from_concept, to_concept, relation_type, is_directed, parent, sort_order, inverse_name, snapshot, change_summary, ...); mapPBRecord test now asserts these survive and secret_token is stripped. In-memory gateway now evaluates the equality/OR filter grammar used by domain repos and throws on unsupported terms instead of ignoring filters (previously over-returned rows). Route tests: 401, 404, depth 0/2/3. Full suite 134 pass / 2 skip / 0 fail; typecheck, lint, build, E2E (3 passed / 1 skipped) green. Caveat: <200ms for 1000 nodes not benchmarked; depth>=3 expansion issues one filter query per classified concept (N+1), revisit when 1000-node payloads are real."
         },
         {
           "id": "F.4",
@@ -3154,7 +3154,7 @@
         "Q"
       ]
     ],
-    "current_blocker": "D.1 - API route layer (blocks F.3 and the HTTP surfaces of F.5/F.6)",
-    "next_action": "Phase C (Auth & RBAC) delivered; proceed to Phase D (API/web integration) per B -> C -> D dependency chain."
+    "current_blocker": "None - F.3 (graph API) delivered; F.5 classify endpoint and F.6 revisions/revert endpoints, deferred on D.1, are now unblocked but not yet implemented.",
+    "next_action": "Deliver deferred F.5 POST /v1/concepts/:id/classify and F.6 GET revisions / POST revert endpoints, then close Phase F and start Phase G (Knowledge Documents & Content)."
   }
 }

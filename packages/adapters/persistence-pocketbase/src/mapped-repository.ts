@@ -27,6 +27,43 @@ function comparePublicId(a: ProviderRecord, b: ProviderRecord): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+/**
+ * Minimal evaluator for the PocketBase filter grammar this codebase actually
+ * emits: `field = "value"` equality terms joined by ` && `, with ` || `
+ * alternatives inside a term (e.g. `from_concept = "x" || to_concept = "x"`).
+ * Anything outside that grammar throws instead of being silently ignored, so
+ * tests cannot pass while the in-memory gateway over-returns rows.
+ */
+interface FilterCondition {
+  readonly anyOf: readonly { readonly field: string; readonly value: string }[];
+}
+
+const FILTER_EQUALITY = /^\s*([A-Za-z0-9_.]+)\s*=\s*"((?:[^"\\]|\\.)*)"\s*$/;
+
+function unescapeFilterValue(value: string): string {
+  return value.replace(/\\(["\\])/g, '$1');
+}
+
+function parseFilter(filter: string): readonly FilterCondition[] {
+  return filter.split(' && ').map((term) => ({
+    anyOf: term.split(' || ').map((part) => {
+      const match = FILTER_EQUALITY.exec(part);
+      if (!match?.[1] || match[2] === undefined) {
+        throw new ValidationError(
+          `in-memory gateway cannot evaluate filter term: "${part.trim()}"`,
+        );
+      }
+      return { field: match[1], value: unescapeFilterValue(match[2]) };
+    }),
+  }));
+}
+
+function matchesFilter(record: ProviderRecord, conditions: readonly FilterCondition[]): boolean {
+  return conditions.every((condition) =>
+    condition.anyOf.some(({ field, value }) => String(record[field] ?? '') === value),
+  );
+}
+
 export function createMappedRepository<TEntity>(
   gateway: RecordGateway,
   collection: string,
@@ -110,6 +147,10 @@ export function createInMemoryGateway(seed: Record<string, readonly ProviderReco
       }
       if (request.status) {
         filtered = filtered.filter((record) => record.status === request.status);
+      }
+      if (request.filter) {
+        const conditions = parseFilter(request.filter);
+        filtered = filtered.filter((record) => matchesFilter(record, conditions));
       }
       const sorted = filtered.sort(comparePublicId);
       const cursor = request.cursor;
