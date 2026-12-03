@@ -499,7 +499,7 @@
             "A.19",
             "A.20"
           ],
-          "notes": "Committed and pushed as 37697ec. CI run for the exact SHA was not confirmed via GitHub Actions (push-triggered workflow only, no PR); live PocketBase verification completed 2026-12-03 (31/31 collections field-verified, migration drift resolved)."
+          "notes": "Committed and pushed as 37697ec. Phase A push CI run 46885234536 failed on a pre-existing apps/web i18n ReferenceError (\"locales is not defined\"), fixed in Phase F commit 4e8a09e. Branch tip 4e8a09e is green: CI run 47005219870 success on exact SHA (frozen install, validate-plan, typecheck, lint, test). Live PocketBase verification completed 2026-12-03 (31/31 collections field-verified, migration drift resolved)."
         }
       ]
     },
@@ -544,7 +544,7 @@
           "estimated_hours": 1.5,
           "acceptance_criteria": [
             "Test create with valid input",
-            "Test create with duplicate public_id \u00e2\u2020\u2019 ConflictError",
+            "Test create with duplicate public_id → ConflictError",
             "Test findById with existing/non-existing",
             "Test findByPublicId with existing/non-existing",
             "Test findByProviderId with existing/non-existing",
@@ -671,8 +671,8 @@
           "estimated_hours": 1.5,
           "acceptance_criteria": [
             "packages/domain/rbac/src/permissions.ts exports checkers",
-            "hasPermission(userId, permissionKey): boolean - checks user roles \u00e2\u2020\u2019 role_permissions \u00e2\u2020\u2019 permissions",
-            "hasRole(userId, roleName): boolean - checks user_roles \u00e2\u2020\u2019 roles",
+            "hasPermission(userId, permissionKey): boolean - checks user roles → role_permissions → permissions",
+            "hasRole(userId, roleName): boolean - checks user_roles → roles",
             "Caching with TTL (configurable)",
             "Cache invalidation on role/permission changes"
           ],
@@ -738,14 +738,14 @@
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
-            "Test: login with email/password \u00e2\u2020\u2019 session cookie",
-            "Test: login with OAuth \u00e2\u2020\u2019 session",
+            "Test: login with email/password → session cookie",
+            "Test: login with OAuth → session",
             "Test: token refresh before expiry",
             "Test: access protected route with valid session",
-            "Test: access protected route without session \u00e2\u2020\u2019 401",
+            "Test: access protected route without session → 401",
             "Test: user with EDITOR role can create concept",
-            "Test: user with VIEWER role cannot create concept \u00e2\u2020\u2019 403",
-            "Test: role assignment via API \u00e2\u2020\u2019 permission effective immediately",
+            "Test: user with VIEWER role cannot create concept → 403",
+            "Test: role assignment via API → permission effective immediately",
             "Test: permission inheritance (ADMIN has all)"
           ],
           "deliverables": [
@@ -892,7 +892,7 @@
         {
           "id": "D.6",
           "name": "E2E tests with Playwright",
-          "description": "Playwright tests: login \u00e2\u2020\u2019 create concept \u00e2\u2020\u2019 publish \u00e2\u2020\u2019 view",
+          "description": "Playwright tests: login → create concept → publish → view",
           "type": "testing",
           "status": "pending",
           "priority": "high",
@@ -900,8 +900,8 @@
           "acceptance_criteria": [
             "Test: unauthenticated user redirected to login",
             "Test: login with test credentials",
-            "Test: create concept via UI \u00e2\u2020\u2019 appears in list",
-            "Test: publish concept \u00e2\u2020\u2019 status changes",
+            "Test: create concept via UI → appears in list",
+            "Test: publish concept → status changes",
             "Test: view published concept (public)",
             "Test: role-based UI (EDITOR sees create, VIEWER doesn't)",
             "Tests run in CI against staging"
@@ -1088,7 +1088,8 @@
           ],
           "dependencies": [
             "B.1"
-          ]
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
         },
         {
           "id": "F.2",
@@ -1111,7 +1112,8 @@
           "dependencies": [
             "F.1",
             "B.1"
-          ]
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
         },
         {
           "id": "F.3",
@@ -1158,7 +1160,8 @@
           ],
           "dependencies": [
             "F.2"
-          ]
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
         },
         {
           "id": "F.5",
@@ -1229,7 +1232,8 @@
             "F.3",
             "F.4",
             "F.5"
-          ]
+          ],
+          "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
         }
       ]
     },
@@ -1274,7 +1278,7 @@
           "acceptance_criteria": [
             "apps/web/src/components/Editor.tsx with TipTap",
             "Extensions: Heading, BulletList, OrderedList, Table, CodeBlock, Math (KaTeX), Image, Video, Iframe",
-            "Mention extension: @concept \u00e2\u2020\u2019 autocomplete from API, #ontology \u00e2\u2020\u2019 autocomplete",
+            "Mention extension: @concept → autocomplete from API, #ontology → autocomplete",
             "Output: JSON (TipTap) + HTML + Markdown",
             "Collaborative editing ready (Yjs binding points)"
           ],
@@ -1314,7 +1318,7 @@
         {
           "id": "G.4",
           "name": "Build publishing workflow UI and API",
-          "description": "draft \u00e2\u2020\u2019 review \u00e2\u2020\u2019 scheduled \u00e2\u2020\u2019 published \u00e2\u2020\u2019 archived workflow",
+          "description": "draft → review → scheduled → published → archived workflow",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -1323,7 +1327,7 @@
             "API: POST /v1/documents/:id/submit-review, approve, reject, schedule, publish, archive",
             "UI: status badge, workflow buttons per role",
             "Review assignment to EDITOR/ADMIN",
-            "Scheduled publishing: date/time picker \u00e2\u2020\u2019 creates scheduled_publishing record",
+            "Scheduled publishing: date/time picker → creates scheduled_publishing record",
             "Email/in-app notification on status change"
           ],
           "deliverables": [
@@ -1338,7 +1342,7 @@
         {
           "id": "G.5",
           "name": "Implement scheduled publishing cron",
-          "description": "Cron job checks scheduled_publications.publish_at \u00e2\u2020\u2019 publishes automatically",
+          "description": "Cron job checks scheduled_publications.publish_at → publishes automatically",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -1415,8 +1419,8 @@
           "acceptance_criteria": [
             "API: GET /v1/documents/:id/export?format=pdf|md|html|epub",
             "PDF: pagedjs with print CSS, page numbers, TOC",
-            "Markdown: TipTap JSON \u00e2\u2020\u2019 Markdown",
-            "HTML: TipTap JSON \u00e2\u2020\u2019 HTML with styles",
+            "Markdown: TipTap JSON → Markdown",
+            "HTML: TipTap JSON → HTML with styles",
             "EPUB: basic structure with chapters",
             "UI: Export dropdown in document view"
           ],
@@ -1596,7 +1600,7 @@
             "exportBibTeX(sources): BibTeX string",
             "importBibTeX(bibtex): Source[] with validation",
             "importCSL(csl): Source[]",
-            "Roundtrip test: 100 refs \u00e2\u2020\u2019 export \u00e2\u2020\u2019 import \u00e2\u2020\u2019 equal"
+            "Roundtrip test: 100 refs → export → import → equal"
           ],
           "deliverables": [
             "packages/domain/research/src/citations.ts"
@@ -1619,7 +1623,7 @@
             "lookupArXiv(id): Promise<Partial<Source>>",
             "Uses Crossref REST API, OpenLibrary, arXiv API",
             "Rate limited, cached 24h",
-            "UI: paste DOI \u00e2\u2020\u2019 auto-fill form"
+            "UI: paste DOI → auto-fill form"
           ],
           "deliverables": [
             "packages/domain/research/src/lookup.ts",
@@ -1631,7 +1635,7 @@
         },
         {
           "id": "I.4",
-          "name": "Build evidence linking (Claim \u00e2\u2020\u201d Source)",
+          "name": "Build evidence linking (Claim ↔ Source)",
           "description": "Link claims to sources with page, quote, confidence",
           "type": "implementation",
           "status": "pending",
@@ -1678,14 +1682,14 @@
         {
           "id": "I.6",
           "name": "Test citation import/export and evidence linking",
-          "description": "Import 100 refs, export BibTeX, link claim\u00e2\u2020\u2019source",
+          "description": "Import 100 refs, export BibTeX, link claim→source",
           "type": "testing",
           "status": "pending",
           "priority": "high",
           "estimated_hours": 1,
           "acceptance_criteria": [
-            "Test: import 100 BibTeX entries \u00e2\u2020\u2019 all parsed",
-            "Test: export \u00e2\u2020\u2019 import roundtrip preserves data",
+            "Test: import 100 BibTeX entries → all parsed",
+            "Test: export → import roundtrip preserves data",
             "Test: link claim to source with page/quote",
             "Test: evidence appears in claim view"
           ],
@@ -1755,7 +1759,7 @@
         {
           "id": "J.3",
           "name": "Implement proposals and voting",
-          "description": "Proposal lifecycle: draft \u00e2\u2020\u2019 submitted \u00e2\u2020\u2019 voting \u00e2\u2020\u2019 approved/rejected \u00e2\u2020\u2019 implemented",
+          "description": "Proposal lifecycle: draft → submitted → voting → approved/rejected → implemented",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -1831,9 +1835,9 @@
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
-            "Test: user reports post \u00e2\u2020\u2019 appears in queue",
-            "Test: moderator takes action \u00e2\u2020\u2019 logged, user notified",
-            "Test: user appeals \u00e2\u2020\u2019 review process",
+            "Test: user reports post → appears in queue",
+            "Test: moderator takes action → logged, user notified",
+            "Test: user appeals → review process",
             "Test: ban/unban updates permissions",
             "Test: trust score updates on actions"
           ],
@@ -1991,8 +1995,8 @@
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
-            "API: POST /v1/files/presign { filename, contentType, size } \u00e2\u2020\u2019 { uploadUrl, fields, fileId }",
-            "Multipart: initiate \u00e2\u2020\u2019 upload parts \u00e2\u2020\u2019 complete",
+            "API: POST /v1/files/presign { filename, contentType, size } → { uploadUrl, fields, fileId }",
+            "Multipart: initiate → upload parts → complete",
             "Max file size configurable (default 1GB)",
             "Validates content type, size"
           ],
@@ -2038,7 +2042,7 @@
             "FFmpeg worker: transcode to H.264/H.265, AAC",
             "HLS: master playlist + segment playlists",
             "Thumbnail sprite: 100 frames in grid",
-            "API: GET /v1/files/:id/hls \u00e2\u2020\u2019 master.m3u8",
+            "API: GET /v1/files/:id/hls → master.m3u8",
             "UI: video player with HLS.js"
           ],
           "deliverables": [
@@ -2080,10 +2084,10 @@
           "priority": "high",
           "estimated_hours": 1,
           "acceptance_criteria": [
-            "Test: 1GB upload via multipart \u00e2\u2020\u2019 completes",
-            "Test: network interrupt \u00e2\u2020\u2019 resume works",
-            "Test: image \u00e2\u2020\u2019 all variants generated",
-            "Test: video \u00e2\u2020\u2019 HLS + sprite generated",
+            "Test: 1GB upload via multipart → completes",
+            "Test: network interrupt → resume works",
+            "Test: image → all variants generated",
+            "Test: video → HLS + sprite generated",
             "Test: CDN serves files with correct headers"
           ],
           "deliverables": [
@@ -2206,9 +2210,9 @@
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
-            "Test: 10 users edit same doc \u00e2\u2020\u2019 all see changes",
-            "Test: user disconnects \u00e2\u2020\u2019 cursor removed",
-            "Test: network partition \u00e2\u2020\u2019 local edits, sync on reconnect",
+            "Test: 10 users edit same doc → all see changes",
+            "Test: user disconnects → cursor removed",
+            "Test: network partition → local edits, sync on reconnect",
             "Test: conflict resolution - no data loss",
             "Test: presence updates <100ms latency"
           ],
@@ -2264,7 +2268,7 @@
           "acceptance_criteria": [
             "ContentAnalyticsService: aggregate views, read_time, scroll_depth per document",
             "Search analytics: queries, results_clicked, no_results_rate",
-            "Drop-off: funnel from list \u00e2\u2020\u2019 view \u00e2\u2020\u2019 read \u00e2\u2020\u2019 action",
+            "Drop-off: funnel from list → view → read → action",
             "API: GET /v1/analytics/content/:id, /v1/analytics/search"
           ],
           "deliverables": [
@@ -2398,7 +2402,7 @@
         {
           "id": "O.3",
           "name": "Implement OpenTelemetry tracing",
-          "description": "OTEL \u00e2\u2020\u2019 Jaeger/Tempo",
+          "description": "OTEL → Jaeger/Tempo",
           "type": "implementation",
           "status": "pending",
           "priority": "medium",
@@ -2428,7 +2432,7 @@
           "estimated_hours": 1,
           "acceptance_criteria": [
             "GET /health/live: always 200 (process alive)",
-            "GET /health/ready: checks PB, search, auth, storage \u00e2\u2020\u2019 200 or 503",
+            "GET /health/ready: checks PB, search, auth, storage → 200 or 503",
             "Dependencies: each check <500ms",
             "Kubernetes probe compatible"
           ],
@@ -2443,7 +2447,7 @@
         {
           "id": "O.5",
           "name": "Configure alerting (Prometheus Alertmanager)",
-          "description": "Alerts \u00e2\u2020\u2019 PagerDuty/Slack/Email",
+          "description": "Alerts → PagerDuty/Slack/Email",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -2710,7 +2714,7 @@
         {
           "id": "Q.1",
           "name": "Build CI pipeline (GitHub Actions)",
-          "description": "lint \u00e2\u2020\u2019 typecheck \u00e2\u2020\u2019 test \u00e2\u2020\u2019 build \u00e2\u2020\u2019 e2e \u00e2\u2020\u2019 docker build",
+          "description": "lint → typecheck → test → build → e2e → docker build",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -2732,7 +2736,7 @@
         {
           "id": "Q.2",
           "name": "Configure quality gates",
-          "description": "Coverage \u00e2\u2030\u00a580%, mutation testing (Stryker), bundle size budget, Lighthouse CI \u00e2\u2030\u00a590",
+          "description": "Coverage ≥80%, mutation testing (Stryker), bundle size budget, Lighthouse CI ≥90",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -2741,7 +2745,7 @@
             "Coverage: buntest --coverage, threshold 80% lines/functions/branches",
             "Mutation: StrykerJS, threshold 80% killed",
             "Bundle: webpack-bundle-analyzer, budgets: JS <200KB, CSS <50KB gzipped",
-            "Lighthouse CI: performance \u00e2\u2030\u00a590, accessibility \u00e2\u2030\u00a590, best-practices \u00e2\u2030\u00a590, SEO \u00e2\u2030\u00a590",
+            "Lighthouse CI: performance ≥90, accessibility ≥90, best-practices ≥90, SEO ≥90",
             "All gates block merge on failure"
           ],
           "deliverables": [
@@ -2756,7 +2760,7 @@
         {
           "id": "Q.3",
           "name": "Implement release automation (Changesets)",
-          "description": "Changesets \u00e2\u2020\u2019 version \u00e2\u2020\u2019 changelog \u00e2\u2020\u2019 GitHub Release \u00e2\u2020\u2019 docker push \u00e2\u2020\u2019 deploy staging",
+          "description": "Changesets → version → changelog → GitHub Release → docker push → deploy staging",
           "type": "implementation",
           "status": "pending",
           "priority": "high",
@@ -2764,7 +2768,7 @@
           "acceptance_criteria": [
             "Changesets configured for monorepo",
             "PR: 'changeset' label required for release",
-            "Merge to main \u00e2\u2020\u2019 auto version bump, changelog, GitHub Release",
+            "Merge to main → auto version bump, changelog, GitHub Release",
             "Docker images built and pushed to GHCR",
             "Staging auto-deployed on release"
           ],
@@ -2809,7 +2813,7 @@
           "estimated_hours": 2,
           "acceptance_criteria": [
             "Blue-green: two identical environments, traffic switch",
-            "Canary: 5% \u00e2\u2020\u2019 25% \u00e2\u2020\u2019 50% \u00e2\u2020\u2019 100% with metrics check",
+            "Canary: 5% → 25% → 50% → 100% with metrics check",
             "Feature flags: Unleash self-hosted",
             "Rollback: one-click previous version",
             "DB migration down tested and documented"
@@ -2949,6 +2953,6 @@
       ]
     ],
     "current_blocker": "D.1 - API route layer (blocks F.3 and the HTTP surfaces of F.5/F.6)",
-    "next_action": "Proceed to Phase B (persistence adapter hardening) or D (API/web integration) per owner direction; Phase F remainder is F.3 only."
+    "next_action": "Phase F delivered as 4e8a09e (CI green, run 47005219870); only F.3 remains, blocked on D.1. Proceed to Phase B (persistence adapter hardening) or D (API/web integration) per owner direction."
   }
 }
