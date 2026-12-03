@@ -565,7 +565,7 @@
       "completed_at": "2026-12-03",
       "delivery": {
         "commits": [
-          "pending"
+          "a331528"
         ],
         "evidence": {
           "typecheck": "green",
@@ -584,7 +584,12 @@
           "Fixed live gateway sort bug: list now always ascends public_id so offset pages and cursor continuation never replay/skip rows",
           "PB error mapping: unique violations -> ConflictError (before generic 400 Validation), 401/403 -> UnauthorizedError",
           "Contract suite covers CRUD, duplicate conflict, pagination continuity, filters, NotFound semantics, health degraded, p50/p95"
-        ]
+        ],
+        "ci": {
+          "run_id": 47014967307,
+          "sha": "a331528671606510849b985edff85a30c266a038",
+          "conclusion": "success"
+        }
       }
     },
     {
