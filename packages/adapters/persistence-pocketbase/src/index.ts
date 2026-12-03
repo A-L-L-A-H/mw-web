@@ -30,6 +30,7 @@ export interface PocketBasePersistencePort extends PersistencePort {
     readonly sources: PocketBaseRepository;
     readonly research: PocketBaseRepository;
     readonly community: PocketBaseRepository;
+    readonly documents: PocketBaseRepository;
   };
   readonly ontology: ReturnType<typeof createOntologyRepository>;
   readonly taxonomy: ReturnType<typeof createTaxonomyRepository>;
@@ -81,6 +82,7 @@ export async function createPocketBasePersistenceAdapter(
       sources: repository('sources'),
       research: repository('research_claims'),
       community: repository('member_profiles'),
+      documents: repository('knowledge_documents'),
     },
     ontology: createOntologyRepository(gateway),
     taxonomy: createTaxonomyRepository(gateway),

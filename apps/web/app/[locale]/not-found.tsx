@@ -3,7 +3,7 @@ import { defaultLocale, parseLocaleData, translate } from '@allah-com/i18n';
 export default async function LocaleNotFound({
   params,
 }: Readonly<{ params: Promise<{ locale: string }> }>) {
-  const { locale: rawLocale } = await params;
+  const { locale: rawLocale } = await (params ?? Promise.resolve({ locale: '' }));
   const locale = parseLocaleData(rawLocale)?.code ?? defaultLocale;
 
   return (

@@ -103,6 +103,7 @@ export interface PersistencePort {
     readonly sources: Repository<unknown, unknown>;
     readonly research: Repository<unknown, unknown>;
     readonly community: Repository<unknown, unknown>;
+    readonly documents?: Repository<unknown, unknown>;
   };
   health(): Promise<{ readonly status: 'ok' | 'degraded'; readonly provider: string }>;
 }

@@ -1,6 +1,8 @@
 import '../globals.css';
 import { getLocaleFromPath, localeData, parseLocale, type SupportedLocale } from '@allah-com/i18n';
 import { Navigation } from '../../src/modules/public/navigation';
+import { AuthProvider } from '../../src/lib/auth-context';
+import { QueryProvider } from '../../src/lib/query-provider';
 
 export function generateStaticParams() {
   return Object.keys(localeData).map((locale) => ({ locale }));
@@ -16,8 +18,12 @@ export default async function LocaleLayout({
 
   return (
     <div lang={locale} dir={data.dir}>
-      <Navigation locale={locale} />
-      <main>{children}</main>
+      <QueryProvider>
+        <AuthProvider>
+          <Navigation locale={locale} />
+          <main>{children}</main>
+        </AuthProvider>
+      </QueryProvider>
     </div>
   );
 }

@@ -1,0 +1,114 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { createApiClient, queryKeys } from '../client';
+import type { DocumentCreate, DocumentUpdate, DocumentListQuery, DocumentResponse, DocumentPage, WorkflowActionRequest, ScheduleRequest, RollbackRequest } from '../types';
+
+export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
+  const queryClient = useQueryClient();
+
+  // List documents
+  const useDocuments = (params: Partial<DocumentListQuery> = {}) => {
+    return useQuery({
+      queryKey: queryKeys.documents.list(params),
+      queryFn: () => client.get<DocumentPage>('/v1/documents', { params }),
+      staleTime: 30_000,
+    });
+  };
+
+  // Get single document
+  const useDocument = (publicId: string, enabled = true) => {
+    return useQuery({
+      queryKey: queryKeys.documents.detail(publicId),
+      queryFn: () => client.get<DocumentResponse>(`/v1/documents/${publicId}`),
+      enabled: enabled && !!publicId,
+      staleTime: 30_000,
+    });
+  };
+
+  // Create document
+  const useCreateDocument = () => {
+    return useMutation({
+      mutationFn: (data: DocumentCreate) => client.post<DocumentResponse>('/v1/documents', data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+      },
+    });
+  };
+
+  // Update document
+  const useUpdateDocument = () => {
+    return useMutation({
+      mutationFn: ({ publicId, data }: { publicId: string; data: DocumentUpdate }) =>
+        client.patch<DocumentResponse>(`/v1/documents/${publicId}`, data),
+      onSuccess: (_, { publicId }) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.detail(publicId) });
+      },
+    });
+  };
+
+  // Delete document
+  const useDeleteDocument = () => {
+    return useMutation({
+      mutationFn: (publicId: string) => client.delete(`/v1/documents/${publicId}`),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+      },
+    });
+  };
+
+  // Workflow action
+  const useDocumentWorkflow = () => {
+    return useMutation({
+      mutationFn: ({ publicId, data }: { publicId: string; data: WorkflowActionRequest }) =>
+        client.post(`/v1/documents/${publicId}/workflow`, data),
+      onSuccess: (_, { publicId }) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.detail(publicId) });
+      },
+    });
+  };
+
+  // Schedule publishing
+  const useScheduleDocument = () => {
+    return useMutation({
+      mutationFn: ({ publicId, data }: { publicId: string; data: ScheduleRequest }) =>
+        client.post(`/v1/documents/${publicId}/schedule`, data),
+      onSuccess: (_, { publicId }) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.detail(publicId) });
+      },
+    });
+  };
+
+  // Rollback document
+  const useRollbackDocument = () => {
+    return useMutation({
+      mutationFn: ({ publicId, data }: { publicId: string; data: RollbackRequest }) =>
+        client.post(`/v1/documents/${publicId}/rollback`, data),
+      onSuccess: (_, { publicId }) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.detail(publicId) });
+      },
+    });
+  };
+
+  // Export document
+  const useExportDocument = () => {
+    return useMutation({
+      mutationFn: ({ publicId, format }: { publicId: string; format: 'pdf' | 'md' | 'html' | 'epub' }) =>
+        client.get(`/v1/documents/${publicId}/export`, { params: { format } }),
+    });
+  };
+
+  return {
+    useDocuments,
+    useDocument,
+    useCreateDocument,
+    useUpdateDocument,
+    useDeleteDocument,
+    useDocumentWorkflow,
+    useScheduleDocument,
+    useRollbackDocument,
+    useExportDocument,
+  };
+}

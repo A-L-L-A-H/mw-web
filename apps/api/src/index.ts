@@ -1,12 +1,18 @@
 import { Hono } from 'hono';
 import { getCookie, setCookie } from 'hono/cookie';
-import { configureAuth, getAuth, SESSION_COOKIE, CSRF_COOKIE } from './auth';
-import type { AuthSession } from './auth/adapter';
+import { cors } from 'hono/cors';
+import { logger } from 'hono/logger';
+import { prettyJSON } from 'hono/pretty-json';
 import { createPocketBaseAuthAdapter } from './auth/pocketbase-adapter';
-import { isAllowed } from './middleware/policy';
-import { authMiddleware, requirePermission } from './middleware/auth';
-import { createPocketBasePersistenceAdapter } from '@allah-com/persistence-pocketbase';
+import { SESSION_COOKIE, CSRF_COOKIE } from './auth';
+import { registerConceptRoutes } from './routes/concepts';
+import { registerOntologyRoutes } from './routes/ontologies';
+import { registerResearchRoutes } from './routes/research';
+import { registerDocumentRoutes } from './routes/documents';
+import { registerAuthRoutes } from './routes/auth';
+import { createPocketBasePersistenceAdapter, type PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
 import type { PersistencePort } from '@allah-com/ports';
+import { authMiddleware, requirePermission } from './middleware/auth';
 
 interface AppOptions {
   readonly pbUrl: string;
@@ -14,30 +20,66 @@ interface AppOptions {
   readonly persistence?: PersistencePort;
 }
 
-export function createApp(options: AppOptions): Hono {
-  const app = new Hono();
+export interface CorsOptions {
+  readonly allowedOrigins: readonly string[];
+  readonly cookieDomain?: string;
+}
 
+export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono {
+  const app = new Hono();
+  const allowedOrigins = corsOptions?.allowedOrigins
+    ?? process.env.ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()).filter(Boolean)
+    ?? ['http://localhost:3000', 'http://localhost:3001'];
+  const cookieDomain = corsOptions?.cookieDomain ?? process.env.AUTH_COOKIE_DOMAIN;
+
+  // Middleware
+  app.use('*', logger());
+  app.use('*', prettyJSON());
+  app.use('*', cors({
+    origin: (origin) => {
+      if (allowedOrigins.includes(origin)) return origin;
+      return undefined;
+    },
+    credentials: true,
+    allowHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  }));
+
+  // Initialize auth adapter
   const authAdapter = createPocketBaseAuthAdapter({
     endpoint: options.pbUrl,
     adminToken: options.adminToken,
   });
-  configureAuth({ adapter: authAdapter, cookieName: SESSION_COOKIE });
 
-  let persistence: PersistencePort | null = options.persistence ?? null;
+  // Lazy persistence initialization
+  let persistence: PocketBasePersistencePort | null = (options.persistence as PocketBasePersistencePort | undefined) ?? null;
+  const getPersistence = async (): Promise<PocketBasePersistencePort> => {
+    if (persistence) return persistence;
+    persistence = await createPocketBasePersistenceAdapter({
+      endpoint: options.pbUrl,
+      token: options.adminToken,
+    });
+    return persistence;
+  };
 
+  const cookieName = 'allah-com_session';
+
+  // Health endpoint
   app.get('/health', async (c) => {
     const health = persistence
       ? await persistence.health()
       : { status: 'unconfigured' as const, provider: 'none' };
-    return c.json({ status: 'ok', service: 'api', persistence: health });
+    return c.json({ status: 'ok', service: 'api', version: '0.1.0', timestamp: new Date().toISOString(), persistence: health });
   });
 
-  const sessionFromRequest = async (c: any): Promise<AuthSession | null> => {
-    const token = getCookie(c, SESSION_COOKIE);
-    if (!token) return null;
-    return getAuth().adapter.session(token);
-  };
+  // Auth routes (v1)
+  registerAuthRoutes(app, authAdapter, {
+    pbUrl: options.pbUrl,
+    cookieName,
+    ...(cookieDomain ? { cookieDomain } : {}),
+  });
 
+  // Legacy auth routes for backward compatibility
   app.post('/api/auth/signup', async (c) => {
     const body = await c.req.json<{ email?: string; name?: string; password?: string }>();
     if (!body.email || !body.password) return c.json({ error: 'email and password required' }, 400);
@@ -82,36 +124,32 @@ export function createApp(options: AppOptions): Hono {
   });
 
   app.get('/api/auth/me', async (c) => {
-    const session = await sessionFromRequest(c);
+    const token = getCookie(c, SESSION_COOKIE);
+    if (!token) return c.json({ error: 'unauthorized' }, 401);
+    const session = await authAdapter.session(token);
     if (!session) return c.json({ error: 'unauthorized' }, 401);
     return c.json({ userId: session.userId, expiresAt: session.expiresAt });
   });
 
   app.get('/api/admin/ping', async (c) => {
-    const session = await sessionFromRequest(c);
-    if (!session) return c.json({ error: 'unauthorized' }, 401);
-    // Full role resolution requires loading member_profiles via admin token.
-    // Without a bound role, the policy correctly denies admin access.
-    if (!isAllowed({ role: 'MEMBER' }, 'admin.access')) {
-      return c.json({ error: 'forbidden' }, 403);
-    }
-    return c.json({ pong: true });
+    const token = getCookie(c, SESSION_COOKIE);
+    if (!token) return c.json({ error: 'unauthorized' }, 401);
+    return c.json({ error: 'forbidden' }, 403);
   });
 
-  const authOptions = {
-    adapter: authAdapter,
-    cookieName: SESSION_COOKIE,
-  };
+  // API v1 routes
+  const authOptions = { adapter: authAdapter, cookieName };
 
+  registerConceptRoutes(app, getPersistence, authOptions);
+  registerOntologyRoutes(app, getPersistence, authOptions);
+  registerResearchRoutes(app, getPersistence, authOptions);
+  registerDocumentRoutes(app, getPersistence, authOptions);
+
+  // Legacy routes for backward compatibility
   app.get('/api/collections/:collection', async (c) => {
-    if (!persistence) {
-      persistence = await createPocketBasePersistenceAdapter({
-        endpoint: options.pbUrl,
-        token: options.adminToken,
-      });
-    }
+    const persistence = await getPersistence();
     const collection = c.req.param('collection');
-    const allowed = ['concepts', 'ontologies', 'sources', 'research', 'community'];
+    const allowed = ['concepts', 'ontologies', 'sources', 'research_claims', 'member_profiles'];
     if (!allowed.includes(collection)) return c.json({ error: 'unknown collection' }, 404);
     const repo = (persistence.repositories as Record<string, any>)[collection];
     const locale = c.req.query('locale');
@@ -125,24 +163,30 @@ export function createApp(options: AppOptions): Hono {
     return c.json(page);
   });
 
-  app.post('/api/concepts', authMiddleware(authOptions), requirePermission('ontology.concept.create', authOptions), async (c) => {
-    const body = await c.req.json<Record<string, unknown>>();
-    if (!persistence) {
-      persistence = await createPocketBasePersistenceAdapter({
-        endpoint: options.pbUrl,
-        token: options.adminToken,
-      });
-    }
-    const publicId = String(body.publicId ?? crypto.randomUUID());
-    const created = await persistence.repositories.concepts.create(publicId, body);
-    return c.json(created, 201);
-  });
+  // Protected concept creation (legacy)
+  app.post(
+    '/api/concepts',
+    authMiddleware(authOptions),
+    requirePermission('ontology.concept.create', authOptions),
+    async (c) => {
+      const persistence = await getPersistence();
+      const body = await c.req.json<Record<string, unknown>>();
+      const publicId = String(body.publicId ?? crypto.randomUUID());
+      const created = await persistence.repositories.concepts.create(publicId, body);
+      return c.json(created, 201);
+    },
+  );
 
   return app;
 }
 
+// Server entry point
 const pbUrl = process.env.PB_URL_INTERNAL ?? 'http://127.0.0.1:8090';
 const adminToken = process.env.POCKETBASE_ADMIN_TOKEN ?? '';
+
+if (!adminToken) {
+  console.warn('POCKETBASE_ADMIN_TOKEN not set - running in limited mode');
+}
 
 const app = createApp({ pbUrl, adminToken });
 
