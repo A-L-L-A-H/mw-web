@@ -1,0 +1,14 @@
+# Local development overrides (loaded automatically by `docker compose up`).
+# Production / Coolify deployments should use `-f docker-compose.yml` directly.
+services:
+  pocketbase:
+    ports:
+      - "${PB_PORT:-8090}:8090"
+
+  api:
+    ports:
+      - "${API_PORT:-3001}:3001"
+
+  web:
+    ports:
+      - "${WEB_PORT:-3000}:3000"

@@ -1,0 +1,83 @@
+name: Rollback Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: "Stable release tag to roll back to (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  rollback:
+    name: Rollback to ${{ inputs.target_tag }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Checkout repository with tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify release tag exists
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+        run: |
+          if ! git rev-parse "refs/tags/${TARGET_TAG}" >/dev/null 2>&1; then
+            echo "::error::Tag ${TARGET_TAG} does not exist."
+            exit 1
+          fi
+          echo "Verified git tag ${TARGET_TAG} -> $(git rev-list -n 1 "${TARGET_TAG}")"
+
+      - name: Trigger rollback webhook (if configured)
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+          DEPLOY_WEBHOOK_TOKEN: ${{ secrets.DEPLOY_WEBHOOK_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "::error::DEPLOY_WEBHOOK_URL secret is not configured."
+            exit 1
+          fi
+          curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
+            -H "Authorization: Bearer ${DEPLOY_WEBHOOK_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"tag\":\"${TARGET_TAG}\",\"rollback\":true}"
+
+      - name: Verify post-rollback healthcheck
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "${PRODUCTION_API_URL}/health" >/dev/null 2>&1 && \
+               curl -fsS -I "${PRODUCTION_URL}/" >/dev/null 2>&1; then
+              echo "Rollback to ${TARGET_TAG} verified healthy!"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Post-rollback healthcheck failed!"
+          exit 1
+
+      - name: Print manual rollback command when webhook is disabled
+        if: vars.DEPLOY_ENABLED != 'true'
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "Automated deploy webhook is disabled (DEPLOY_ENABLED != 'true')."
+          echo "Run on target host to roll back:"
+          echo "IMAGE_TAG=${TARGET_TAG} PB_IMAGE=ghcr.io/${OWNER}/mw-web-pocketbase API_IMAGE=ghcr.io/${OWNER}/mw-web-api WEB_IMAGE=ghcr.io/${OWNER}/mw-web-web docker compose -f docker-compose.yml pull && docker compose -f docker-compose.yml up -d --wait"

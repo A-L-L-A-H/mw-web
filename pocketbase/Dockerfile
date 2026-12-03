@@ -1,8 +1,9 @@
 FROM alpine:3.21 AS download
 ARG PB_VERSION=0.40.6
+ARG TARGETARCH=amd64
 RUN apk add --no-cache curl unzip ca-certificates \
- && curl -fSL "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip" -o /tmp/pb.zip \
- && unzip /tmp/pb.zip -d /tmp/pb \
+ && curl -fSL --retry 3 "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" -o /tmp/pb.zip \
+ && unzip -o /tmp/pb.zip -d /tmp/pb \
  && chmod +x /tmp/pb/pocketbase
 
 FROM alpine:3.21

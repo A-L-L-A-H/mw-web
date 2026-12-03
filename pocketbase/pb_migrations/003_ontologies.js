@@ -34,13 +34,11 @@ migrate((app) => {
       { name: "description", type: "editor", required: false, maxSize: 5242880, convertURLs: true },
       { name: "status", type: "select", required: true, values: ["draft", "published", "archived"], maxSelect: 1 },
       { name: "ontology", type: "relation", required: true, collectionId: ontologies.id, cascadeDelete: true, minSelect: 1, maxSelect: 1 },
-      { name: "parent", type: "relation", required: false, collectionId: taxonomies.id, cascadeDelete: false, minSelect: 0, maxSelect: 1 },
       { name: "sort_order", type: "number", required: false, min: 0, onlyInt: true },
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_taxonomies_public_id ON taxonomies (public_id)",
       "CREATE INDEX idx_taxonomies_ontology ON taxonomies (ontology)",
-      "CREATE INDEX idx_taxonomies_parent ON taxonomies (parent)",
     ],
     listRule: "@request.auth.id != \"\"",
     viewRule: "@request.auth.id != \"\"",
@@ -48,6 +46,15 @@ migrate((app) => {
     updateRule: "@request.auth.id != \"\"",
     deleteRule: null,
   });
+  app.save(taxonomies);
+  taxonomies.fields.add(new RelationField({
+    name: "parent",
+    required: false,
+    collectionId: taxonomies.id,
+    cascadeDelete: false,
+    minSelect: 0,
+    maxSelect: 1,
+  }));
   app.save(taxonomies);
 
   // Classifications collection
