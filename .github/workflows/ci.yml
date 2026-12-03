@@ -238,7 +238,7 @@ jobs:
       - name: Validate Docker Compose configuration (dev & prod)
         env:
           POCKETBASE_ADMIN_TOKEN: ci-dummy-token-for-validation
-          BETTER_AUTH_SECRET: ci-dummy-secret-at-least-32-chars-long
+          BETTER_AUTH_SECRET: ci-dummy-secret-placeholder-value
         run: |
           docker compose config --quiet
           docker compose -f docker-compose.yml config --quiet
@@ -314,7 +314,7 @@ jobs:
           WEB_IMAGE: mw-web-web
           IMAGE_TAG: ci
           POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
-          BETTER_AUTH_SECRET: ci-smoke-secret-123456789012345678901234567890
+          BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: |
           docker compose up -d --no-build --wait --wait-timeout 120
           docker compose ps
@@ -349,7 +349,7 @@ jobs:
           WEB_IMAGE: mw-web-web
           IMAGE_TAG: ci
           POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
-          BETTER_AUTH_SECRET: ci-smoke-secret-123456789012345678901234567890
+          BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: docker compose down -v
 
   # ---------------------------------------------------------------------------
