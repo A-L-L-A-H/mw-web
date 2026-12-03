@@ -22,6 +22,18 @@ on:
         required: false
         default: false
         type: boolean
+  # Automatic post-deploy verification: re-run the exact CI gate against the
+  # deployed tag. A failure here opens a rollback candidate automatically.
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag to verify"
+        required: true
+        type: string
+      sha:
+        description: "Exact commit SHA behind the tag"
+        required: true
+        type: string
 
 concurrency:
   group: release-main
@@ -48,12 +60,13 @@ jobs:
     # own main branch may ever trigger a release.
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_call') ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.conclusion == 'success')
     outputs:
-      sha: ${{ steps.gate.outputs.sha }}
+      sha: ${{ steps.gate.outputs.sha || inputs.sha }}
     steps:
       - name: Enforce CI quality gate before release
         id: gate
@@ -63,11 +76,13 @@ jobs:
           WORKFLOW_RUN_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_run" ]; then
+          if [ "$EVENT_NAME" = "workflow_call" ]; then
+            echo "Re-verification via workflow_call for ${TARGET_SHA} (tag ${inputs.tag})."
+          elif [ "$EVENT_NAME" = "workflow_run" ]; then
             # Defense in depth: the job-level `if` already enforces these.
             if [ "$WORKFLOW_RUN_EVENT" != "push" ]; then
               echo "::error::Blocking release: triggering CI run was '${WORKFLOW_RUN_EVENT}', expected 'push'."
@@ -359,3 +374,23 @@ jobs:
           done
           echo "::error::Production healthcheck failed after 120s. Run Rollback workflow."
           exit 1
+
+      # Autonomous continuation: when healthcheck fails, find the last good tag
+      # and dispatch rollback automatically — no human in the loop needed.
+      - name: Auto-rollback on failed healthcheck
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAILED_TAG: ${{ needs.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+          GH_HOST: github.com
+        run: |
+          LAST_GOOD=$(gh api "repos/${REPO}/releases?per_page=30" \
+            --jq '[.[] | select(.tag_name != env.FAILED_TAG and .draft == false) | .tag_name]
+                  | map(select(startswith("v") and (split(".") | length) == 3)) | first // ""')
+          if [ -z "$LAST_GOOD" ]; then
+            echo "::error::No previous stable release tag found for automatic rollback. Manual intervention required."
+            exit 1
+          fi
+          echo "Healthcheck failed for ${FAILED_TAG}; dispatching rollback to ${LAST_GOOD}."
+          gh workflow run rollback.yml -R "$REPO" -f target_tag="${LAST_GOOD}"
