@@ -12,6 +12,7 @@ import {
 import { createDocumentRevisionRepository } from './document-revision-repository';
 import { createScheduledPublishingRepository } from './scheduled-publishing-repository';
 import { createDocumentNotificationRepository } from './document-notification-repository';
+import { createPublicationRollbackRepository } from './publication-rollback-repository';
 
 export type PocketBaseRecord = ProviderRecord;
 
@@ -44,6 +45,7 @@ export interface PocketBasePersistencePort extends PersistencePort {
   readonly documentRevision: ReturnType<typeof createDocumentRevisionRepository>;
   readonly scheduledPublishing: ReturnType<typeof createScheduledPublishingRepository>;
   readonly documentNotification: ReturnType<typeof createDocumentNotificationRepository>;
+  readonly publicationRollback: ReturnType<typeof createPublicationRollbackRepository>;
 }
 
 export async function createPocketBasePersistenceAdapter(
@@ -99,6 +101,7 @@ export async function createPocketBasePersistenceAdapter(
     documentRevision: createDocumentRevisionRepository(gateway),
     scheduledPublishing: createScheduledPublishingRepository(gateway),
     documentNotification: createDocumentNotificationRepository(gateway),
+    publicationRollback: createPublicationRollbackRepository(gateway),
     health: async () => gateway.health(),
   };
 }

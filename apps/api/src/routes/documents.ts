@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import type { Context, Hono } from 'hono';
-import { authMiddleware, requirePermission, requireRole } from '../middleware/auth';
+import { authMiddleware, requirePermission } from '../middleware/auth';
 import type { PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
 import {
   buildDocumentRevision,
   createPublicId,
+  documentRevisionState,
   parsePublicId,
   transitionKnowledgeDocument,
   type KnowledgeDocumentStatus,
+  type PublicId,
 } from '@allah-com/domain';
 
 const documentCreateSchema = z.object({
@@ -84,7 +86,34 @@ function publicActorId(c: { get: (key: string) => unknown }): ReturnType<typeof 
 }
 
 function documentFromRecord(record: Record<string, unknown>): Parameters<typeof transitionKnowledgeDocument>[0] {
-  return record as unknown as Parameters<typeof transitionKnowledgeDocument>[0];
+  // Persistence rows use PocketBase snake_case fields; domain logic and revision
+  // creation require the camelCase KnowledgeDocument contract.
+  const tags = record.tags;
+  let parsedTags: readonly string[] = [];
+  if (Array.isArray(tags)) {
+    parsedTags = tags.filter((tag): tag is string => typeof tag === 'string');
+  } else if (typeof tags === 'string') {
+    try {
+      const decoded: unknown = JSON.parse(tags);
+      if (Array.isArray(decoded)) parsedTags = decoded.filter((tag): tag is string => typeof tag === 'string');
+    } catch {
+      parsedTags = [];
+    }
+  }
+  return {
+    publicId: (record.public_id ?? record.publicId ?? '') as PublicId,
+    locale: record.locale as Parameters<typeof transitionKnowledgeDocument>[0]['locale'],
+    title: String(record.title ?? ''),
+    slug: String(record.slug ?? ''),
+    content: typeof record.content === 'string' ? record.content : JSON.stringify(record.content ?? ''),
+    format: record.format as Parameters<typeof transitionKnowledgeDocument>[0]['format'],
+    status: record.status as KnowledgeDocumentStatus,
+    authorPublicId: (record.author_public_id ?? record.authorPublicId ?? '') as PublicId,
+    publishedAt: typeof (record.published_at ?? record.publishedAt) === 'string' ? String(record.published_at ?? record.publishedAt) : null,
+    tags: parsedTags,
+    createdAt: String(record.created_at ?? record.createdAt ?? ''),
+    updatedAt: String(record.updated_at ?? record.updatedAt ?? ''),
+  };
 }
 
 async function notifyStatusChange(
@@ -351,22 +380,77 @@ export function registerDocumentRoutes(
     return c.json({ items, nextCursor: null });
   });
 
-  // Rollback to revision (requires EDITOR or ADMIN)
+  // Rollback to a saved revision. Restores the revision snapshot, records an
+  // executed publication_rollback entry, and appends a new revision so the
+  // history remains a complete audit trail.
   app.post(
     '/v1/documents/:publicId/rollback',
     auth,
-    requireRole('EDITOR', authOptions),
+    requirePermission('knowledge.document.publish', authOptions),
     async (c) => {
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');
-      const body = z.object({ targetVersion: z.number().int().min(1) }).parse(await c.req.json());
+      const body = z
+        .object({
+          targetVersion: z.number().int().min(1),
+          reason: z.string().min(1).max(500).optional(),
+        })
+        .parse(await c.req.json());
 
-      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
-      if (!doc) return c.json({ error: 'not found' }, 404);
+      const record = await persistence.repositories.documents!.findByPublicId(publicId);
+      if (!record) return c.json({ error: 'not found' }, 404);
 
-      // Create publication_rollback record and restore from document_revisions
-      // TODO: Implement when Phase G.6 lands
-      return c.json({ rolledBack: true, documentId: publicId, targetVersion: body.targetVersion });
+      const revisions = await persistence.documentRevision.findByDocument(publicId);
+      const target = revisions.find((revision) => revision.version === body.targetVersion);
+      if (!target) return c.json({ error: 'revision not found' }, 404);
+
+      const snapshot = target.newState;
+      if (typeof snapshot.content !== 'string' && snapshot.content === undefined) {
+        return c.json({ error: 'revision has no content snapshot' }, 422);
+      }
+
+      const actor = publicActorId(c);
+      const restoredAt = new Date().toISOString();
+      const document = documentFromRecord(record);
+      const patch: Record<string, unknown> = {
+        ...documentRevisionState(document),
+        ...(typeof snapshot.title === 'string' ? { title: snapshot.title } : {}),
+        ...(snapshot.content !== undefined ? { content: snapshot.content } : {}),
+        ...(typeof snapshot.format === 'string' ? { format: snapshot.format } : {}),
+        ...(Array.isArray(snapshot.tags) ? { tags: snapshot.tags } : {}),
+        status: 'published',
+        published_at: restoredAt,
+        updated_at: restoredAt,
+      };
+      await persistence.repositories.documents!.update(publicId, patch);
+
+      const restored = {
+        ...document,
+        ...patch,
+        status: 'published' as const,
+        publishedAt: restoredAt,
+        updatedAt: restoredAt,
+      };
+      const rationale = body.reason ?? `Rolled back to version ${body.targetVersion}`;
+      await persistence.documentRevision.create(
+        buildDocumentRevision(document, restored, actor, rationale),
+      );
+      const rollback = await persistence.publicationRollback.createForDocument({
+        publicId: createPublicId(),
+        locale: document.locale,
+        targetPublicId: publicId as Parameters<typeof persistence.publicationRollback.createForDocument>[0]['targetPublicId'],
+        rollbackToVersion: body.targetVersion,
+        reason: rationale,
+        initiatedBy: actor,
+      });
+
+      return c.json({
+        rolledBack: true,
+        documentId: publicId,
+        targetVersion: body.targetVersion,
+        status: 'published',
+        rollback: rollback.entity,
+      });
     },
   );
 
