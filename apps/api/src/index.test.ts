@@ -50,3 +50,24 @@ describe('API vertical slice', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('Phase C auth + RBAC routes', () => {
+  test('protected concept creation without session returns 401', async () => {
+    const response = await app.request('/api/concepts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ slug: 'x' }),
+    });
+    expect(response.status).toBe(401);
+    expect(((await response.json()) as { code: string }).code).toBe('AUTH_REQUIRED');
+  });
+
+  test('invalid login returns 401', async () => {
+    const response = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'none@example.test', password: 'wrong' }),
+    });
+    expect(response.status).toBe(401);
+  });
+});

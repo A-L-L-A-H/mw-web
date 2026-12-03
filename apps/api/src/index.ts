@@ -4,6 +4,7 @@ import { configureAuth, getAuth, SESSION_COOKIE, CSRF_COOKIE } from './auth';
 import type { AuthSession } from './auth/adapter';
 import { createPocketBaseAuthAdapter } from './auth/pocketbase-adapter';
 import { isAllowed } from './middleware/policy';
+import { authMiddleware, requirePermission } from './middleware/auth';
 import { createPocketBasePersistenceAdapter } from '@allah-com/persistence-pocketbase';
 import type { PersistencePort } from '@allah-com/ports';
 
@@ -97,6 +98,11 @@ export function createApp(options: AppOptions): Hono {
     return c.json({ pong: true });
   });
 
+  const authOptions = {
+    adapter: authAdapter,
+    cookieName: SESSION_COOKIE,
+  };
+
   app.get('/api/collections/:collection', async (c) => {
     if (!persistence) {
       persistence = await createPocketBasePersistenceAdapter({
@@ -117,6 +123,19 @@ export function createApp(options: AppOptions): Hono {
       ...(locale ? { locale } : {}),
     });
     return c.json(page);
+  });
+
+  app.post('/api/concepts', authMiddleware(authOptions), requirePermission('ontology.concept.create', authOptions), async (c) => {
+    const body = await c.req.json<Record<string, unknown>>();
+    if (!persistence) {
+      persistence = await createPocketBasePersistenceAdapter({
+        endpoint: options.pbUrl,
+        token: options.adminToken,
+      });
+    }
+    const publicId = String(body.publicId ?? crypto.randomUUID());
+    const created = await persistence.repositories.concepts.create(publicId, body);
+    return c.json(created, 201);
   });
 
   return app;

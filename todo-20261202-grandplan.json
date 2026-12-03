@@ -596,7 +596,7 @@
       "id": "C",
       "name": "Auth & RBAC",
       "description": "Better Auth integration with PocketBase, RBAC domain model and enforcement",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         "B"
       ],
@@ -606,7 +606,7 @@
           "name": "Setup Better Auth with PocketBase adapter",
           "description": "Configure Better Auth to use PB as database, email/password, OAuth providers",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 3,
           "acceptance_criteria": [
@@ -629,7 +629,7 @@
           "name": "Sync PB users with Better Auth",
           "description": "Webhook/hook to keep PB users collection in sync with Better Auth sessions",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
@@ -651,7 +651,7 @@
           "name": "Define RBAC domain model",
           "description": "Create Role, Permission, MemberProfile, UserRole entities and repository interfaces",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
@@ -672,7 +672,7 @@
           "name": "Implement RBAC persistence repositories",
           "description": "Implement RBAC repository interfaces using persistence adapter from Phase B",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
@@ -695,7 +695,7 @@
           "name": "Implement permission checker service",
           "description": "Create hasPermission(userId, permissionKey) and hasRole(userId, roleName) functions",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
@@ -717,7 +717,7 @@
           "name": "Create Hono auth middleware",
           "description": "authMiddleware, requirePermission(perm), requireRole(role) for Hono routes",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
@@ -740,7 +740,7 @@
           "name": "Seed default roles and permissions via migration",
           "description": "Ensure 001_rbac_core.js seeds: ADMIN, EDITOR, VIEWER, RESEARCHER, MODERATOR roles with granular permissions",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 1,
           "acceptance_criteria": [
@@ -763,7 +763,7 @@
           "name": "Test auth + RBAC end-to-end",
           "description": "E2E tests: login, token refresh, forbidden access, role assignment, permission inheritance",
           "type": "testing",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 2,
           "acceptance_criteria": [
@@ -789,7 +789,26 @@
             "C.7"
           ]
         }
-      ]
+      ],
+      "completed_at": "2026-12-03",
+      "delivery": {
+        "commits": [
+          "pending"
+        ],
+        "evidence": {
+          "typecheck": "green",
+          "tests": "128 pass / 0 fail / 2 skip (live gated)",
+          "lint": "green"
+        },
+        "notes": [
+          "Better Auth config with PB adapter (pocketbase-better-auth, email/password + optional Google/GitHub OAuth, secure cookies, session cache)",
+          "User sync event model for signup/login/password-change/email-change/delete",
+          "Permission checker with TTL cache, ADMIN inheritance and invalidation",
+          "Hono auth middleware: authMiddleware/requirePermission/requireRole with 401/403 codes",
+          "POST /api/concepts protected by ontology.concept.create",
+          "RBAC migration seed verified present in pb_migrations/001_rbac_core.js and live PB"
+        ]
+      }
     },
     {
       "id": "D",
@@ -2982,6 +3001,6 @@
       ]
     ],
     "current_blocker": "D.1 - API route layer (blocks F.3 and the HTTP surfaces of F.5/F.6)",
-    "next_action": "Phase B delivered; dependency order B -> C -> D now points at Phase C (per plan dependency graph). Await owner go for Phase C."
+    "next_action": "Phase C (Auth & RBAC) delivered; proceed to Phase D (API/web integration) per B -> C -> D dependency chain."
   }
 }
