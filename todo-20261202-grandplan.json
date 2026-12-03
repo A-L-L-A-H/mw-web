@@ -1442,7 +1442,7 @@
       "delivery": {
         "commits": [
           "9b10656",
-          "pending"
+          "777edde"
         ],
         "evidence": {
           "typecheck": "green",
@@ -1457,9 +1457,9 @@
           "RBAC wiring: requirePermission now uses userRoles resolver (PocketBase user_roles collection via createPocketBaseUserRoles) falling back to MEMBER; isAllowed short-circuits for ADMIN/SUPER_ADMIN; permission keys aligned to @allah-com/authorization (ontology.create/update/delete, knowledge.document.*, research.delete)."
         ],
         "ci": {
-          "run_id": "pending",
-          "sha": "pending",
-          "conclusion": "pending"
+          "run_id": "47045450229",
+          "sha": "777edde682ff00ec92bd57fada3e785bb9865e10",
+          "conclusion": "success"
         }
       }
     },
@@ -1467,7 +1467,7 @@
       "id": "G",
       "name": "Knowledge Documents & Content",
       "description": "Rich text editor, autosave, publishing workflow, scheduled publishing, rollback, export",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         "F"
       ],
@@ -1477,7 +1477,7 @@
           "name": "Create knowledge document domain model",
           "description": "KnowledgeDocument, DocumentSection, DocumentRevision, PublicationState entities",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 1.5,
           "acceptance_criteria": [
@@ -1491,7 +1491,8 @@
           ],
           "dependencies": [
             "B.1"
-          ]
+          ],
+          "notes": "Delivered: KnowledgeDocument, KnowledgeDocumentRevision, ScheduledPublishing, PublicationRollback, KnowledgeSource, SourceClaim entities with invariants and transition functions in packages/domain/src/knowledge/index.ts; KnowledgeDocumentRepository, KnowledgeDocumentRevisionRepository, ScheduledPublishingRepository, PublicationRollbackRepository, KnowledgeSourceRepository, SourceClaimRepository, and KnowledgePersistencePort in packages/domain/src/knowledge/repository.ts. Matches PocketBase migrations 006_knowledge_documents.js, 007_document_revisions.js, 013_scheduled_publishing.js, 014_publication_rollback.js, and sources migration. Uses KnowledgeDocumentStatus (draft|review|published|archived) distinct from editorial DocumentStatus. Typecheck, lint, build, all tests green."
         },
         {
           "id": "G.2",
@@ -3178,8 +3179,8 @@
         "Q"
       ]
     ],
-    "current_blocker": "None - Phase F (Ontology & Taxonomy) complete. F.5 classify endpoint and F.6 revisions/revert endpoints delivered with RBAC wiring.",
-    "next_action": "Start Phase G (Knowledge Documents & Content): G.1 knowledge document domain model, G.2 TipTap editor, G.3 autosave/revisions, G.4 publishing workflow UI+API, G.5 scheduled publishing cron, G.6 rollback, G.7 search integration, G.8 export.",
+    "current_blocker": "None - G.1 knowledge document domain model complete. Ready for G.2 TipTap editor implementation.",
+    "next_action": "Start G.2 TipTap editor with extensions (heading, list, table, code block, math, embed, mention), G.3 autosave/revisions, G.4 publishing workflow UI+API, G.5 scheduled publishing cron, G.6 rollback, G.7 search integration, G.8 export.",
     "completed_phases": [
       "A",
       "B",
