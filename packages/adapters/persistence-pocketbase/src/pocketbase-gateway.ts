@@ -30,12 +30,14 @@ const ALLOWED_FIELDS = new Set([
   'record', 'revision', 'author_public_id', 'target_type', 'target_public_id',
   'action', 'reason', 'expires_at', 'event_type', 'payload', 'ip_address',
   'user_agent', 'scheduled_at', 'created_by', 'executed_at', 'error_message',
+  // Workflow relations and notification fields
+  'document', 'recipient_public_id', 'event', 'read_at',
+  'document', 'recipient_public_id', 'event', 'message', 'read_at',
   'rollback_to_version', 'initiated_by', 'discussion', 'author', 'proposal',
   'voter', 'choice', 'voted_at', 'moderator', 'parent_post', 'ontology',
   'taxonomy', 'concept', 'value', 'source', 'target', 'voting_starts_at',
   'voting_ends_at',
   // Document revision fields
-  'document',
   // Fields consumed by domain mappers (taxonomy, ontology revisions, research,
   // and concept graph traversal); omitting these silently drops live data.
   'change_summary', 'evidence_count', 'from_concept', 'inverse_name',

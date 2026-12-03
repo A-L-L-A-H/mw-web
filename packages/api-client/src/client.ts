@@ -195,6 +195,8 @@ export const queryKeys = {
     detail: (publicId: string) => [...queryKeys.documents.details(), publicId] as const,
     revisions: (publicId: string) => [...queryKeys.documents.all, 'revisions', publicId] as const,
     revision: (publicId: string, revisionId: string) => [...queryKeys.documents.all, 'revision', publicId, revisionId] as const,
+    schedule: (publicId: string) => [...queryKeys.documents.all, 'schedule', publicId] as const,
+    notifications: (publicId: string) => [...queryKeys.documents.all, 'notifications', publicId] as const,
   },
   auth: {
     me: ['auth', 'me'] as const,

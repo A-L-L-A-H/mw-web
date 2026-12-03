@@ -1,8 +1,14 @@
 import { z } from 'zod';
-import type { Hono } from 'hono';
+import type { Context, Hono } from 'hono';
 import { authMiddleware, requirePermission, requireRole } from '../middleware/auth';
 import type { PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
-import { parsePublicId, createPublicId } from '@allah-com/domain';
+import {
+  buildDocumentRevision,
+  createPublicId,
+  parsePublicId,
+  transitionKnowledgeDocument,
+  type KnowledgeDocumentStatus,
+} from '@allah-com/domain';
 
 const documentCreateSchema = z.object({
   publicId: z.string().uuid().optional(),
@@ -30,8 +36,115 @@ const documentListQuerySchema = z.object({
 const workflowActionSchema = z.object({
   action: z.enum(['submit_review', 'approve', 'reject', 'schedule', 'publish', 'archive']),
   scheduledAt: z.string().datetime().optional(),
-  reviewNote: z.string().optional(),
+  reviewNote: z.string().min(1).max(1000).optional(),
+  reviewAssignee: z.string().optional(),
 });
+
+const scheduleBodySchema = z.object({
+  publishAt: z.string().datetime(),
+  action: z.enum(['publish', 'unpublish', 'archive']).default('publish'),
+});
+
+type WorkflowResult = {
+  readonly action: string;
+  readonly documentId: string;
+  readonly status: KnowledgeDocumentStatus;
+  readonly notification: { readonly event: string; readonly publicId: string };
+  readonly scheduled?: { readonly publicId: string; readonly scheduledAt: string };
+};
+
+type AuthenticatedContext = { readonly userId?: string };
+
+const workflowTransitions: Readonly<Record<string, readonly string[]>> = {
+  draft: ['review', 'archived'],
+  review: ['draft', 'published', 'archived'],
+  published: ['archived', 'review'],
+  archived: ['draft', 'review'],
+};
+
+function isTransitionAllowed(from: string, to: string): boolean {
+  return workflowTransitions[from]?.includes(to) ?? false;
+}
+
+function actorId(c: { get: (key: string) => unknown }): string {
+  const auth = c.get('auth') as AuthenticatedContext | undefined;
+  return auth?.userId ?? 'system';
+}
+
+function parsePublicIdSafe(value: string) {
+  try {
+    return parsePublicId(value);
+  } catch {
+    return null;
+  }
+}
+
+function publicActorId(c: { get: (key: string) => unknown }): ReturnType<typeof createPublicId> {
+  return parsePublicIdSafe(actorId(c)) ?? createPublicId();
+}
+
+function documentFromRecord(record: Record<string, unknown>): Parameters<typeof transitionKnowledgeDocument>[0] {
+  return record as unknown as Parameters<typeof transitionKnowledgeDocument>[0];
+}
+
+async function notifyStatusChange(
+  persistence: PocketBasePersistencePort,
+  c: { get: (key: string) => unknown },
+  publicId: string,
+  event: 'submitted' | 'approved' | 'rejected' | 'scheduled' | 'published' | 'archived',
+  rationale: string,
+) {
+  return persistence.documentNotification.createForDocument({
+    publicId: createPublicId(),
+    documentPublicId: publicId,
+    event,
+    message: rationale,
+    actorPublicId: publicActorId(c),
+  });
+}
+
+/**
+ * Shared workflow transition. Permissions are enforced by route middleware;
+ * this helper owns document state, revision snapshots, and in-app notifications.
+ */
+async function applyWorkflowAction(
+  c: Context,
+  persistence: PocketBasePersistencePort,
+  publicId: string,
+  next: KnowledgeDocumentStatus | null,
+  event: 'submitted' | 'approved' | 'rejected' | 'scheduled' | 'published' | 'archived',
+  rationale: string,
+): Promise<WorkflowResult | null | Response> {
+  const repository = persistence.repositories.documents!;
+  const record = await repository.findByPublicId(publicId);
+  if (!record) return null;
+
+  const actor = publicActorId(c);
+  const current = documentFromRecord(record);
+  if (next !== null && !isTransitionAllowed(current.status, next)) {
+    return c.json({ error: `invalid transition ${current.status} -> ${next}`, code: 'INVALID_TRANSITION' }, 409);
+  }
+  if (next !== null) {
+    const moved = transitionKnowledgeDocument(current, next);
+    const patch: Record<string, unknown> = {
+      status: moved.status,
+      updated_at: moved.updatedAt,
+      ...(next === 'published' ? { published_at: new Date().toISOString() } : {}),
+    };
+    await repository.update(publicId, patch);
+    await persistence.documentRevision.create(
+      buildDocumentRevision(current, { ...moved, ...(next === 'published' ? { publishedAt: patch.published_at as string } : {}) }, actor, rationale),
+    );
+  }
+
+  const notification = await notifyStatusChange(persistence, c, publicId, event, rationale);
+  return {
+    action: event,
+    documentId: publicId,
+    status: next ?? current.status,
+    notification: { event, publicId: notification.publicId },
+  };
+}
 
 export function registerDocumentRoutes(
   app: Hono,
@@ -104,44 +217,139 @@ export function registerDocumentRoutes(
     },
   );
 
-  // Publishing workflow endpoints
-  app.post(
-    '/v1/documents/:publicId/workflow',
-    auth,
-    requirePermission('knowledge.document.workflow', authOptions),
-    async (c) => {
-      const persistence = await getPersistence();
-      const publicId = c.req.param('publicId');
-      const body = workflowActionSchema.parse(await c.req.json());
+  // Publishing workflow endpoints. Dedicated action routes are the public
+  // contract; the generic /workflow route maps the same actions for clients
+  // that prefer a single endpoint.
+  const submitReview = async (c: any, body: { reviewNote?: string | undefined; reviewAssignee?: string | undefined }) => {
+    const persistence = await getPersistence();
+    const result = await applyWorkflowAction(
+      c,
+      persistence,
+      c.req.param('publicId'),
+      'review',
+      'submitted',
+      body.reviewNote ?? (body.reviewAssignee ? `Submitted for review to ${body.reviewAssignee}` : 'Submitted for review'),
+    );
+    if (!result) return c.json({ error: 'not found' }, 404);
+    if (result instanceof Response) return result;
+    return c.json(result);
+  };
 
-      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
-      if (!doc) return c.json({ error: 'not found' }, 404);
+  const approve = async (c: any, body: { reviewNote?: string | undefined }) => {
+    const persistence = await getPersistence();
+    const result = await applyWorkflowAction(c, persistence, c.req.param('publicId'), 'published', 'approved', body.reviewNote ?? 'Approved for publication');
+    if (!result) return c.json({ error: 'not found' }, 404);
+    if (result instanceof Response) return result;
+    return c.json(result);
+  };
 
-      // TODO: Implement actual workflow logic
-      // This requires integration with the publishing workflow from Phase G
-      // For now, return the action requested
-      return c.json({ action: body.action, documentId: publicId, status: 'queued' });
-    },
-  );
+  const reject = async (c: any, body: { reviewNote?: string | undefined }) => {
+    const persistence = await getPersistence();
+    const result = await applyWorkflowAction(c, persistence, c.req.param('publicId'), 'draft', 'rejected', body.reviewNote ?? 'Review rejected');
+    if (!result) return c.json({ error: 'not found' }, 404);
+    if (result instanceof Response) return result;
+    return c.json(result);
+  };
 
-  // Scheduled publishing (requires EDITOR or ADMIN)
-  app.post(
-    '/v1/documents/:publicId/schedule',
-    auth,
-    requireRole('EDITOR', authOptions),
-    async (c) => {
-      const persistence = await getPersistence();
-      const publicId = c.req.param('publicId');
-      const body = z.object({ publishAt: z.string().datetime(), action: z.enum(['publish', 'unpublish', 'archive']) }).parse(await c.req.json());
+  const schedulePublishing = async (c: any, body: { publishAt: string; action?: 'publish' | 'unpublish' | 'archive' | undefined }) => {
+    const persistence = await getPersistence();
+    const publicId = c.req.param('publicId');
+    const record = await persistence.repositories.documents!.findByPublicId(publicId);
+    if (!record) return c.json({ error: 'not found' }, 404);
 
-      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
-      if (!doc) return c.json({ error: 'not found' }, 404);
+    const scheduled = await persistence.scheduledPublishing.createForDocument({
+      publicId: createPublicId(),
+      locale: (record as Record<string, unknown>).locale as Parameters<typeof persistence.scheduledPublishing.createForDocument>[0]['locale'],
+      targetPublicId: publicId as Parameters<typeof persistence.scheduledPublishing.createForDocument>[0]['targetPublicId'],
+      action: body.action ?? 'publish',
+      scheduledAt: body.publishAt,
+      createdBy: publicActorId(c),
+    });
+    await notifyStatusChange(persistence, c, publicId, 'scheduled', `Scheduled ${body.action ?? 'publish'} for ${body.publishAt}`);
+    return c.json({
+      action: 'scheduled',
+      documentId: publicId,
+      status: record.status,
+      scheduled: { publicId: scheduled.publicId, scheduledAt: body.publishAt, action: body.action ?? 'publish' },
+      notification: { event: 'scheduled', publicId: (await persistence.documentNotification.listForDocument(publicId))[0]?.publicId ?? '' },
+    });
+  };
 
-      // Create scheduled_publishing record
-      // TODO: Implement when Phase G.5 lands
-      return c.json({ scheduled: true, documentId: publicId, ...body });
-    },
-  );
+  const publish = async (c: any, body: { reviewNote?: string | undefined }) => {
+    const persistence = await getPersistence();
+    const result = await applyWorkflowAction(c, persistence, c.req.param('publicId'), 'published', 'published', body.reviewNote ?? 'Published');
+    if (!result) return c.json({ error: 'not found' }, 404);
+    if (result instanceof Response) return result;
+    return c.json(result);
+  };
+
+  const archive = async (c: any, body: { reviewNote?: string | undefined }) => {
+    const persistence = await getPersistence();
+    const result = await applyWorkflowAction(c, persistence, c.req.param('publicId'), 'archived', 'archived', body.reviewNote ?? 'Archived');
+    if (!result) return c.json({ error: 'not found' }, 404);
+    if (result instanceof Response) return result;
+    return c.json(result);
+  };
+
+  const workflowHandlers = {
+    submit_review: { permission: 'knowledge.document.update' as const, handler: submitReview },
+    approve: { permission: 'knowledge.document.publish' as const, handler: approve },
+    reject: { permission: 'knowledge.document.workflow' as const, handler: reject },
+    schedule: { permission: 'knowledge.document.workflow' as const, handler: schedulePublishing },
+    publish: { permission: 'knowledge.document.publish' as const, handler: publish },
+    archive: { permission: 'knowledge.document.workflow' as const, handler: archive },
+  };
+
+  app.post('/v1/documents/:publicId/workflow', auth, async (c) => {
+    const body = workflowActionSchema.parse(await c.req.json());
+    if (body.action === 'schedule' && !body.scheduledAt) return c.json({ error: 'scheduledAt is required for schedule' }, 400);
+    const selected = workflowHandlers[body.action];
+    if (!selected) return c.json({ error: 'unsupported workflow action' }, 400);
+    const payload = {
+      ...(body.reviewNote !== undefined ? { reviewNote: body.reviewNote } : {}),
+      ...(body.reviewAssignee !== undefined ? { reviewAssignee: body.reviewAssignee } : {}),
+      ...(body.scheduledAt !== undefined ? { publishAt: body.scheduledAt, action: 'publish' as const } : {}),
+    };
+    return requirePermission(selected.permission, authOptions)(c, async () => selected.handler(c, payload as never));
+  });
+
+  app.post('/v1/documents/:publicId/submit-review', auth, requirePermission('knowledge.document.update', authOptions), async (c) => {
+    const body = z.object({ reviewNote: z.string().min(1).max(1000).optional(), reviewAssignee: z.string().optional() }).parse(await c.req.json().catch(() => ({})));
+    return submitReview(c, body);
+  });
+  app.post('/v1/documents/:publicId/approve', auth, requirePermission('knowledge.document.publish', authOptions), async (c) => {
+    const body = z.object({ reviewNote: z.string().min(1).max(1000).optional() }).parse(await c.req.json().catch(() => ({})));
+    return approve(c, body);
+  });
+  app.post('/v1/documents/:publicId/reject', auth, requirePermission('knowledge.document.workflow', authOptions), async (c) => {
+    const body = z.object({ reviewNote: z.string().min(1).max(1000).optional() }).parse(await c.req.json().catch(() => ({})));
+    return reject(c, body);
+  });
+  app.post('/v1/documents/:publicId/schedule', auth, requirePermission('knowledge.document.workflow', authOptions), async (c) => {
+    const body = scheduleBodySchema.parse(await c.req.json());
+    return schedulePublishing(c, body);
+  });
+  app.post('/v1/documents/:publicId/publish', auth, requirePermission('knowledge.document.publish', authOptions), async (c) => {
+    const body = z.object({ reviewNote: z.string().min(1).max(1000).optional() }).parse(await c.req.json().catch(() => ({})));
+    return publish(c, body);
+  });
+  app.post('/v1/documents/:publicId/archive', auth, requirePermission('knowledge.document.workflow', authOptions), async (c) => {
+    const body = z.object({ reviewNote: z.string().min(1).max(1000).optional() }).parse(await c.req.json().catch(() => ({})));
+    return archive(c, body);
+  });
+
+  app.get('/v1/documents/:publicId/schedule', auth, async (c) => {
+    const persistence = await getPersistence();
+    const publicId = c.req.param('publicId');
+    const page = await persistence.scheduledPublishing.list({ filter: `target_public_id = "${publicId}"`, limit: 100 });
+    return c.json({ items: page.items, nextCursor: page.nextCursor });
+  });
+
+  app.get('/v1/documents/:publicId/notifications', auth, async (c) => {
+    const persistence = await getPersistence();
+    const items = await persistence.documentNotification.listForDocument(c.req.param('publicId'));
+    return c.json({ items, nextCursor: null });
+  });
 
   // Rollback to revision (requires EDITOR or ADMIN)
   app.post(

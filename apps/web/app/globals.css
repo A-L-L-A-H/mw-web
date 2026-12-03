@@ -85,3 +85,13 @@ nav ol { display: flex; flex-wrap: wrap; gap: 1rem; padding-inline-start: 0; lis
 .document-editor-header h2 { margin: 0; }
 .revision-toggle { padding: 0.375rem 0.75rem; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer; font-size: 0.875rem; }
 .revision-toggle:hover { background: var(--paper); }
+
+
+/* Publishing workflow */
+.publish-workflow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.publish-workflow label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; }
+.publish-workflow input[type="text"], .publish-workflow input[type="datetime-local"] {
+  padding: 0.35rem 0.5rem; background: var(--color-surface, #171717); color: inherit;
+  border: 1px solid var(--color-border, #333); border-radius: 0.35rem;
+}
+.schedule-controls { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }

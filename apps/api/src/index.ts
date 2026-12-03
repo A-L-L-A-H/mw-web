@@ -82,6 +82,7 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
     pbUrl: options.pbUrl,
     cookieName,
     ...(cookieDomain ? { cookieDomain } : {}),
+    ...(options.userRoles ? { userRoles: options.userRoles } : {}),
   });
 
   // Legacy auth routes for backward compatibility

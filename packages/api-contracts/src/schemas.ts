@@ -185,7 +185,8 @@ export const documentPageSchema = z.object({
 export const workflowActionRequestSchema = z.object({
   action: workflowActionSchema,
   scheduledAt: z.string().datetime().optional(),
-  reviewNote: z.string().optional(),
+  reviewNote: z.string().min(1).max(1000).optional(),
+  reviewAssignee: z.string().optional(),
 });
 
 export const scheduleRequestSchema = z.object({
@@ -248,6 +249,7 @@ export const authResponseSchema = z.object({
 export const meResponseSchema = z.object({
   userId: z.string(),
   expiresAt: z.string().datetime(),
+  roles: z.array(z.string()).default([]),
 });
 
 export const errorResponseSchema = z.object({

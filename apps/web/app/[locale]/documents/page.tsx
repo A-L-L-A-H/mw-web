@@ -9,9 +9,12 @@ import { createPublicId } from '@allah-com/domain';
 import { useDocumentsApi } from '@allah-com/api-client';
 import { apiClient } from '../../../src/lib/api-client';
 import { Editor, parseEditorContent, RevisionSidebar } from '../../../src/components/editor';
+import { PublishWorkflow } from '../../../src/components/PublishWorkflow';
+import { useAuth } from '../../../src/lib/auth-context';
 
 export default function DocumentsPage() {
   const { locale: routeLocale } = useParams<{ locale: string }>();
+  const { roles } = useAuth();
   const locale = routeLocale === 'ar' || routeLocale === 'id' ? routeLocale : 'en';
   const { useDocuments, useCreateDocument, useUpdateDocument, useDocumentRevisions, useCreateDocumentRevision } = useDocumentsApi(apiClient);
   const { data, isLoading, error } = useDocuments({ limit: 50, locale });
@@ -138,6 +141,10 @@ export default function DocumentsPage() {
                   <div className="document-editor-panel">
                     <div className="document-editor-header">
                       <h2>{item.title}</h2>
+                      <PublishWorkflow
+                        document={{ publicId: item.publicId, status: item.status }}
+                        roles={roles}
+                      />
                       <button
                         type="button"
                         onClick={() => {
@@ -179,7 +186,10 @@ export default function DocumentsPage() {
                   <div className="document-preview">
                     <div>
                       <h2>{item.title}</h2>
-                      <span className={`document-status status-${item.status}`}>{item.status}</span>
+                      <PublishWorkflow
+                        document={{ publicId: item.publicId, status: item.status }}
+                        roles={roles}
+                      />
                     </div>
                     <div className="document-actions">
                       <Link href={`/${locale}/documents/${encodeURIComponent(item.publicId)}`}>Open</Link>

@@ -10,6 +10,8 @@ import {
   createOntologyRevisionRepository,
 } from './ontology-repository';
 import { createDocumentRevisionRepository } from './document-revision-repository';
+import { createScheduledPublishingRepository } from './scheduled-publishing-repository';
+import { createDocumentNotificationRepository } from './document-notification-repository';
 
 export type PocketBaseRecord = ProviderRecord;
 
@@ -40,6 +42,8 @@ export interface PocketBasePersistencePort extends PersistencePort {
   readonly conceptRelationship: ReturnType<typeof createConceptRelationshipRepository>;
   readonly ontologyRevision: ReturnType<typeof createOntologyRevisionRepository>;
   readonly documentRevision: ReturnType<typeof createDocumentRevisionRepository>;
+  readonly scheduledPublishing: ReturnType<typeof createScheduledPublishingRepository>;
+  readonly documentNotification: ReturnType<typeof createDocumentNotificationRepository>;
 }
 
 export async function createPocketBasePersistenceAdapter(
@@ -93,6 +97,8 @@ export async function createPocketBasePersistenceAdapter(
     conceptRelationship: createConceptRelationshipRepository(gateway),
     ontologyRevision: createOntologyRevisionRepository(gateway),
     documentRevision: createDocumentRevisionRepository(gateway),
+    scheduledPublishing: createScheduledPublishingRepository(gateway),
+    documentNotification: createDocumentNotificationRepository(gateway),
     health: async () => gateway.health(),
   };
 }

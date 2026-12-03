@@ -79,6 +79,28 @@ export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
     });
   };
 
+  // Dedicated workflow action hooks. These match the POST routes exactly and
+  // keep server-side permissions authoritative; roles in the UI only hide
+  // actions the server would deny.
+  type WorkflowNote = { reviewNote?: string | undefined };
+  const useWorkflowAction = (action: string) =>
+    useMutation({
+      mutationFn: ({ publicId, data }: { publicId: string; data?: WorkflowNote }) =>
+        client.post(`/v1/documents/${publicId}/${action}`, data ?? {}),
+      onSuccess: (_, { publicId }) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.detail(publicId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.schedule(publicId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.notifications(publicId) });
+      },
+    });
+
+  const useSubmitReview = () => useWorkflowAction('submit-review');
+  const useApproveDocument = () => useWorkflowAction('approve');
+  const useRejectDocument = () => useWorkflowAction('reject');
+  const usePublishDocument = () => useWorkflowAction('publish');
+  const useArchiveDocument = () => useWorkflowAction('archive');
+
   // Schedule publishing
   const useScheduleDocument = () => {
     return useMutation({
@@ -87,9 +109,27 @@ export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
       onSuccess: (_, { publicId }) => {
         queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists() });
         queryClient.invalidateQueries({ queryKey: queryKeys.documents.detail(publicId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.schedule(publicId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.notifications(publicId) });
       },
     });
   };
+
+  const useScheduledPublishing = (publicId: string, enabled = true) =>
+    useQuery({
+      queryKey: queryKeys.documents.schedule(publicId),
+      queryFn: () => client.get<{ items: readonly unknown[]; nextCursor: string | null }>(`/v1/documents/${publicId}/schedule`),
+      enabled: enabled && !!publicId,
+      staleTime: 30_000,
+    });
+
+  const useDocumentNotifications = (publicId: string, enabled = true) =>
+    useQuery({
+      queryKey: queryKeys.documents.notifications(publicId),
+      queryFn: () => client.get<{ items: readonly unknown[]; nextCursor: string | null }>(`/v1/documents/${publicId}/notifications`),
+      enabled: enabled && !!publicId,
+      staleTime: 30_000,
+    });
 
   // Rollback document
   const useRollbackDocument = () => {
@@ -147,7 +187,14 @@ export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
     useUpdateDocument,
     useDeleteDocument,
     useDocumentWorkflow,
+    useSubmitReview,
+    useApproveDocument,
+    useRejectDocument,
+    usePublishDocument,
+    useArchiveDocument,
     useScheduleDocument,
+    useScheduledPublishing,
+    useDocumentNotifications,
     useRollbackDocument,
     useExportDocument,
     useDocumentRevisions,

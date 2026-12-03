@@ -30,7 +30,7 @@ const refreshSchema = z.object({
 export function registerAuthRoutes(
   app: Hono,
   authAdapter: AuthAdapter,
-  options: { pbUrl: string; cookieName: string; cookieDomain?: string },
+  options: { pbUrl: string; cookieName: string; cookieDomain?: string; userRoles?: (userId: string) => Promise<readonly string[]> },
 ) {
   const isSecure = options.pbUrl.startsWith('https://');
   const cookieOptions = {
@@ -93,7 +93,8 @@ export function registerAuthRoutes(
   // Get current session/user
   app.get('/v1/auth/me', authMiddleware({ adapter: authAdapter, cookieName: options.cookieName }), async (c) => {
     const auth = c.get('auth');
-    return c.json({ userId: auth.userId, expiresAt: auth.expiresAt });
+    const roles = options.userRoles ? await options.userRoles(auth.userId) : [];
+    return c.json({ userId: auth.userId, expiresAt: auth.expiresAt, roles });
   });
 
   // Refresh session (token rotation)

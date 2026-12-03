@@ -6,6 +6,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 export interface AuthState {
   readonly userId?: string;
+  readonly roles: readonly string[];
   readonly isLoading: boolean;
   readonly isAuthenticated: boolean;
   readonly signOut: () => void;
@@ -13,6 +14,7 @@ export interface AuthState {
 }
 
 export const AuthContext = createContext<AuthState>({
+  roles: [],
   isLoading: false,
   isAuthenticated: false,
   signOut: () => undefined,
@@ -29,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const userId = me.data?.userId;
     return {
       ...(userId !== undefined ? { userId } : {}),
+      roles: me.data?.roles ?? [],
       isLoading: me.isLoading,
       isAuthenticated: userId !== undefined,
       signOut: () => {
@@ -38,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refreshSession.mutate();
       },
     };
-  }, [me.data?.userId, me.isLoading, logout, refreshSession]);
+  }, [me.data?.userId, me.data?.roles, me.isLoading, logout, refreshSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
