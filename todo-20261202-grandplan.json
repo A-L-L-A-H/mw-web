@@ -793,7 +793,7 @@
       "completed_at": "2026-12-03",
       "delivery": {
         "commits": [
-          "pending"
+          "9fdd28e"
         ],
         "evidence": {
           "typecheck": "green",
@@ -807,7 +807,12 @@
           "Hono auth middleware: authMiddleware/requirePermission/requireRole with 401/403 codes",
           "POST /api/concepts protected by ontology.concept.create",
           "RBAC migration seed verified present in pb_migrations/001_rbac_core.js and live PB"
-        ]
+        ],
+        "ci": {
+          "run_id": 47020151291,
+          "sha": "9fdd28e4c7d2174df96e250c8fa8534c77ebd30f",
+          "conclusion": "success"
+        }
       }
     },
     {
