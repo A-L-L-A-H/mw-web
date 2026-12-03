@@ -10,6 +10,7 @@
   "dependencies": {
     "@allah-com/domain": "workspace:*",
     "@allah-com/ports": "workspace:*",
+    "@allah-com/search-pocketbase": "workspace:*",
     "pocketbase": "^0.29.0"
   },
   "scripts": {

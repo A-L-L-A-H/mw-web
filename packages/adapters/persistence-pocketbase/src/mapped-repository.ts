@@ -11,6 +11,13 @@ export interface ProviderRecord {
   readonly [key: string]: unknown;
 }
 
+export interface SearchGatewayFilters {
+  readonly locale?: string;
+  readonly status?: string;
+  readonly author?: string;
+  readonly publishedOnly?: boolean;
+}
+
 export interface RecordGateway {
   list(collection: string, request: PageRequest): Promise<Page<ProviderRecord>>;
   findByPublicId(collection: string, publicId: string): Promise<ProviderRecord | null>;
@@ -19,6 +26,14 @@ export interface RecordGateway {
   update(collection: string, providerId: string, input: Record<string, unknown>): Promise<ProviderRecord>;
   delete(collection: string, providerId: string): Promise<void>;
   health(): Promise<{ status: "ok" | "degraded"; provider: string }>;
+  search(
+    collection: string,
+    query: string,
+    filters: SearchGatewayFilters,
+    cursor: string | undefined,
+    perPage: number,
+    fields?: string,
+  ): Promise<{ items: Record<string, unknown>[]; totalItems: number; nextCursor: string | null }>;
 }
 
 function comparePublicId(a: ProviderRecord, b: ProviderRecord): number {
@@ -192,6 +207,39 @@ export function createInMemoryGateway(seed: Record<string, readonly ProviderReco
       coll.records.splice(idx, 1);
     },
     health,
+    search: async function(
+      this: RecordGateway,
+      collection: string,
+      query: string,
+      filters: SearchGatewayFilters,
+      cursor: string | undefined,
+      perPage: number,
+      fields?: string
+    ): Promise<{ items: Record<string, unknown>[]; totalItems: number; nextCursor: string | null }> {
+      const request: PageRequest = {
+        locale: filters.locale ?? 'en',
+        limit: perPage,
+        ...(filters.publishedOnly ? {} : { status: 'published' }),
+        ...(cursor ? { cursor } : {}),
+        ...(filters.author ? { filter: `author_public_id = "${filters.author}"` } : {}),
+      };
+      const result = await this.list(collection, request);
+      // Mirror the live gateway's `~` contains match on title and content.
+      let items = result.items;
+      if (query && query.trim()) {
+        const q = query.trim().toLowerCase();
+        items = items.filter((record: ProviderRecord) => {
+          const title = String(record.title ?? '').toLowerCase();
+          const content = String(record.content ?? '').toLowerCase();
+          return title.includes(q) || content.includes(q);
+        });
+      }
+      return {
+        items: items as unknown as Record<string, unknown>[],
+        totalItems: items.length,
+        nextCursor: result.nextCursor,
+      };
+    },
     dump: () => Object.fromEntries([...store.entries()].map(([key, value]) => [key, value.records])),
   };
 }
