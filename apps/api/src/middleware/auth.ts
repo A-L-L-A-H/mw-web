@@ -1,6 +1,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import type { AuthAdapter } from '../auth/adapter';
+import { ROLE_PERMISSIONS } from '@allah-com/authorization';
 import { isAllowed } from './policy';
 
 export interface AuthMiddlewareOptions {
@@ -40,13 +41,19 @@ export function requirePermission(permission: string, options: AuthMiddlewareOpt
   return async (c, next) => {
     const auth = c.get('auth') as AuthContext | undefined;
     if (!auth) return unauthorized(c);
-    const roles = options.userRoles ? await options.userRoles(auth.userId) : [];
-    const conceptRole = roles.find((role) => ['ADMIN', 'SUPER_ADMIN', 'EDITOR'].includes(role)) ?? 'MEMBER';
     if (options.checkPermission) {
       if (!(await options.checkPermission(auth.userId, permission))) return forbidden(c, 'PERMISSION_DENIED');
-    } else if (!isAllowed({ role: conceptRole }, permission)) {
-      return forbidden(c, 'PERMISSION_DENIED');
+      await next();
+      return;
     }
+    // Static role matrix: a session may hold several roles; any of them granting the
+    // permission is enough. Unknown roles (e.g. the legacy PB "VIEWER") are ignored so
+    // the user falls back to the MEMBER baseline instead of being silently denied.
+    const roles = options.userRoles ? await options.userRoles(auth.userId) : [];
+    const knownRoles = roles.filter((role) => role in ROLE_PERMISSIONS);
+    const effectiveRoles = knownRoles.length > 0 ? knownRoles : ['MEMBER'];
+    const allowed = effectiveRoles.some((role) => isAllowed({ role }, permission));
+    if (!allowed) return forbidden(c, 'PERMISSION_DENIED');
     await next();
   };
 }

@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { prettyJSON } from 'hono/pretty-json';
 import { createPocketBaseAuthAdapter } from './auth/pocketbase-adapter';
+import { createPocketBaseUserRoles } from './auth/rbac';
 import type { AuthAdapter } from './auth/adapter';
 import { SESSION_COOKIE, CSRF_COOKIE } from './auth';
 import { registerConceptRoutes } from './routes/concepts';
@@ -20,6 +21,8 @@ interface AppOptions {
   readonly adminToken: string;
   readonly persistence?: PersistencePort;
   readonly authAdapter?: AuthAdapter;
+  /** Resolves RBAC role names for a user; injectable for tests. */
+  readonly userRoles?: (userId: string) => Promise<readonly string[]>;
 }
 
 export interface CorsOptions {
@@ -140,7 +143,11 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
   });
 
   // API v1 routes
-  const authOptions = { adapter: authAdapter, cookieName };
+  const userRoles = options.userRoles ?? createPocketBaseUserRoles({
+    endpoint: options.pbUrl,
+    adminToken: options.adminToken,
+  });
+  const authOptions = { adapter: authAdapter, cookieName, userRoles };
 
   registerConceptRoutes(app, getPersistence, authOptions);
   registerOntologyRoutes(app, getPersistence, authOptions);

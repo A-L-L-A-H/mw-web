@@ -1266,7 +1266,7 @@
       "id": "F",
       "name": "Ontology & Taxonomy",
       "description": "Graph API, tree operations, classification engine, versioning",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "E"
       ],
@@ -1386,7 +1386,7 @@
           "dependencies": [
             "F.2"
           ],
-          "notes": "Domain engine complete (packages/domain/src/ontology/classification.ts). POST /v1/concepts/:id/classify endpoint deferred with D.1."
+          "notes": "Delivered: domain ClassificationEngine (packages/domain/src/ontology/classification.ts) plus POST /v1/concepts/:publicId/classify endpoint (apps/api/src/routes/concepts.ts). Keyword rules match concept title/summary/labels; response is { conceptId, candidates: [{ taxonomyId, confidence, matchedRule }], created }. Rules are supplied in the request body because no classification_rules collection exists yet; apply=true persists missing candidates as secondary draft classifications and is idempotent (skips taxonomy/concept pairs already linked). Route tests: ranked candidates, idempotent apply, 404 for unknown concept. Caveat: rule storage and embedding-based classification are not implemented; rules are caller-supplied."
         },
         {
           "id": "F.6",
@@ -1409,7 +1409,7 @@
           "dependencies": [
             "F.1"
           ],
-          "notes": "Relation types + OntologyRevision entity, revision repository, and migration 015_ontology_revisions.js complete. GET revisions / POST revert endpoints deferred with D.1."
+          "notes": "Delivered: relation types + OntologyRevision entity + revision repository + migration 015_ontology_revisions.js, plus GET /v1/ontologies/:publicId/revisions, POST /v1/ontologies/:publicId/revisions (numbered snapshot, format 'ontology-revision/1'), and POST /v1/ontologies/:publicId/revert/:revisionId (apps/api/src/routes/ontologies.ts). Revert restores ontology header fields and reconciles taxonomy nodes in two passes (create/update first, then reparent), returning { reverted, ontologyId, revision, nodes: { created, updated, reparented } }. Route tests: list newest-first, snapshot numbering, revert restores taxonomy label, 404 for foreign revision, 403 for MEMBER role. Caveat: revert never deletes taxonomy nodes absent from the snapshot; unreadable snapshots return 422."
         },
         {
           "id": "F.7",
@@ -1437,7 +1437,31 @@
           ],
           "notes": "Delivered in commit 4e8a09e; exact-SHA CI run 47005219870 green (typecheck, lint, full test suite 108 pass / 2 skip)."
         }
-      ]
+      ],
+      "completed_at": "2026-12-03",
+      "delivery": {
+        "commits": [
+          "9b10656",
+          "pending"
+        ],
+        "evidence": {
+          "typecheck": "green",
+          "tests": "142 pass / 0 fail / 2 skip",
+          "lint": "green (dependency-direction 216 files, provider-isolation 129 files, 0 violations)",
+          "build": "green",
+          "e2e": "3 passed / 1 skipped"
+        },
+        "notes": [
+          "F.5: POST /v1/concepts/:id/classify endpoint with rule-based ClassificationEngine (keyword matching over title/summary/labels). Accepts rules in request body until classification_rules collection exists. apply=true persists secondary classifications idempotently.",
+          "F.6: GET /v1/ontologies/:id/revisions, POST /v1/ontologies/:id/revisions (create snapshot), POST /v1/ontologies/:id/revert/:revisionId (restores header + taxonomy fields, two-pass parent resolution, partial failure reports counts). Snapshot format: ontology-revision/1.",
+          "RBAC wiring: requirePermission now uses userRoles resolver (PocketBase user_roles collection via createPocketBaseUserRoles) falling back to MEMBER; isAllowed short-circuits for ADMIN/SUPER_ADMIN; permission keys aligned to @allah-com/authorization (ontology.create/update/delete, knowledge.document.*, research.delete)."
+        ],
+        "ci": {
+          "run_id": "pending",
+          "sha": "pending",
+          "conclusion": "pending"
+        }
+      }
     },
     {
       "id": "G",
@@ -3154,7 +3178,29 @@
         "Q"
       ]
     ],
-    "current_blocker": "None - F.3 (graph API) delivered; F.5 classify endpoint and F.6 revisions/revert endpoints, deferred on D.1, are now unblocked but not yet implemented.",
-    "next_action": "Deliver deferred F.5 POST /v1/concepts/:id/classify and F.6 GET revisions / POST revert endpoints, then close Phase F and start Phase G (Knowledge Documents & Content)."
+    "current_blocker": "None - Phase F (Ontology & Taxonomy) complete. F.5 classify endpoint and F.6 revisions/revert endpoints delivered with RBAC wiring.",
+    "next_action": "Start Phase G (Knowledge Documents & Content): G.1 knowledge document domain model, G.2 TipTap editor, G.3 autosave/revisions, G.4 publishing workflow UI+API, G.5 scheduled publishing cron, G.6 rollback, G.7 search integration, G.8 export.",
+    "completed_phases": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "in_progress_phase": "G",
+    "pending_phases": [
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q"
+    ]
   }
 }

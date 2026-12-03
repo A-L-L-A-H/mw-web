@@ -64,7 +64,7 @@ export function registerDocumentRoutes(
   app.post(
     '/v1/documents',
     auth,
-    requirePermission('document.create', authOptions),
+    requirePermission('knowledge.document.create', authOptions),
     async (c) => {
       const persistence = await getPersistence();
       const body = documentCreateSchema.parse(await c.req.json());
@@ -77,7 +77,7 @@ export function registerDocumentRoutes(
   app.patch(
     '/v1/documents/:publicId',
     auth,
-    requirePermission('document.update', authOptions),
+    requirePermission('knowledge.document.update', authOptions),
     async (c) => {
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');
@@ -90,7 +90,7 @@ export function registerDocumentRoutes(
   app.delete(
     '/v1/documents/:publicId',
     auth,
-    requirePermission('document.delete', authOptions),
+    requirePermission('knowledge.document.delete', authOptions),
     async (c) => {
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');
@@ -103,7 +103,7 @@ export function registerDocumentRoutes(
   app.post(
     '/v1/documents/:publicId/workflow',
     auth,
-    requirePermission('document.workflow', authOptions),
+    requirePermission('knowledge.document.workflow', authOptions),
     async (c) => {
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');

@@ -10,9 +10,9 @@ import {
 } from '../../packages/mail/src/index';
 
 describe('RBAC policy', () => {
-  test('has 8 roles and 34 permissions', () => {
+  test('has 8 roles and 41 permissions', () => {
     expect(ROLES.length).toBe(8);
-    expect(PERMISSIONS.length).toBe(34);
+    expect(PERMISSIONS.length).toBe(41);
   });
 
   test('denies unknown permissions, missing roles, and expired sessions', () => {

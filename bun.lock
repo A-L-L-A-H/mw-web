@@ -21,6 +21,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@allah-com/authorization": "workspace:*",
+        "@allah-com/domain": "workspace:*",
         "@allah-com/persistence-pocketbase": "workspace:*",
         "@allah-com/ports": "workspace:*",
         "hono": "^4.6.13",
