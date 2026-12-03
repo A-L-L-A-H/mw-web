@@ -59,6 +59,11 @@ function unescapeFilterValue(value: string): string {
   return value.replace(/\\(["\\])/g, '$1');
 }
 
+/** Escape a value for interpolation inside a PocketBase double-quoted filter literal. */
+export function escapeFilterValue(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 function parseFilter(filter: string): readonly FilterCondition[] {
   return filter.split(' && ').map((term) => ({
     anyOf: term.split(' || ').map((part) => {
@@ -219,9 +224,10 @@ export function createInMemoryGateway(seed: Record<string, readonly ProviderReco
       const request: PageRequest = {
         locale: filters.locale ?? 'en',
         limit: perPage,
-        ...(filters.publishedOnly ? {} : { status: 'published' }),
+        ...(filters.publishedOnly ? { status: 'published' } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
         ...(cursor ? { cursor } : {}),
-        ...(filters.author ? { filter: `author_public_id = "${filters.author}"` } : {}),
+        ...(filters.author ? { filter: `author_public_id = "${escapeFilterValue(filters.author)}"` } : {}),
       };
       const result = await this.list(collection, request);
       // Mirror the live gateway's `~` contains match on title and content.
