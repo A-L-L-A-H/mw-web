@@ -13,5 +13,5 @@ jobs:
       - run: bun lint
       - run: bun test
       - run: bun run build
-      - run: bun --cwd apps/web x playwright install --with-deps chromium
+      - run: bun --cwd apps/web playwright install --with-deps chromium
       - run: bun --cwd apps/web run test:e2e

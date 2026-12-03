@@ -862,12 +862,12 @@
               "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
               "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
             ],
-            "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
           },
           "caveats": [
             "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
             "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-            "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
           ]
         },
         {
@@ -903,12 +903,12 @@
               "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
               "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
             ],
-            "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
           },
           "caveats": [
             "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
             "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-            "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
           ]
         },
         {
@@ -947,12 +947,12 @@
               "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
               "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
             ],
-            "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
           },
           "caveats": [
             "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
             "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-            "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
           ]
         },
         {
@@ -989,12 +989,12 @@
               "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
               "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
             ],
-            "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
           },
           "caveats": [
             "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
             "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-            "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
           ]
         },
         {
@@ -1034,12 +1034,12 @@
               "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
               "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
             ],
-            "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
           },
           "caveats": [
             "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
             "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-            "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
           ]
         },
         {
@@ -1080,12 +1080,12 @@
               "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
               "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
             ],
-            "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+            "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
           },
           "caveats": [
             "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
             "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-            "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+            "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
           ]
         }
       ],
@@ -1103,7 +1103,7 @@
           "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
           "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
         ],
-        "ci": "CI workflow now runs build and Playwright chromium E2E (bun --cwd apps/web x playwright install --with-deps chromium; bun --cwd apps/web run test:e2e); CI staging credentials not configured"
+        "ci": "CI run 47038458420 on c659bba6bab6fee3b851ba6748a8a85102c05ffb failed at `bun --cwd apps/web x playwright install --with-deps chromium` with `error: Script not found \"x\"`; fix pending in next commit"
       },
       "completedTasks": [
         "D.1",
@@ -1116,7 +1116,7 @@
       "caveats": [
         "Document workflow/schedule/rollback/export endpoints are contract placeholders pending Phase G",
         "D.6 UI create/publish/view and role-based UI flows are not implemented; authenticated login smoke is credential-gated",
-        "CI workflow runs E2E locally against the built app; staging credentials and remote staging URL are not configured"
+        "CI E2E step failed because of invalid Bun CLI syntax; exact-SHA CI not yet green"
       ]
     },
     {
