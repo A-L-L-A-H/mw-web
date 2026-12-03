@@ -281,7 +281,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=web
 
       - name: Container vulnerability scan (Trivy — API)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: mw-web-api:ci
           format: table
@@ -290,7 +290,7 @@ jobs:
           severity: CRITICAL,HIGH
 
       - name: Container vulnerability scan (Trivy — Web)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: mw-web-web:ci
           format: table
@@ -299,7 +299,7 @@ jobs:
           severity: CRITICAL,HIGH
 
       - name: Container vulnerability scan (Trivy — PocketBase)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: mw-web-pocketbase:ci
           format: table
