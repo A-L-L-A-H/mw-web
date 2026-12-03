@@ -5,6 +5,8 @@ on:
     branches: [dev, main, "feat/**"]
   pull_request:
     branches: [dev, main]
+  # Re-run the full gate automatically when a release fails post-deploy health.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -360,8 +362,11 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     needs: [quality, test, security, build, e2e, docker]
+    outputs:
+      passed: ${{ steps.verify.outputs.passed }}
     steps:
       - name: Verify all required gates passed
+        id: verify
         run: |
           for result in \
             "${{ needs.quality.result }}" \
@@ -372,7 +377,9 @@ jobs:
             "${{ needs.docker.result }}"; do
             if [ "$result" != "success" ]; then
               echo "::error::One or more CI quality gates failed."
+              echo "passed=false" >> "$GITHUB_OUTPUT"
               exit 1
             fi
           done
+          echo "passed=true" >> "$GITHUB_OUTPUT"
           echo "All CI quality gates passed!"
