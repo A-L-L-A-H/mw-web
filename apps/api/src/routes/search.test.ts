@@ -214,4 +214,57 @@ describe('GET /v1/search', () => {
     expect(serialized).not.toContain('<script>');
     expect(serialized).toContain('&lt;script&gt;');
   });
+
+  // H.4: Typeahead / autocomplete tests
+  test('suggest endpoint returns lightweight suggestions for MEMBER', async () => {
+    const { res, body } = await suggest(member.app, 'q=welcome');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(body.suggestions)).toBe(true);
+    expect(body.suggestions.length).toBeGreaterThan(0);
+    expect(body.suggestions[0]).toHaveProperty('id');
+    expect(body.suggestions[0]).toHaveProperty('title');
+    expect(body.suggestions[0]).toHaveProperty('type');
+    expect(body.suggestions[0]).toHaveProperty('locale');
+  });
+
+  test('suggest endpoint limits results via limit parameter', async () => {
+    const { res, body } = await suggest(member.app, 'q=welcome&limit=1');
+    expect(res.status).toBe(200);
+    expect(body.suggestions.length).toBeLessThanOrEqual(1);
+  });
+
+  test('suggest endpoint returns 400 when query is missing', async () => {
+    const { res } = await suggest(member.app, 'q=');
+    expect(res.status).toBe(400);
+  });
+
+  test('suggest endpoint returns 401 when unauthenticated', async () => {
+    const res = await member.app.request('/v1/search/suggest?q=welcome');
+    expect(res.status).toBe(401);
+  });
+
+  test('suggest endpoint returns 403 when user lacks knowledge.read permission', async () => {
+    const { res } = await suggest(moderator.app, 'q=welcome');
+    expect(res.status).toBe(403);
+  });
+
+  test('suggest respects locale filter', async () => {
+    const { res, body } = await suggest(member.app, 'q=panduan&locale=id');
+    expect(res.status).toBe(200);
+    expect(body.suggestions.length).toBeGreaterThan(0);
+    expect(body.suggestions[0]!.locale).toBe('id');
+  });
+
+  test('suggest defaults to published-only (no draft results)', async () => {
+    const { res, body } = await suggest(member.app, 'q=draft');
+    expect(res.status).toBe(200);
+    expect(body.suggestions.length).toBe(0);
+  });
 });
+
+async function suggest(app: ReturnType<typeof createApp>, query: string, headers: Record<string, string> = {}) {
+  const res = await app.request(`/v1/search/suggest?${query}`, {
+    headers: { cookie: 'allah-com_session=test-session', ...headers },
+  });
+  return { res, body: (await res.json()) as { suggestions: Array<{ id: string; title: string; type: string; locale: string }> } };
+}

@@ -15,6 +15,12 @@ const searchQuerySchema = z.object({
   cursor: z.string().optional(),
 });
 
+const suggestQuerySchema = z.object({
+  q: z.string().min(1).max(100),
+  locale: z.enum(['id', 'en', 'ar']).optional(),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+});
+
 export function registerSearchRoutes(
   app: Hono,
   getPersistence: () => Promise<PocketBasePersistencePort>,
@@ -66,5 +72,36 @@ export function registerSearchRoutes(
         totalCount: result.totalCount,
       },
     });
+  });
+
+  // H.4: Typeahead / autocomplete endpoint
+  app.get('/v1/search/suggest', auth, requirePermission('knowledge.read', authOptions), async (c) => {
+    const persistence = await getPersistence();
+    const rawQuery = c.req.query();
+    const parsed = suggestQuerySchema.safeParse(rawQuery);
+    if (!parsed.success) {
+      return c.json({ error: 'invalid query', details: parsed.error.flatten() }, 400);
+    }
+
+    const p = parsed.data;
+    const request: Parameters<typeof persistence.search.search>[0] = {
+      query: p.q,
+      locale: p.locale ?? 'en',
+      limit: p.limit,
+      includeUnpublished: false,
+      filters: {},
+    };
+
+    const result = await persistence.search.search(request);
+
+    // Return lightweight suggestions for typeahead
+    const suggestions = result.items.map((item) => ({
+      id: item.publicId,
+      title: item.title,
+      type: item.type,
+      locale: item.locale,
+    }));
+
+    return c.json({ suggestions });
   });
 }
