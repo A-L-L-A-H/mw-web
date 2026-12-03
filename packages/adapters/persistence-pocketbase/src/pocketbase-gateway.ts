@@ -158,7 +158,9 @@ function buildFilter(request: PageRequest): string {
     filters.push(`status = "${escapeFilterValue(request.status)}"`);
   }
   if (request.filter) {
-    // Caller-supplied provider-specific filter expression (advanced use only).
+    // Internal-only provider filter expression (advanced use only). Every
+    // interpolation site must escape user-originated values with
+    // escapeFilterValue; route input must never be forwarded as raw filter text.
     filters.push(`(${request.filter})`);
   }
   return filters.join(' && ');
