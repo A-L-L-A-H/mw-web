@@ -68,8 +68,12 @@ export function registerDocumentRoutes(
     async (c) => {
       const persistence = await getPersistence();
       const body = documentCreateSchema.parse(await c.req.json());
+      const auth = c.get('auth') as { userId?: string } | undefined;
       const publicId = body.publicId ?? crypto.randomUUID();
-      const created = await persistence.repositories.documents!.create(publicId, body);
+      const created = await persistence.repositories.documents!.create(publicId, {
+        ...body,
+        author_public_id: body.authorPublicId ?? auth?.userId ?? 'system',
+      });
       return c.json(created, 201);
     },
   );

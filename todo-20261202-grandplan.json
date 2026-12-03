@@ -1497,26 +1497,45 @@
         {
           "id": "G.2",
           "name": "Implement TipTap editor with extensions",
-          "description": "TipTap/ProseMirror in web: heading, list, table, code block, math (KaTeX), embed (image, video, iframe), mention (@concept, #ontology)",
+          "description": "TipTap/ProseMirror in web: heading, list, table, code block, math (KaTeX), embeds, mention (@concept, #ontology)",
           "type": "implementation",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "estimated_hours": 4,
           "acceptance_criteria": [
-            "apps/web/src/components/Editor.tsx with TipTap",
-            "Extensions: Heading, BulletList, OrderedList, Table, CodeBlock, Math (KaTeX), Image, Video, Iframe",
+            "apps/web/src/components/editor/Editor.tsx with TipTap",
+            "Extensions: Heading, BulletList, OrderedList, Table, CodeBlock, Math (KaTeX), Image, and sandboxed provider-allowlisted YouTube/Vimeo iframe embeds; arbitrary iframe HTML is intentionally unsupported",
             "Mention extension: @concept → autocomplete from API, #ontology → autocomplete",
             "Output: JSON (TipTap) + HTML + Markdown",
-            "Collaborative editing ready (Yjs binding points)"
+            "Editor change/output callbacks provide integration points for future collaborative editing; Yjs collaboration provider is not implemented"
           ],
           "deliverables": [
-            "apps/web/src/components/Editor.tsx",
-            "apps/web/src/lib/editor/"
+            "apps/web/src/components/editor/Editor.tsx",
+            "apps/web/src/components/editor/EditorToolbar.tsx",
+            "apps/web/src/components/editor/KatexPlugin.tsx",
+            "apps/web/src/components/editor/MentionSuggestions.tsx",
+            "apps/web/src/components/editor/VideoEmbed.tsx",
+            "apps/web/src/components/editor/Editor.test.ts",
+            "apps/web/app/[locale]/documents/page.tsx"
           ],
           "dependencies": [
             "G.1",
             "D.3"
-          ]
+          ],
+          "evidence": {
+            "verifiedAt": "2026-12-03",
+            "typecheck": "bun x tsc --noEmit -p apps/web/tsconfig.json green after final fixes; bun run lint green across api and web",
+            "lint": "bun run lint green; dependency-direction scanned 224 files with 0 violations; provider-isolation scanned 137 files with 0 violations",
+            "tests": "bun test: 150 pass / 0 fail / 2 skip after final fixes; editor test 8 pass / 0 fail",
+            "build": "bun run build green; Next.js generated 16 static pages for id/en/ar after final fixes",
+            "e2e": "cd apps/web && bun run test:e2e: 3 passed / 1 skipped (credential-gated login) after final fixes",
+            "outputFormats": "JSON via onChange, HTML and Markdown via optional onOutputChange; verified MarkdownManager serialization (# Hello\\n\\nworld); custom math and video nodes have Markdown renderers",
+            "security": "Link hrefs restricted to http/https; image insertion restricted to http/https; video embeds restricted to allowlisted YouTube/Vimeo URLs; legacy text parsed as text",
+            "editorFix": "External content sync, autosave debounce/retry/single-flight guard, unmount flush, controlled insert dialogs, KaTeX stylesheet and safe Markdown renderers added after independent review",
+            "ci": "pending for G.2 implementation commit"
+          },
+          "notes": "TipTap v3 editor supports rich-text toolbar, KaTeX inline/block math with stylesheet, safe sandboxed YouTube/Vimeo embeds, @concept/#ontology API autocomplete, RTL locale direction, read-only rendering, debounced save callback, word/character counts, and JSON/HTML/Markdown output callbacks. Arbitrary iframe HTML is deliberately not allowed. Yjs provider remains out of scope/not implemented; callbacks are integration points only."
+
         },
         {
           "id": "G.3",
@@ -1660,7 +1679,14 @@
             "G.1"
           ]
         }
-      ]
+      ],
+      "delivery": {
+        "ci": {
+          "run_id": "47047154127",
+          "sha": "4243a0fd7d16777c2f11366533a6d53b4810c123",
+          "conclusion": "success"
+        }
+      }
     },
     {
       "id": "H",
@@ -3179,8 +3205,8 @@
         "Q"
       ]
     ],
-    "current_blocker": "None - G.1 knowledge document domain model complete. Ready for G.2 TipTap editor implementation.",
-    "next_action": "Start G.2 TipTap editor with extensions (heading, list, table, code block, math, embed, mention), G.3 autosave/revisions, G.4 publishing workflow UI+API, G.5 scheduled publishing cron, G.6 rollback, G.7 search integration, G.8 export.",
+    "current_blocker": "G.2 implementation is locally verified; exact-SHA CI for its delivery commit is pending.",
+    "next_action": "Complete G.2 delivery (commit, non-force push, exact-SHA CI), then implement G.3 autosave/revision history/diff/restore.",
     "completed_phases": [
       "A",
       "B",

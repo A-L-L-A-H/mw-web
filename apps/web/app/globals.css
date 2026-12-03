@@ -1,3 +1,5 @@
+@import 'katex/dist/katex.min.css';
+
 :root { color-scheme: light; --paper: #fdf8f0; --ink: #1a1a1a; --vermilion: #c41e3a; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: Georgia, serif; }
