@@ -1532,7 +1532,7 @@
             "outputFormats": "JSON via onChange, HTML and Markdown via optional onOutputChange; verified MarkdownManager serialization (# Hello\\n\\nworld); custom math and video nodes have Markdown renderers",
             "security": "Link hrefs restricted to http/https; image insertion restricted to http/https; video embeds restricted to allowlisted YouTube/Vimeo URLs; legacy text parsed as text",
             "editorFix": "External content sync, autosave debounce/retry/single-flight guard, unmount flush, controlled insert dialogs, KaTeX stylesheet and safe Markdown renderers added after independent review",
-            "ci": "pending for G.2 implementation commit"
+            "ci": "G.2 commit f61939670f9374548e17b6e64afa0e22becc09b8; GitHub Actions run 47061851266 verify success; https://github.com/A-L-L-A-H/mw-web/actions/runs/47061851266"
           },
           "notes": "TipTap v3 editor supports rich-text toolbar, KaTeX inline/block math with stylesheet, safe sandboxed YouTube/Vimeo embeds, @concept/#ontology API autocomplete, RTL locale direction, read-only rendering, debounced save callback, word/character counts, and JSON/HTML/Markdown output callbacks. Arbitrary iframe HTML is deliberately not allowed. Yjs provider remains out of scope/not implemented; callbacks are integration points only."
 
