@@ -23,3 +23,5 @@ export function assertResearchInvariant(record: ResearchRecord): void {
 export function nextRevision(record: ResearchRecord, statement: string): ResearchRecord {
   return { ...record, statement, revision: record.revision + 1, status: 'draft' };
 }
+
+export * from './csl';
