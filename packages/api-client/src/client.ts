@@ -193,6 +193,8 @@ export const queryKeys = {
     list: (params: Record<string, unknown>) => [...queryKeys.documents.lists(), params] as const,
     details: () => [...queryKeys.documents.all, 'detail'] as const,
     detail: (publicId: string) => [...queryKeys.documents.details(), publicId] as const,
+    revisions: (publicId: string) => [...queryKeys.documents.all, 'revisions', publicId] as const,
+    revision: (publicId: string, revisionId: string) => [...queryKeys.documents.all, 'revision', publicId, revisionId] as const,
   },
   auth: {
     me: ['auth', 'me'] as const,

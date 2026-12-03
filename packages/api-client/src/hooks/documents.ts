@@ -1,6 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createApiClient, queryKeys } from '../client';
-import type { DocumentCreate, DocumentUpdate, DocumentListQuery, DocumentResponse, DocumentPage, WorkflowActionRequest, ScheduleRequest, RollbackRequest } from '../types';
+import type {
+  DocumentCreate,
+  DocumentUpdate,
+  DocumentListQuery,
+  DocumentResponse,
+  DocumentPage,
+  WorkflowActionRequest,
+  ScheduleRequest,
+  RollbackRequest,
+  DocumentRevision,
+  DocumentRevisionCreate,
+} from '../types';
 
 export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
   const queryClient = useQueryClient();
@@ -100,6 +111,35 @@ export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
     });
   };
 
+  // Document revisions
+  const useDocumentRevisions = (publicId: string, enabled = true) => {
+    return useQuery({
+      queryKey: queryKeys.documents.revisions(publicId),
+      queryFn: () => client.get<{ items: DocumentRevision[]; nextCursor: string | null }>(`/v1/documents/${publicId}/revisions`),
+      enabled: enabled && !!publicId,
+      staleTime: 30_000,
+    });
+  };
+
+  const useDocumentRevision = (publicId: string, revisionId: string, enabled = true) => {
+    return useQuery({
+      queryKey: queryKeys.documents.revision(publicId, revisionId),
+      queryFn: () => client.get<DocumentRevision>(`/v1/documents/${publicId}/revisions/${revisionId}`),
+      enabled: enabled && !!publicId && !!revisionId,
+      staleTime: 30_000,
+    });
+  };
+
+  const useCreateDocumentRevision = () => {
+    return useMutation({
+      mutationFn: ({ publicId, data }: { publicId: string; data: DocumentRevisionCreate }) =>
+        client.post<DocumentRevision>(`/v1/documents/${publicId}/revisions`, data),
+      onSuccess: (_, { publicId }) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.revisions(publicId) });
+      },
+    });
+  };
+
   return {
     useDocuments,
     useDocument,
@@ -110,5 +150,8 @@ export function useDocumentsApi(client: ReturnType<typeof createApiClient>) {
     useScheduleDocument,
     useRollbackDocument,
     useExportDocument,
+    useDocumentRevisions,
+    useDocumentRevision,
+    useCreateDocumentRevision,
   };
 }

@@ -30,6 +30,7 @@ import { EditorToolbar } from './EditorToolbar';
 import { fetchMentionSuggestions, createMentionRenderer } from './MentionSuggestions';
 import { KatexPlugin, MathBlock } from './KatexPlugin';
 import { VideoEmbed } from './VideoEmbed';
+import { createAutosave, type AutosaveController, type AutosaveState } from '../../lib/autosave';
 
 export type EditorDocument = JSONContent;
 export type EditorContentValue = EditorDocument | string | null | undefined;
@@ -41,6 +42,8 @@ export interface EditorOutputFormats {
   markdown: string;
 }
 
+import type { KnowledgeDocumentRevision } from '@allah-com/domain';
+
 export interface EditorProps {
   content: EditorContentValue;
   onChange: (content: EditorDocument) => void;
@@ -50,6 +53,10 @@ export interface EditorProps {
   placeholder?: string;
   onSave?: (content: EditorDocument) => void | Promise<void>;
   autoSaveDelay?: number;
+  // G.3 Autosave & Revision History
+  document?: { publicId: string; content: string; version: number } | null;
+  actorPublicId?: string;
+  onRevisionCreate?: (revision: Omit<KnowledgeDocumentRevision, 'publicId' | 'version'>) => Promise<void>;
 }
 
 const EMPTY_DOCUMENT: EditorDocument = { type: 'doc', content: [{ type: 'paragraph' }] };
@@ -194,26 +201,30 @@ export function Editor({
   readonly = false,
   placeholder = 'Start writing…',
   onSave,
-  autoSaveDelay = 2000,
+  autoSaveDelay = 30000,
+  document,
+  actorPublicId,
+  onRevisionCreate,
 }: EditorProps) {
   const extensions = useMemo(() => createExtensions(locale, placeholder), [locale, placeholder]);
   const onChangeRef = useRef(onChange);
   const onOutputRef = useRef(onOutputChange);
   const onSaveRef = useRef(onSave);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const savedContentRef = useRef(JSON.stringify(parseEditorContent(content)));
+  const onRevisionCreateRef = useRef(onRevisionCreate);
   const editorRef = useRef<ReturnType<typeof useEditor>>(null);
   const [saveStatus, setSaveStatus] = useState<EditorSaveStatus>('saved');
   const [stats, setStats] = useState(() => textStats(''));
-  const isSavingRef = useRef(false);
+  const [autosaveState, setAutosaveState] = useState<AutosaveState>({ status: 'idle', lastSavedAt: null, pendingRevision: null });
 
   onChangeRef.current = onChange;
   onOutputRef.current = onOutputChange;
   onSaveRef.current = onSave;
+  onRevisionCreateRef.current = onRevisionCreate;
 
   // Sync content prop changes to editor
   const contentRef = useRef(content);
   contentRef.current = content;
+  const savedContentRef = useRef(JSON.stringify(parseEditorContent(content)));
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -227,16 +238,68 @@ export function Editor({
     }
   }, [content]);
 
+  // Autosave controller
+  const autosaveRef = useRef<AutosaveController | null>(null);
+  const documentRef = useRef(document);
+  documentRef.current = document;
+  const actorPublicIdRef = useRef(actorPublicId);
+  actorPublicIdRef.current = actorPublicId;
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  const autoSaveDelayRef = useRef(autoSaveDelay);
+  autoSaveDelayRef.current = autoSaveDelay;
+
+  useEffect(() => {
+    if (!onSave || !onRevisionCreate) return;
+
+    const controller = createAutosave({
+      delayMs: autoSaveDelayRef.current,
+      getDocument: () => {
+        const current = documentRef.current;
+        if (!current || !actorPublicIdRef.current) return null;
+        return {
+          publicId: current.publicId as any,
+          locale: localeRef.current,
+          title: '',
+          slug: '',
+          content: current.content,
+          format: 'markdown' as const,
+          status: 'draft' as const,
+          authorPublicId: actorPublicIdRef.current as any,
+          publishedAt: null,
+          tags: [] as readonly string[],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      },
+      getActorPublicId: () => actorPublicIdRef.current as any,
+      onSave: async (editorContent: JSONContent) => {
+        await onSaveRef.current?.(editorContent);
+      },
+      onRevisionCreate: async (revision) => {
+        await onRevisionCreateRef.current?.(revision);
+      },
+    });
+
+    autosaveRef.current = controller;
+
+    const unsubscribe = controller.subscribe((state) => {
+      setAutosaveState(state);
+    });
+
+    return () => {
+      unsubscribe();
+      controller.destroy();
+      autosaveRef.current = null;
+    };
+  }, [onSave, onRevisionCreate]);
+
   const flushAutosave = useCallback(() => {
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
-    }
-    if (isSavingRef.current) return;
-    const editor = editorRef.current;
-    const save = onSaveRef.current;
-    if (editor && save) {
-      void saveNow(true);
+    if (autosaveRef.current) {
+      const editor = editorRef.current;
+      if (editor) {
+        autosaveRef.current.saveOnBlur(editor.getJSON());
+      }
     }
   }, []);
 
@@ -244,41 +307,50 @@ export function Editor({
     const editor = editorRef.current;
     const save = onSaveRef.current;
     if (!editor || !save) return;
-    if (isSavingRef.current) return;
 
-    const document = editor.getJSON();
-    const serialized = JSON.stringify(document);
+    const documentContent = editor.getJSON();
+    const serialized = JSON.stringify(documentContent);
     if (!force && serialized === savedContentRef.current) {
       setSaveStatus('saved');
       return;
     }
 
-    isSavingRef.current = true;
     setSaveStatus('saving');
     try {
-      await save(document);
+      await save(documentContent);
       savedContentRef.current = serialized;
       setSaveStatus('saved');
-      // Reschedule autosave after successful save
-      if (onSaveRef.current) {
-        saveTimerRef.current = setTimeout(() => void saveNow(), autoSaveDelay);
-      }
-    } catch {
+      // Let autosave controller handle revision creation; don't double-save
+    } catch (error) {
       setSaveStatus('error');
-      // Reschedule autosave after error so retries continue
-      if (onSaveRef.current) {
-        saveTimerRef.current = setTimeout(() => void saveNow(), autoSaveDelay);
-      }
-    } finally {
-      isSavingRef.current = false;
+      throw error;
     }
-  }, [autoSaveDelay]);
+  }, []);
+
+  const handleBlurRef = useRef<() => void>(() => {});
+  const handleBlur = useCallback(() => {
+    if (autosaveRef.current) {
+      const editor = editorRef.current;
+      if (editor) {
+        autosaveRef.current.saveOnBlur(editor.getJSON());
+      }
+    }
+  }, []);
+  handleBlurRef.current = handleBlur;
 
   const editor = useEditor({
     extensions,
     content: parseEditorContent(content),
     editable: !readonly,
     immediatelyRender: false,
+    editorProps: {
+      handleDOMEvents: {
+        blur: () => {
+          handleBlurRef.current();
+          return false;
+        },
+      },
+    },
     onCreate: ({ editor: createdEditor }) => {
       setStats(textStats(createdEditor.getText()));
     },
@@ -289,9 +361,8 @@ export function Editor({
       setStats(textStats(changedEditor.getText()));
       setSaveStatus('unsaved');
 
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-      if (onSaveRef.current) {
-        saveTimerRef.current = setTimeout(() => void saveNow(), autoSaveDelay);
+      if (autosaveRef.current) {
+        autosaveRef.current.scheduleSave(document);
       }
     },
   }, [extensions, readonly]);
@@ -311,6 +382,9 @@ export function Editor({
 
   if (!editor) return null;
 
+  // Derive save status from autosave if available
+  const effectiveSaveStatus = autosaveState.status === 'saving' ? 'saving' : autosaveState.status === 'error' ? 'error' : saveStatus;
+
   return (
     <section className="editor-container" aria-label={readonly ? 'Document content' : 'Document editor'} onKeyDown={handleKeyDown}>
       {!readonly && <EditorToolbar editor={editor} />}
@@ -321,10 +395,15 @@ export function Editor({
         <footer className="editor-status" aria-live="polite">
           <span>{stats.words} words</span>
           <span>{stats.characters} characters</span>
-          <span data-status={saveStatus}>
-            {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved' : saveStatus === 'error' ? 'Save failed' : 'Unsaved changes'}
+          <span data-status={effectiveSaveStatus}>
+            {effectiveSaveStatus === 'saving' ? 'Saving…' : effectiveSaveStatus === 'saved' ? 'Saved' : effectiveSaveStatus === 'error' ? 'Save failed' : 'Unsaved changes'}
           </span>
-          <button type="button" onClick={() => void saveNow(true)} disabled={!onSave || saveStatus === 'saving'}>
+          {autosaveState.lastSavedAt && (
+            <span className="autosave-last-saved" title={autosaveState.lastSavedAt.toISOString()}>
+              Last saved: {autosaveState.lastSavedAt.toLocaleTimeString()}
+            </span>
+          )}
+          <button type="button" onClick={() => void saveNow(true)} disabled={!onSave || effectiveSaveStatus === 'saving'}>
             Save now
           </button>
         </footer>

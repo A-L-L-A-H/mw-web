@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@allah-com/api-client": "workspace:*",
+    "@allah-com/domain": "workspace:*",
     "@allah-com/i18n": "workspace:*",
     "@tanstack/react-query": "^5.59.0",
     "@tiptap/core": "^3.35.1",

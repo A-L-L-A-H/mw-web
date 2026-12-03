@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { Hono } from 'hono';
 import { authMiddleware, requirePermission, requireRole } from '../middleware/auth';
-import type { PersistencePort } from '@allah-com/ports';
+import type { PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
+import { parsePublicId, createPublicId } from '@allah-com/domain';
 
 const documentCreateSchema = z.object({
   publicId: z.string().uuid().optional(),
@@ -34,7 +35,7 @@ const workflowActionSchema = z.object({
 
 export function registerDocumentRoutes(
   app: Hono,
-  getPersistence: () => Promise<PersistencePort>,
+  getPersistence: () => Promise<PocketBasePersistencePort>,
   authOptions: { adapter: any; cookieName: string },
 ) {
   const auth = authMiddleware(authOptions);
@@ -158,6 +159,74 @@ export function registerDocumentRoutes(
       // Create publication_rollback record and restore from document_revisions
       // TODO: Implement when Phase G.6 lands
       return c.json({ rolledBack: true, documentId: publicId, targetVersion: body.targetVersion });
+    },
+  );
+
+  // Revision history endpoints
+  app.get(
+    '/v1/documents/:publicId/revisions',
+    auth,
+    async (c) => {
+      const persistence = await getPersistence();
+      const publicId = c.req.param('publicId');
+
+      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
+      if (!doc) return c.json({ error: 'not found' }, 404);
+
+      const revisions = await persistence.documentRevision.findByDocument(publicId);
+      return c.json({ items: revisions, nextCursor: null });
+    },
+  );
+
+  app.get(
+    '/v1/documents/:publicId/revisions/:revisionId',
+    auth,
+    async (c) => {
+      const persistence = await getPersistence();
+      const publicId = c.req.param('publicId');
+      const revisionId = c.req.param('revisionId');
+
+      const revision = await persistence.documentRevision.findByPublicId(revisionId);
+      if (!revision) return c.json({ error: 'not found' }, 404);
+      if (revision.documentPublicId !== publicId) {
+        return c.json({ error: 'not found' }, 404);
+      }
+
+      return c.json(revision);
+    },
+  );
+
+  app.post(
+    '/v1/documents/:publicId/revisions',
+    auth,
+    requirePermission('knowledge.document.update', authOptions),
+    async (c) => {
+      const persistence = await getPersistence();
+      const publicId = c.req.param('publicId');
+
+      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
+      if (!doc) return c.json({ error: 'not found' }, 404);
+
+      const body = z
+        .object({
+          previousState: z.record(z.unknown()).optional().nullable(),
+          newState: z.record(z.unknown()),
+          rationale: z.string().optional(),
+        })
+        .parse(await c.req.json());
+
+      const auth = c.get('auth') as { userId?: string } | undefined;
+
+      const revision = await persistence.documentRevision.create({
+        documentPublicId: parsePublicId(publicId),
+        previousState: body.previousState ?? null,
+        newState: body.newState,
+        rationale: body.rationale ?? null,
+        actorPublicId: auth?.userId ? parsePublicId(auth.userId) : createPublicId(),
+        createdAt: new Date().toISOString(),
+      });
+
+      return c.json(revision, 201);
     },
   );
 

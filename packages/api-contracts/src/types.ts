@@ -50,6 +50,10 @@ export type WorkflowActionRequest = z.infer<typeof schemas.workflowActionRequest
 export type ScheduleRequest = z.infer<typeof schemas.scheduleRequestSchema>;
 export type RollbackRequest = z.infer<typeof schemas.rollbackRequestSchema>;
 
+export type DocumentRevision = z.infer<typeof schemas.documentRevisionSchema>;
+export type DocumentRevisionCreate = z.infer<typeof schemas.documentRevisionCreateSchema>;
+export type DocumentRevisionListQuery = z.infer<typeof schemas.documentRevisionListQuerySchema>;
+
 // Auth types
 export type SignupRequest = z.infer<typeof schemas.signupRequestSchema>;
 export type LoginRequest = z.infer<typeof schemas.loginRequestSchema>;

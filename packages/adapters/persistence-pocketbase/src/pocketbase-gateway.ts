@@ -34,6 +34,8 @@ const ALLOWED_FIELDS = new Set([
   'voter', 'choice', 'voted_at', 'moderator', 'parent_post', 'ontology',
   'taxonomy', 'concept', 'value', 'source', 'target', 'voting_starts_at',
   'voting_ends_at',
+  // Document revision fields
+  'document',
   // Fields consumed by domain mappers (taxonomy, ontology revisions, research,
   // and concept graph traversal); omitting these silently drops live data.
   'change_summary', 'evidence_count', 'from_concept', 'inverse_name',

@@ -197,6 +197,28 @@ export const rollbackRequestSchema = z.object({
   targetVersion: z.number().int().min(1),
 });
 
+// Revision schemas
+export const documentRevisionSchema = z.object({
+  publicId: uuidSchema,
+  documentPublicId: uuidSchema,
+  version: z.number().int().min(1),
+  previousState: z.record(z.unknown()).nullable(),
+  newState: z.record(z.unknown()),
+  rationale: z.string().nullable(),
+  actorPublicId: z.string(),
+  createdAt: z.string().datetime(),
+});
+
+export const documentRevisionCreateSchema = z.object({
+  previousState: z.record(z.unknown()).optional().nullable(),
+  newState: z.record(z.unknown()),
+  rationale: z.string().optional(),
+});
+
+export const documentRevisionListQuerySchema = paginationSchema.extend({
+  documentPublicId: uuidSchema.optional(),
+});
+
 // ============================================================================
 // Auth schemas
 // ============================================================================

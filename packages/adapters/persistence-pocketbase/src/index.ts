@@ -9,6 +9,7 @@ import {
   createConceptRelationshipRepository,
   createOntologyRevisionRepository,
 } from './ontology-repository';
+import { createDocumentRevisionRepository } from './document-revision-repository';
 
 export type PocketBaseRecord = ProviderRecord;
 
@@ -38,6 +39,7 @@ export interface PocketBasePersistencePort extends PersistencePort {
   readonly relationType: ReturnType<typeof createRelationTypeRepository>;
   readonly conceptRelationship: ReturnType<typeof createConceptRelationshipRepository>;
   readonly ontologyRevision: ReturnType<typeof createOntologyRevisionRepository>;
+  readonly documentRevision: ReturnType<typeof createDocumentRevisionRepository>;
 }
 
 export async function createPocketBasePersistenceAdapter(
@@ -90,6 +92,7 @@ export async function createPocketBasePersistenceAdapter(
     relationType: createRelationTypeRepository(gateway),
     conceptRelationship: createConceptRelationshipRepository(gateway),
     ontologyRevision: createOntologyRevisionRepository(gateway),
+    documentRevision: createDocumentRevisionRepository(gateway),
     health: async () => gateway.health(),
   };
 }
