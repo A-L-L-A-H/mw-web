@@ -4,6 +4,12 @@ import { PublicProposals } from '../../src/modules/public/proposals';
 import { ResearchIndex } from '../../src/modules/public/research-index';
 import { buildLocalizedPath, parseLocale, translate, locales, type SupportedLocale } from '@allah-com/i18n';
 
+export const dynamic = 'force-dynamic';
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
 export default async function PublicHomePage({
   params,
 }: {

@@ -1,70 +1,52 @@
-version: '3.8'
-
 services:
   pocketbase:
     image: ghcr.io/pocketbase/pocketbase:0.22.22
-    container_name: mw-web-pocketbase
-    ports:
-      - "8090:8090"
+    restart: unless-stopped
     volumes:
-      - ./pocketbase/pb_data:/pb_data
-      - ./pocketbase/pb_migrations:/pb_migrations
-      - ./pocketbase/pb_hooks:/pb_hooks
+      - pb_data:/pb_data
+      - ./pocketbase/pb_migrations:/pb_migrations:ro
+      - ./pocketbase/pb_hooks:/pb_hooks:ro
     command: ["serve", "--http=0.0.0.0:8090", "--dir=/pb_data", "--migrationsDir=/pb_migrations", "--hooksDir=/pb_hooks"]
-    environment:
-      - PB_ADMIN_EMAIL=${POCKETBASE_ADMIN_EMAIL:-admin@allah.com}
-      - PB_ADMIN_PASSWORD=${POCKETBASE_ADMIN_PASSWORD:-changeme123}
-      - PB_ENCRYPTION_KEY=${POCKETBASE_ENCRYPTION_KEY:-dev-encryption-key-change-in-production}
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8090/api/health"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
-    restart: unless-stopped
 
   api:
     build:
       context: .
-      dockerfile: packages/api/Dockerfile
-    container_name: mw-web-api
-    ports:
-      - "3001:3001"
+      dockerfile: Dockerfile
+    image: mw-web-api:latest
+    restart: unless-stopped
     environment:
-      - NODE_ENV=development
-      - PORT=3001
-      - POCKETBASE_ENDPOINT=http://pocketbase:8090
-      - POCKETBASE_ADMIN_TOKEN=${POCKETBASE_ADMIN_TOKEN}
-      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-dev-secret-change-in-production}
-      - BETTER_AUTH_URL=http://localhost:3001
-    volumes:
-      - ./packages/api:/app
-      - /app/node_modules
+      NODE_ENV: production
+      PORT: "3001"
+      PB_URL_INTERNAL: http://pocketbase:8090
+      POCKETBASE_ADMIN_TOKEN: ${POCKETBASE_ADMIN_TOKEN:?set POCKETBASE_ADMIN_TOKEN in Coolify env}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in Coolify env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
     depends_on:
       pocketbase:
         condition: service_healthy
-    restart: unless-stopped
 
   web:
     build:
       context: .
-      dockerfile: packages/web/Dockerfile
-    container_name: mw-web-web
-    ports:
-      - "3000:3000"
+      dockerfile: Dockerfile
+    image: mw-web-web:latest
+    restart: unless-stopped
     environment:
-      - NODE_ENV=development
-      - PORT=3000
-      - NEXT_PUBLIC_API_URL=http://localhost:3001
-      - NEXT_PUBLIC_POCKETBASE_URL=http://localhost:8090
-    volumes:
-      - ./packages/web:/app
-      - /app/node_modules
-      - /app/.next
+      NODE_ENV: production
+      PORT: "3000"
+      API_URL_INTERNAL: http://api:3001
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+      NEXT_PUBLIC_POCKETBASE_URL: ${NEXT_PUBLIC_POCKETBASE_URL:-http://localhost:8090}
     depends_on:
       - api
-    restart: unless-stopped
+    working_dir: /app/apps/web
+    command: ["bun", "node_modules/.bin/next", "start", "--port", "3000"]
 
-networks:
-  default:
-    name: mw-web-network
+volumes:
+  pb_data:
