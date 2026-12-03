@@ -2,15 +2,19 @@ import { z } from 'zod';
 import type { Context, Hono } from 'hono';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 import type { PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
+import { ROLE_PERMISSIONS } from '@allah-com/authorization';
 import {
   buildDocumentRevision,
   createPublicId,
   documentRevisionState,
+  parseDocumentContent,
   parsePublicId,
+  renderDocument,
   transitionKnowledgeDocument,
   type KnowledgeDocumentStatus,
   type PublicId,
 } from '@allah-com/domain';
+import { renderEpub } from '@allah-com/domain/server/epub';
 
 const documentCreateSchema = z.object({
   publicId: z.string().uuid().optional(),
@@ -41,6 +45,8 @@ const workflowActionSchema = z.object({
   reviewNote: z.string().min(1).max(1000).optional(),
   reviewAssignee: z.string().optional(),
 });
+
+const exportFormatSchema = z.enum(['pdf', 'md', 'html', 'epub']).default('md');
 
 const scheduleBodySchema = z.object({
   publishAt: z.string().datetime(),
@@ -178,7 +184,7 @@ async function applyWorkflowAction(
 export function registerDocumentRoutes(
   app: Hono,
   getPersistence: () => Promise<PocketBasePersistencePort>,
-  authOptions: { adapter: any; cookieName: string },
+  authOptions: { adapter: any; cookieName: string; userRoles: (userId: string) => Promise<readonly string[]> },
 ) {
   const auth = authMiddleware(authOptions);
 
@@ -522,20 +528,74 @@ export function registerDocumentRoutes(
     },
   );
 
-  // Export endpoint
+  // Export endpoint (G.8): Markdown, HTML, and EPUB. PDF is intentionally unsupported.
+  const exportDocumentSchema = z.object({
+    title: z.string(),
+    locale: z.string(),
+    content: z.string(),
+    status: z.enum(['draft', 'review', 'published', 'archived']),
+    public_id: z.string(),
+  });
   app.get(
     '/v1/documents/:publicId/export',
     auth,
+    requirePermission('knowledge.read', authOptions),
     async (c) => {
+      const parsedFormat = exportFormatSchema.safeParse(c.req.query('format') ?? undefined);
+      if (!parsedFormat.success) {
+        return c.json({ error: 'invalid format', code: 'INVALID_EXPORT_FORMAT' }, 400);
+      }
+      const format = parsedFormat.data;
+      if (format === 'pdf') {
+        return c.json(
+          { error: 'PDF export is not supported for multilingual content', code: 'UNSUPPORTED_EXPORT_FORMAT' },
+          501,
+        );
+      }
+
+      const authContext = c.get('auth');
+      const roles = authContext ? await authOptions.userRoles(authContext.userId) : [];
+      const hasWorkflowPermission = roles.some((role) =>
+        ROLE_PERMISSIONS[role]?.includes('knowledge.document.workflow'),
+      );
+
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');
-      const format = c.req.query('format') as 'pdf' | 'md' | 'html' | 'epub' | undefined;
+      const rawDoc = await persistence.repositories.documents!.findByPublicId(publicId);
+      if (!rawDoc) return c.json({ error: 'not found' }, 404);
+      const parsedDoc = exportDocumentSchema.safeParse(rawDoc);
+      if (!parsedDoc.success) {
+        return c.json({ error: 'invalid stored document' }, 500);
+      }
+      const doc = parsedDoc.data;
+      if (!hasWorkflowPermission && doc.status !== 'published') {
+        return c.json({ error: 'not found' }, 404);
+      }
 
-      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
-      if (!doc) return c.json({ error: 'not found' }, 404);
+      const meta = {
+        title: doc.title,
+        locale: doc.locale,
+        identifier: doc.public_id,
+      };
+      const parsedContent = parseDocumentContent(doc.content);
 
-      // TODO: Implement export when Phase G.8 lands
-      return c.json({ format: format ?? 'md', documentId: publicId, content: 'TODO: implement export' });
+      const safeFilename = doc.title.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100) || 'document';
+      const encodedFilename = encodeURIComponent(doc.title);
+      const disposition = `attachment; filename="${safeFilename}.${format}"; filename*=UTF-8''${encodedFilename}.${format}`;
+
+      if (format === 'epub') {
+        // EPUB packaging depends on node:zlib, so it is imported from the
+        // server-only subpath instead of the browser-safe domain barrel.
+        const bytes = renderEpub(parsedContent, meta);
+        c.header('Content-Type', 'application/epub+zip');
+        c.header('Content-Disposition', disposition);
+        return c.body(bytes.buffer as ArrayBuffer);
+      }
+
+      const rendered = renderDocument(parsedContent, format, meta);
+      c.header('Content-Type', format === 'html' ? 'text/html; charset=utf-8' : 'text/markdown; charset=utf-8');
+      c.header('Content-Disposition', disposition);
+      return c.body(rendered);
     },
   );
 }

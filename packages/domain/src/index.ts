@@ -9,6 +9,7 @@ export * from './ontology/relations';
 export * from './ontology/versioning';
 export * from './knowledge';
 export * from './knowledge/repository';
+export * from './knowledge/export';
 export * from './knowledge/provenance';
 export * from './knowledge/evidence';
 export * from './community';
