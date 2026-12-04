@@ -192,7 +192,26 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
 
 // Server entry point
 const pbUrl = process.env.PB_URL_INTERNAL ?? 'http://127.0.0.1:8090';
-const adminToken = process.env.POCKETBASE_ADMIN_TOKEN ?? '';
+
+// Resolve admin token: check environment variable first, then fallback to file
+function resolveAdminToken(): string {
+  const envToken = process.env.POCKETBASE_ADMIN_TOKEN ?? '';
+  if (envToken) return envToken;
+
+  const tokenFile = process.env.POCKETBASE_ADMIN_TOKEN_FILE ?? '';
+  if (tokenFile) {
+    try {
+      const fs = require('node:fs');
+      return fs.readFileSync(tokenFile, 'utf8').trim();
+    } catch {
+      // File doesn't exist or isn't readable yet
+      return '';
+    }
+  }
+  return '';
+}
+
+const adminToken = resolveAdminToken();
 
 if (!adminToken) {
   console.warn('POCKETBASE_ADMIN_TOKEN not set - running in limited mode');

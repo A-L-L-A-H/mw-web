@@ -239,6 +239,8 @@ jobs:
 
       - name: Validate Docker Compose configuration (dev & prod)
         env:
+          POCKETBASE_ADMIN_EMAIL: admin@ci.test
+          POCKETBASE_ADMIN_PASSWORD: ci-dummy-password
           POCKETBASE_ADMIN_TOKEN: ci-dummy-token-for-validation
           BETTER_AUTH_SECRET: ci-dummy-secret-placeholder-value
         run: |
@@ -315,6 +317,8 @@ jobs:
           API_IMAGE: mw-web-api
           WEB_IMAGE: mw-web-web
           IMAGE_TAG: ci
+          POCKETBASE_ADMIN_EMAIL: admin@ci.test
+          POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
           POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
           BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: |
@@ -324,7 +328,7 @@ jobs:
           curl -fsS http://127.0.0.1:8090/api/health
           echo ""
           echo "=== API health ==="
-          curl -fsS http://127.0.0.1:3001/health
+          curl -fsS http://127.0.1:3001/health
           echo ""
           echo "=== Web root ==="
           curl -fsS -I http://127.0.0.1:3000/ | head -n 5
@@ -350,6 +354,8 @@ jobs:
           API_IMAGE: mw-web-api
           WEB_IMAGE: mw-web-web
           IMAGE_TAG: ci
+          POCKETBASE_ADMIN_EMAIL: admin@ci.test
+          POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
           POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
           BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: docker compose down -v
