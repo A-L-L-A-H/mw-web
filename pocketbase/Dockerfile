@@ -7,12 +7,14 @@ RUN apk add --no-cache curl unzip ca-certificates \
  && chmod +x /tmp/pb/pocketbase
 
 FROM alpine:3.21
-RUN apk add --no-cache ca-certificates tzdata \
+RUN apk add --no-cache ca-certificates tzdata wget \
  && addgroup -S pocketbase && adduser -S -G pocketbase pocketbase
 COPY --from=download /tmp/pb/pocketbase /usr/local/bin/pocketbase
-RUN mkdir -p /pb/pb_data /pb/pb_migrations /pb/pb_hooks && chown -R pocketbase:pocketbase /pb
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+ && mkdir -p /pb/pb_data /pb/pb_migrations /pb/pb_hooks && chown -R pocketbase:pocketbase /pb
 WORKDIR /pb
 USER pocketbase
 EXPOSE 8090
 VOLUME ["/pb/pb_data"]
-CMD ["pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--migrationsDir=/pb/pb_migrations", "--hooksDir=/pb/pb_hooks", "--encryptionEnv=POCKETBASE_ENCRYPTION_KEY"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

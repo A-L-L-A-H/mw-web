@@ -6,6 +6,10 @@ services:
     image: ${PB_IMAGE:-mw-web-pocketbase}:${IMAGE_TAG:-latest}
     init: true
     restart: unless-stopped
+    environment:
+      POCKETBASE_ADMIN_EMAIL: ${POCKETBASE_ADMIN_EMAIL:?set POCKETBASE_ADMIN_EMAIL in environment}
+      POCKETBASE_ADMIN_PASSWORD: ${POCKETBASE_ADMIN_PASSWORD:?set POCKETBASE_ADMIN_PASSWORD in environment}
+      POCKETBASE_ENCRYPTION_KEY: ${POCKETBASE_ENCRYPTION_KEY:-}
     volumes:
       - pb_data:/pb/pb_data
       - ./pocketbase/pb_migrations:/pb/pb_migrations:ro
@@ -36,7 +40,9 @@ services:
       NODE_ENV: production
       PORT: "3001"
       PB_URL_INTERNAL: http://pocketbase:8090
-      POCKETBASE_ADMIN_TOKEN: ${POCKETBASE_ADMIN_TOKEN:?set POCKETBASE_ADMIN_TOKEN in environment}
+      # Admin token can be provided directly via env var, or auto-read from shared volume file
+      POCKETBASE_ADMIN_TOKEN: ${POCKETBASE_ADMIN_TOKEN:-}
+      POCKETBASE_ADMIN_TOKEN_FILE: /pb/pb_data/admin_token
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in environment}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
@@ -45,6 +51,8 @@ services:
       FILE_STORAGE_PROVIDER: ${FILE_STORAGE_PROVIDER:-pocketbase}
       SEARCH_PROVIDER: ${SEARCH_PROVIDER:-pocketbase}
       MAIL_PROVIDER: ${MAIL_PROVIDER:-console}
+    volumes:
+      - pb_data:/pb/pb_data:ro
     depends_on:
       pocketbase:
         condition: service_healthy
