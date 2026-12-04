@@ -12,6 +12,7 @@ import { registerOntologyRoutes } from './routes/ontologies';
 import { registerResearchRoutes } from './routes/research';
 import { registerDocumentRoutes } from './routes/documents';
 import { registerAuthRoutes } from './routes/auth';
+import { registerBootstrapRoutes } from './routes/bootstrap';
 import { createPocketBasePersistenceAdapter, type PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
 import type { PersistencePort } from '@allah-com/ports';
 import { authMiddleware, requirePermission } from './middleware/auth';
@@ -84,6 +85,9 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
     ...(cookieDomain ? { cookieDomain } : {}),
     ...(options.userRoles ? { userRoles: options.userRoles } : {}),
   });
+
+  // Bootstrap routes (unauthenticated, one-time)
+  registerBootstrapRoutes(app, { pbUrl: options.pbUrl, adminToken: options.adminToken });
 
   // Legacy auth routes for backward compatibility
   app.post('/api/auth/signup', async (c) => {
