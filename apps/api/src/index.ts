@@ -12,7 +12,6 @@ import { registerOntologyRoutes } from './routes/ontologies';
 import { registerResearchRoutes } from './routes/research';
 import { registerDocumentRoutes } from './routes/documents';
 import { registerAuthRoutes } from './routes/auth';
-<<<<<<< HEAD
 import { registerBootstrapRoutes } from './routes/bootstrap';
 import { registerSearchRoutes } from './routes/search';
 import { createPocketBasePersistenceAdapter, type PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
