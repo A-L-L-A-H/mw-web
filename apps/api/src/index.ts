@@ -78,12 +78,18 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
     return c.json({ status: 'ok', service: 'api', version: '0.1.0', timestamp: new Date().toISOString(), persistence: health });
   });
 
+  // Role lookup is defined here so auth and bootstrap routes share one resolver.
+  const userRoles = options.userRoles ?? createPocketBaseUserRoles({
+    endpoint: options.pbUrl,
+    adminToken: options.adminToken,
+  });
+
   // Auth routes (v1)
   registerAuthRoutes(app, authAdapter, {
     pbUrl: options.pbUrl,
     cookieName,
     ...(cookieDomain ? { cookieDomain } : {}),
-    ...(options.userRoles ? { userRoles: options.userRoles } : {}),
+    userRoles,
   });
 
   // One-time first-admin onboarding. Guarded by the ADMIN-role check.
@@ -93,7 +99,7 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
     authAdapter,
     cookieName,
     ...(cookieDomain ? { cookieDomain } : {}),
-    ...(options.userRoles ? { userRoles: options.userRoles } : {}),
+    userRoles,
   });
 
   // Legacy auth routes for backward compatibility
@@ -155,10 +161,6 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
   });
 
   // API v1 routes
-  const userRoles = options.userRoles ?? createPocketBaseUserRoles({
-    endpoint: options.pbUrl,
-    adminToken: options.adminToken,
-  });
   const authOptions = { adapter: authAdapter, cookieName, userRoles };
 
   registerConceptRoutes(app, getPersistence, authOptions);

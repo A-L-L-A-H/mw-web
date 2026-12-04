@@ -75,7 +75,8 @@ fi
 
 # Write token to shared volume file
 echo "${TOKEN}" > "${TOKEN_FILE}"
-chmod 600 "${TOKEN_FILE}"
+# API container runs as uid 1000; allow it to read the token from the shared volume.
+chmod 0644 "${TOKEN_FILE}"
 echo "Admin token written to ${TOKEN_FILE}"
 
 # Also print token for manual copy if needed
