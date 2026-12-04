@@ -319,7 +319,6 @@ jobs:
           IMAGE_TAG: ci
           POCKETBASE_ADMIN_EMAIL: admin@ci.test
           POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
-          POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
           BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: |
           docker compose up -d --no-build --wait --wait-timeout 120
@@ -335,6 +334,21 @@ jobs:
           echo "=== Web -> API internal rewrite (/health) ==="
           curl -fsS http://127.0.0.1:3000/health
           echo ""
+          echo "=== First-run onboarding via web proxy ==="
+          bootstrap_status=$(curl -fsS http://127.0.0.1:3000/v1/bootstrap/status)
+          echo "$bootstrap_status"
+          echo "$bootstrap_status" | grep -q '"bootstrapNeeded":true'
+          curl -fsS -c /tmp/bootstrap-cookies.txt -X POST http://127.0.0.1:3000/v1/bootstrap \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"admin@ci.test","password":"ci-smoke-password-1234567890","passwordConfirm":"ci-smoke-password-1234567890"}'
+          echo ""
+          curl -fsS -b /tmp/bootstrap-cookies.txt http://127.0.0.1:3000/v1/auth/me
+          echo ""
+          second_attempt=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/v1/bootstrap \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"second@ci.test","password":"ci-smoke-password-1234567890","passwordConfirm":"ci-smoke-password-1234567890"}')
+          echo "second bootstrap attempt: HTTP $second_attempt"
+          [ "$second_attempt" = "409" ]
           echo "=== PocketBase restart & pb_data persistence check ==="
           docker compose exec -T pocketbase ls -la /pb/pb_data/data.db
           docker compose restart pocketbase
@@ -356,7 +370,6 @@ jobs:
           IMAGE_TAG: ci
           POCKETBASE_ADMIN_EMAIL: admin@ci.test
           POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
-          POCKETBASE_ADMIN_TOKEN: ci-smoke-token-1234567890
           BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: docker compose down -v
 

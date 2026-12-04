@@ -1,16 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuthApi } from '@allah-com/api-client';
+import { apiClient } from '../../../src/lib/api-client';
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { useBootstrap } = useAuthApi(apiClient);
+  const bootstrap = useBootstrap();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    fetch('/v1/bootstrap/status')
+      .then((response) => response.json())
+      .then((data: { bootstrapNeeded?: boolean }) => {
+        if (data.bootstrapNeeded === false) router.replace('/id/auth/login');
+      })
+      .catch(() => {
+        // Keep the form usable if the status check is temporarily unavailable.
+      })
+      .finally(() => setChecking(false));
+  }, [router]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -25,37 +41,19 @@ export default function OnboardingPage() {
       return;
     }
 
-    setLoading(true);
-    try {
-      const response = await fetch('/api/v1/bootstrap', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, passwordConfirm }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error || 'Bootstrap failed');
-        return;
-      }
-
-      // Store token in cookie via API route to avoid client-side cookie handling
-      await fetch('/api/auth/set-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: data.token }),
-      });
-
-      setSuccess(true);
-      // Redirect after short delay
-      setTimeout(() => router.push('/dashboard'), 1000);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network error');
-    } finally {
-      setLoading(false);
-    }
+    bootstrap.mutate(
+      { email, password, passwordConfirm },
+      {
+        onSuccess: () => {
+          setSuccess(true);
+          setTimeout(() => router.push('/id/'), 1200);
+        },
+        onError: (err) => setError(err instanceof Error ? err.message : 'Bootstrap failed'),
+      },
+    );
   };
+
+  if (checking) return <p style={{ margin: '4rem auto', textAlign: 'center' }}>Checking setup…</p>;
 
   return (
     <section style={{ maxWidth: 400, margin: '4rem auto', padding: '2rem', fontFamily: 'system-ui' }}>
@@ -87,7 +85,7 @@ export default function OnboardingPage() {
               required
               autoComplete="email"
               style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: 4, boxSizing: 'border-box' }}
-              disabled={loading}
+              disabled={bootstrap.isPending}
             />
           </div>
 
@@ -101,7 +99,7 @@ export default function OnboardingPage() {
               autoComplete="new-password"
               minLength={8}
               style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: 4, boxSizing: 'border-box' }}
-              disabled={loading}
+              disabled={bootstrap.isPending}
             />
           </div>
 
@@ -114,13 +112,13 @@ export default function OnboardingPage() {
               required
               autoComplete="new-password"
               style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: 4, boxSizing: 'border-box' }}
-              disabled={loading}
+              disabled={bootstrap.isPending}
             />
           </div>
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={bootstrap.isPending}
             style={{
               width: '100%',
               padding: '0.75rem',
@@ -129,11 +127,11 @@ export default function OnboardingPage() {
               border: 'none',
               borderRadius: 4,
               fontSize: '1rem',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
+              cursor: bootstrap.isPending ? 'not-allowed' : 'pointer',
+              opacity: bootstrap.isPending ? 0.7 : 1,
             }}
           >
-            {loading ? 'Creating admin…' : 'Create Administrator'}
+            {bootstrap.isPending ? 'Creating admin…' : 'Create Administrator'}
           </button>
         </form>
       )}

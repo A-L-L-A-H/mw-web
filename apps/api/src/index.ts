@@ -86,8 +86,15 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
     ...(options.userRoles ? { userRoles: options.userRoles } : {}),
   });
 
-  // Bootstrap routes (unauthenticated, one-time)
-  registerBootstrapRoutes(app, { pbUrl: options.pbUrl, adminToken: options.adminToken });
+  // One-time first-admin onboarding. Guarded by the ADMIN-role check.
+  registerBootstrapRoutes(app, {
+    pbUrl: options.pbUrl,
+    adminToken: options.adminToken,
+    authAdapter,
+    cookieName,
+    ...(cookieDomain ? { cookieDomain } : {}),
+    ...(options.userRoles ? { userRoles: options.userRoles } : {}),
+  });
 
   // Legacy auth routes for backward compatibility
   app.post('/api/auth/signup', async (c) => {
