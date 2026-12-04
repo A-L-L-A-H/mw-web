@@ -3,12 +3,15 @@
 import { useState, useMemo, useCallback } from 'react';
 import type { KnowledgeDocumentRevision, KnowledgeDocument } from '@allah-com/domain';
 import type { JSONContent } from '@tiptap/core';
+import { RollbackButton } from '../RollbackButton';
 
 interface RevisionHistoryProps {
   revisions: KnowledgeDocumentRevision[];
   currentDocument: KnowledgeDocument | null;
   onRestore: (revision: KnowledgeDocumentRevision) => void;
   onDiff?: (from: KnowledgeDocumentRevision, to: KnowledgeDocumentRevision) => void;
+  /** Server-side publication rollback; distinct from the local editor restore. */
+  onRollback?: ((targetVersion: number) => Promise<void>) | undefined;
   locale?: 'id' | 'en' | 'ar';
 }
 
@@ -101,6 +104,7 @@ export function RevisionHistory({
   currentDocument,
   onRestore,
   onDiff,
+  onRollback,
   locale = 'en',
 }: RevisionHistoryProps) {
   const [selectedRevision, setSelectedRevision] = useState<KnowledgeDocumentRevision | null>(null);
@@ -189,6 +193,13 @@ export function RevisionHistory({
                 >
                   {revision.version === latestRevision.version ? 'Current' : 'Restore'}
                 </button>
+                {onRollback && revision.version !== latestRevision.version && (
+                  <RollbackButton
+                    revisionVersion={revision.version}
+                    locale={locale}
+                    onRollback={() => onRollback(revision.version)}
+                  />
+                )}
                 {onDiff && revision.version > 1 && (
                   <button
                     type="button"
@@ -297,6 +308,7 @@ export interface RevisionSidebarProps {
   revisions: KnowledgeDocumentRevision[];
   currentDocument: KnowledgeDocument | null;
   onRestore: (revision: KnowledgeDocumentRevision) => void;
+  onRollback?: ((targetVersion: number) => Promise<void>) | undefined;
   locale?: 'id' | 'en' | 'ar';
   isOpen: boolean;
   onClose: () => void;
@@ -306,6 +318,7 @@ export function RevisionSidebar({
   revisions,
   currentDocument,
   onRestore,
+  onRollback,
   locale = 'en',
   isOpen,
   onClose,
@@ -326,6 +339,7 @@ export function RevisionSidebar({
         revisions={revisions}
         currentDocument={currentDocument}
         onRestore={onRestore}
+        onRollback={onRollback}
         locale={locale}
       />
     </aside>

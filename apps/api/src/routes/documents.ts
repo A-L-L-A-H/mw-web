@@ -1,14 +1,20 @@
 import { z } from 'zod';
 import type { Context, Hono } from 'hono';
-import { authMiddleware, requirePermission, requireRole } from '../middleware/auth';
+import { authMiddleware, requirePermission } from '../middleware/auth';
 import type { PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
+import { ROLE_PERMISSIONS } from '@allah-com/authorization';
 import {
   buildDocumentRevision,
   createPublicId,
+  documentRevisionState,
+  parseDocumentContent,
   parsePublicId,
+  renderDocument,
   transitionKnowledgeDocument,
   type KnowledgeDocumentStatus,
+  type PublicId,
 } from '@allah-com/domain';
+import { renderEpub } from '@allah-com/domain/server/epub';
 
 const documentCreateSchema = z.object({
   publicId: z.string().uuid().optional(),
@@ -39,6 +45,8 @@ const workflowActionSchema = z.object({
   reviewNote: z.string().min(1).max(1000).optional(),
   reviewAssignee: z.string().optional(),
 });
+
+const exportFormatSchema = z.enum(['pdf', 'md', 'html', 'epub']).default('md');
 
 const scheduleBodySchema = z.object({
   publishAt: z.string().datetime(),
@@ -84,7 +92,34 @@ function publicActorId(c: { get: (key: string) => unknown }): ReturnType<typeof 
 }
 
 function documentFromRecord(record: Record<string, unknown>): Parameters<typeof transitionKnowledgeDocument>[0] {
-  return record as unknown as Parameters<typeof transitionKnowledgeDocument>[0];
+  // Persistence rows use PocketBase snake_case fields; domain logic and revision
+  // creation require the camelCase KnowledgeDocument contract.
+  const tags = record.tags;
+  let parsedTags: readonly string[] = [];
+  if (Array.isArray(tags)) {
+    parsedTags = tags.filter((tag): tag is string => typeof tag === 'string');
+  } else if (typeof tags === 'string') {
+    try {
+      const decoded: unknown = JSON.parse(tags);
+      if (Array.isArray(decoded)) parsedTags = decoded.filter((tag): tag is string => typeof tag === 'string');
+    } catch {
+      parsedTags = [];
+    }
+  }
+  return {
+    publicId: (record.public_id ?? record.publicId ?? '') as PublicId,
+    locale: record.locale as Parameters<typeof transitionKnowledgeDocument>[0]['locale'],
+    title: String(record.title ?? ''),
+    slug: String(record.slug ?? ''),
+    content: typeof record.content === 'string' ? record.content : JSON.stringify(record.content ?? ''),
+    format: record.format as Parameters<typeof transitionKnowledgeDocument>[0]['format'],
+    status: record.status as KnowledgeDocumentStatus,
+    authorPublicId: (record.author_public_id ?? record.authorPublicId ?? '') as PublicId,
+    publishedAt: typeof (record.published_at ?? record.publishedAt) === 'string' ? String(record.published_at ?? record.publishedAt) : null,
+    tags: parsedTags,
+    createdAt: String(record.created_at ?? record.createdAt ?? ''),
+    updatedAt: String(record.updated_at ?? record.updatedAt ?? ''),
+  };
 }
 
 async function notifyStatusChange(
@@ -149,7 +184,7 @@ async function applyWorkflowAction(
 export function registerDocumentRoutes(
   app: Hono,
   getPersistence: () => Promise<PocketBasePersistencePort>,
-  authOptions: { adapter: any; cookieName: string },
+  authOptions: { adapter: any; cookieName: string; userRoles: (userId: string) => Promise<readonly string[]> },
 ) {
   const auth = authMiddleware(authOptions);
 
@@ -351,22 +386,77 @@ export function registerDocumentRoutes(
     return c.json({ items, nextCursor: null });
   });
 
-  // Rollback to revision (requires EDITOR or ADMIN)
+  // Rollback to a saved revision. Restores the revision snapshot, records an
+  // executed publication_rollback entry, and appends a new revision so the
+  // history remains a complete audit trail.
   app.post(
     '/v1/documents/:publicId/rollback',
     auth,
-    requireRole('EDITOR', authOptions),
+    requirePermission('knowledge.document.publish', authOptions),
     async (c) => {
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');
-      const body = z.object({ targetVersion: z.number().int().min(1) }).parse(await c.req.json());
+      const body = z
+        .object({
+          targetVersion: z.number().int().min(1),
+          reason: z.string().min(1).max(500).optional(),
+        })
+        .parse(await c.req.json());
 
-      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
-      if (!doc) return c.json({ error: 'not found' }, 404);
+      const record = await persistence.repositories.documents!.findByPublicId(publicId);
+      if (!record) return c.json({ error: 'not found' }, 404);
 
-      // Create publication_rollback record and restore from document_revisions
-      // TODO: Implement when Phase G.6 lands
-      return c.json({ rolledBack: true, documentId: publicId, targetVersion: body.targetVersion });
+      const revisions = await persistence.documentRevision.findByDocument(publicId);
+      const target = revisions.find((revision) => revision.version === body.targetVersion);
+      if (!target) return c.json({ error: 'revision not found' }, 404);
+
+      const snapshot = target.newState;
+      if (typeof snapshot.content !== 'string' && snapshot.content === undefined) {
+        return c.json({ error: 'revision has no content snapshot' }, 422);
+      }
+
+      const actor = publicActorId(c);
+      const restoredAt = new Date().toISOString();
+      const document = documentFromRecord(record);
+      const patch: Record<string, unknown> = {
+        ...documentRevisionState(document),
+        ...(typeof snapshot.title === 'string' ? { title: snapshot.title } : {}),
+        ...(snapshot.content !== undefined ? { content: snapshot.content } : {}),
+        ...(typeof snapshot.format === 'string' ? { format: snapshot.format } : {}),
+        ...(Array.isArray(snapshot.tags) ? { tags: snapshot.tags } : {}),
+        status: 'published',
+        published_at: restoredAt,
+        updated_at: restoredAt,
+      };
+      await persistence.repositories.documents!.update(publicId, patch);
+
+      const restored = {
+        ...document,
+        ...patch,
+        status: 'published' as const,
+        publishedAt: restoredAt,
+        updatedAt: restoredAt,
+      };
+      const rationale = body.reason ?? `Rolled back to version ${body.targetVersion}`;
+      await persistence.documentRevision.create(
+        buildDocumentRevision(document, restored, actor, rationale),
+      );
+      const rollback = await persistence.publicationRollback.createForDocument({
+        publicId: createPublicId(),
+        locale: document.locale,
+        targetPublicId: publicId as Parameters<typeof persistence.publicationRollback.createForDocument>[0]['targetPublicId'],
+        rollbackToVersion: body.targetVersion,
+        reason: rationale,
+        initiatedBy: actor,
+      });
+
+      return c.json({
+        rolledBack: true,
+        documentId: publicId,
+        targetVersion: body.targetVersion,
+        status: 'published',
+        rollback: rollback.entity,
+      });
     },
   );
 
@@ -438,20 +528,74 @@ export function registerDocumentRoutes(
     },
   );
 
-  // Export endpoint
+  // Export endpoint (G.8): Markdown, HTML, and EPUB. PDF is intentionally unsupported.
+  const exportDocumentSchema = z.object({
+    title: z.string(),
+    locale: z.string(),
+    content: z.string(),
+    status: z.enum(['draft', 'review', 'published', 'archived']),
+    public_id: z.string(),
+  });
   app.get(
     '/v1/documents/:publicId/export',
     auth,
+    requirePermission('knowledge.read', authOptions),
     async (c) => {
+      const parsedFormat = exportFormatSchema.safeParse(c.req.query('format') ?? undefined);
+      if (!parsedFormat.success) {
+        return c.json({ error: 'invalid format', code: 'INVALID_EXPORT_FORMAT' }, 400);
+      }
+      const format = parsedFormat.data;
+      if (format === 'pdf') {
+        return c.json(
+          { error: 'PDF export is not supported for multilingual content', code: 'UNSUPPORTED_EXPORT_FORMAT' },
+          501,
+        );
+      }
+
+      const authContext = c.get('auth');
+      const roles = authContext ? await authOptions.userRoles(authContext.userId) : [];
+      const hasWorkflowPermission = roles.some((role) =>
+        ROLE_PERMISSIONS[role]?.includes('knowledge.document.workflow'),
+      );
+
       const persistence = await getPersistence();
       const publicId = c.req.param('publicId');
-      const format = c.req.query('format') as 'pdf' | 'md' | 'html' | 'epub' | undefined;
+      const rawDoc = await persistence.repositories.documents!.findByPublicId(publicId);
+      if (!rawDoc) return c.json({ error: 'not found' }, 404);
+      const parsedDoc = exportDocumentSchema.safeParse(rawDoc);
+      if (!parsedDoc.success) {
+        return c.json({ error: 'invalid stored document' }, 500);
+      }
+      const doc = parsedDoc.data;
+      if (!hasWorkflowPermission && doc.status !== 'published') {
+        return c.json({ error: 'not found' }, 404);
+      }
 
-      const doc = await persistence.repositories.documents!.findByPublicId(publicId);
-      if (!doc) return c.json({ error: 'not found' }, 404);
+      const meta = {
+        title: doc.title,
+        locale: doc.locale,
+        identifier: doc.public_id,
+      };
+      const parsedContent = parseDocumentContent(doc.content);
 
-      // TODO: Implement export when Phase G.8 lands
-      return c.json({ format: format ?? 'md', documentId: publicId, content: 'TODO: implement export' });
+      const safeFilename = doc.title.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100) || 'document';
+      const encodedFilename = encodeURIComponent(doc.title);
+      const disposition = `attachment; filename="${safeFilename}.${format}"; filename*=UTF-8''${encodedFilename}.${format}`;
+
+      if (format === 'epub') {
+        // EPUB packaging depends on node:zlib, so it is imported from the
+        // server-only subpath instead of the browser-safe domain barrel.
+        const bytes = renderEpub(parsedContent, meta);
+        c.header('Content-Type', 'application/epub+zip');
+        c.header('Content-Disposition', disposition);
+        return c.body(bytes.buffer as ArrayBuffer);
+      }
+
+      const rendered = renderDocument(parsedContent, format, meta);
+      c.header('Content-Type', format === 'html' ? 'text/html; charset=utf-8' : 'text/markdown; charset=utf-8');
+      c.header('Content-Disposition', disposition);
+      return c.body(rendered);
     },
   );
 }

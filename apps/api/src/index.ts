@@ -13,6 +13,7 @@ import { registerResearchRoutes } from './routes/research';
 import { registerDocumentRoutes } from './routes/documents';
 import { registerAuthRoutes } from './routes/auth';
 import { registerBootstrapRoutes } from './routes/bootstrap';
+import { registerSearchRoutes } from './routes/search';
 import { createPocketBasePersistenceAdapter, type PocketBasePersistencePort } from '@allah-com/persistence-pocketbase';
 import type { PersistencePort } from '@allah-com/ports';
 import { authMiddleware, requirePermission } from './middleware/auth';
@@ -158,6 +159,7 @@ export function createApp(options: AppOptions, corsOptions?: CorsOptions): Hono 
   registerOntologyRoutes(app, getPersistence, authOptions);
   registerResearchRoutes(app, getPersistence, authOptions);
   registerDocumentRoutes(app, getPersistence, authOptions);
+  registerSearchRoutes(app, getPersistence, authOptions);
 
   // Legacy routes for backward compatibility
   app.get('/api/collections/:collection', async (c) => {
