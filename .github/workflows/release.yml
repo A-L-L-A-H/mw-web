@@ -53,7 +53,7 @@ jobs:
   # ---------------------------------------------------------------------------
   ci-verified:
     name: Verify CI Quality Gate
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     # `workflow_run.branches` matches the *triggering workflow's* branch. For
     # pull_request events that is refs/pull/N/merge, so a fork PR whose head
     # branch is named "main" would also match. Only a push to this repository's
@@ -115,7 +115,7 @@ jobs:
   # ---------------------------------------------------------------------------
   version:
     name: Compute SemVer & Changelog
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     needs: [ci-verified]
     outputs:
       version: ${{ steps.semver.outputs.version }}
@@ -199,7 +199,7 @@ jobs:
   # ---------------------------------------------------------------------------
   publish-images:
     name: Build & Push Docker Images (GHCR)
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     needs: [ci-verified, version]
     if: needs.version.outputs.should_release == 'true' && inputs.dry_run != true
     strategy:
@@ -282,7 +282,7 @@ jobs:
   # ---------------------------------------------------------------------------
   github-release:
     name: Create GitHub Release
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     needs: [ci-verified, version, publish-images]
     if: needs.version.outputs.should_release == 'true' && inputs.dry_run != true
     steps:
@@ -337,7 +337,7 @@ jobs:
   # ---------------------------------------------------------------------------
   deploy-production:
     name: Deploy to Production & Healthcheck
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     needs: [ci-verified, version, github-release]
     if: vars.DEPLOY_ENABLED == 'true' && inputs.dry_run != true
     environment:
