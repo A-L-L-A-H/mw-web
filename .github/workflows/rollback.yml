@@ -18,7 +18,7 @@ env:
 jobs:
   rollback:
     name: Rollback to ${{ inputs.target_tag }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, default]
     environment:
       name: production
       url: ${{ vars.PRODUCTION_URL }}
