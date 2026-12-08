@@ -311,12 +311,33 @@ jobs:
           ignore-unfixed: true
           severity: CRITICAL,HIGH
 
+      - name: Pick free host ports for smoke test
+        id: ports
+        run: |
+          python3 -c '
+          import socket
+          def free_port():
+              with socket.socket() as s:
+                  s.bind(("127.0.0.1", 0))
+                  return s.getsockname()[1]
+          print(f"pb_port={free_port()}")
+          print(f"api_port={free_port()}")
+          print(f"web_port={free_port()}")
+          ' >> "$GITHUB_OUTPUT"
+
       - name: Start stack & run healthcheck, networking, and persistence smoke tests
         env:
           PB_IMAGE: mw-web-pocketbase
           API_IMAGE: mw-web-api
           WEB_IMAGE: mw-web-web
           IMAGE_TAG: ci
+          PB_PORT: ${{ steps.ports.outputs.pb_port }}
+          API_PORT: ${{ steps.ports.outputs.api_port }}
+          WEB_PORT: ${{ steps.ports.outputs.web_port }}
+          BETTER_AUTH_URL: http://127.0.0.1:${{ steps.ports.outputs.api_port }}
+          ALLOWED_ORIGINS: http://127.0.0.1:${{ steps.ports.outputs.web_port }},http://127.0.0.1:${{ steps.ports.outputs.api_port }}
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:${{ steps.ports.outputs.api_port }}
+          NEXT_PUBLIC_POCKETBASE_URL: http://127.0.0.1:${{ steps.ports.outputs.pb_port }}
           POCKETBASE_ADMIN_EMAIL: admin@ci.test
           POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
           BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
@@ -324,27 +345,27 @@ jobs:
           docker compose up -d --no-build --wait --wait-timeout 120
           docker compose ps
           echo "=== PocketBase health ==="
-          curl -fsS http://127.0.0.1:8090/api/health
+          curl -fsS "http://127.0.0.1:${PB_PORT}/api/health"
           echo ""
           echo "=== API health ==="
-          curl -fsS http://127.0.1:3001/health
+          curl -fsS "http://127.0.0.1:${API_PORT}/health"
           echo ""
           echo "=== Web root ==="
-          curl -fsS -I http://127.0.0.1:3000/ | head -n 5
+          curl -fsS -I "http://127.0.0.1:${WEB_PORT}/" | head -n 5
           echo "=== Web -> API internal rewrite (/health) ==="
-          curl -fsS http://127.0.0.1:3000/health
+          curl -fsS "http://127.0.0.1:${WEB_PORT}/health"
           echo ""
           echo "=== First-run onboarding via web proxy ==="
-          bootstrap_status=$(curl -fsS http://127.0.0.1:3000/v1/bootstrap/status)
+          bootstrap_status=$(curl -fsS "http://127.0.0.1:${WEB_PORT}/v1/bootstrap/status")
           echo "$bootstrap_status"
           echo "$bootstrap_status" | grep -q '"bootstrapNeeded":true'
-          curl -fsS -c /tmp/bootstrap-cookies.txt -X POST http://127.0.0.1:3000/v1/bootstrap \
+          curl -fsS -c /tmp/bootstrap-cookies.txt -X POST "http://127.0.0.1:${WEB_PORT}/v1/bootstrap" \
             -H 'Content-Type: application/json' \
             -d '{"email":"admin@ci.test","password":"ci-smoke-password-1234567890","passwordConfirm":"ci-smoke-password-1234567890"}'
           echo ""
-          curl -fsS -b /tmp/bootstrap-cookies.txt http://127.0.0.1:3000/v1/auth/me
+          curl -fsS -b /tmp/bootstrap-cookies.txt "http://127.0.0.1:${WEB_PORT}/v1/auth/me"
           echo ""
-          second_attempt=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/v1/bootstrap \
+          second_attempt=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:${WEB_PORT}/v1/bootstrap" \
             -H 'Content-Type: application/json' \
             -d '{"email":"second@ci.test","password":"ci-smoke-password-1234567890","passwordConfirm":"ci-smoke-password-1234567890"}')
           echo "second bootstrap attempt: HTTP $second_attempt"
@@ -353,12 +374,23 @@ jobs:
           docker compose exec -T pocketbase ls -la /pb/pb_data/data.db
           docker compose restart pocketbase
           docker compose up -d --no-build --wait --wait-timeout 60
-          curl -fsS http://127.0.0.1:8090/api/health
+          curl -fsS "http://127.0.0.1:${PB_PORT}/api/health"
           echo ""
           docker compose exec -T pocketbase ls -la /pb/pb_data/data.db
 
       - name: Dump logs on failure
         if: failure()
+        env:
+          PB_IMAGE: mw-web-pocketbase
+          API_IMAGE: mw-web-api
+          WEB_IMAGE: mw-web-web
+          IMAGE_TAG: ci
+          PB_PORT: ${{ steps.ports.outputs.pb_port }}
+          API_PORT: ${{ steps.ports.outputs.api_port }}
+          WEB_PORT: ${{ steps.ports.outputs.web_port }}
+          POCKETBASE_ADMIN_EMAIL: admin@ci.test
+          POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
+          BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
         run: docker compose logs --tail=100
 
       - name: Tear down stack
@@ -368,6 +400,9 @@ jobs:
           API_IMAGE: mw-web-api
           WEB_IMAGE: mw-web-web
           IMAGE_TAG: ci
+          PB_PORT: ${{ steps.ports.outputs.pb_port }}
+          API_PORT: ${{ steps.ports.outputs.api_port }}
+          WEB_PORT: ${{ steps.ports.outputs.web_port }}
           POCKETBASE_ADMIN_EMAIL: admin@ci.test
           POCKETBASE_ADMIN_PASSWORD: ci-smoke-password-1234567890
           BETTER_AUTH_SECRET: ci-smoke-secret-placeholder-value
