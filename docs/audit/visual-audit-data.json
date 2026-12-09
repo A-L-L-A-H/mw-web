@@ -1,0 +1,3384 @@
+[
+  {
+    "id": "mylove-home",
+    "url": "http://127.0.0.1:4460/",
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4460/",
+    "screenshot": "mylove-home.png",
+    "consoleErrors": [
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=0v30zghPFJ7u-jIUJqY8O' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=0v30zghPFJ7u-jIUJqY8O' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=0v30zghPFJ7u-jIUJqY8O' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=0v30zghPFJ7u-jIUJqY8O' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=0v30zghPFJ7u-jIUJqY8O' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=0v30zghPFJ7u-jIUJqY8O' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ],
+    "pageErrors": [],
+    "failedRequests": [],
+    "data": {
+      "title": "A-L-L-A-H.COM | Empire of Light",
+      "lang": "en",
+      "headings": [
+        "h1: A-L-L-A-H.COM",
+        "h2: THE NINE WORLDS",
+        "h2: One trace opens the next path."
+      ],
+      "landmarks": {
+        "header": 1,
+        "nav": 1,
+        "main": 1,
+        "footer": 1
+      },
+      "skipLinks": 1,
+      "imagesMissingAlt": 0,
+      "inputsWithoutLabel": 0,
+      "focusableCount": 28,
+      "interactiveWithoutName": [
+        "input.mw-ui-input"
+      ],
+      "tabindexPositive": 0,
+      "duplicateIds": [],
+      "ariaInvalid": 0,
+      "liveRegions": 0,
+      "textNodes": [
+        {
+          "text": "Skip to content",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "A-L-L-A-H.COM",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 37.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": ".COM",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 37.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Home",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            224,
+            49
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Nine Worlds",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Explore",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Docs",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Community",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "About",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Search the Empire",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "EN ⌄",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.12,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "⌄",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.12,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "☑KNOWLEDGE",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "☑",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "☑STORIES",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "☑",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "☑CREATION",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "☑",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "□RESEARCH",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "□",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "□PROJECTS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "□",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "□TOOLS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "□",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 19.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "CONNECT · EXPLORE · DREAM",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 10.08,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "♛",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 83.52,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "A-L-L-A-H.COM",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 138.24,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": ".COM",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 138.24,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "EMPIRE OF LIGHT",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            224,
+            49
+          ],
+          "size": 80.64,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "A UNIVERSE OF KNOWLEDGE,A JOURNEY OF FAITH",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 28.8,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "In the end, we are all witnesses.MOONWITNESS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 32.4,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "MOONWITNESS",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 18.468,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "☑ EXPLORE",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 20.88,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "☑ LEARN",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 20.88,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "☑ CREATE",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 20.88,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "☑ SHARE",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 20.88,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "☑ BUILD",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 20.88,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "THE NINE WORLDS",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 27.36,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "01",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "MOONWITNESS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Stories · Knowledge · Archive",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "02",
+          "color": "rgb(0, 184, 240)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "ARSY",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Radio · Technology · Infrastructure",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "03",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "HUMAN-PEN",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Think · Write · Create · Share",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "04",
+          "color": "rgb(0, 184, 240)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "SIDRA",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Connect · Explore · Learn",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "05",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "ROCKSOUL DX",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Play · Create · Dream",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "06",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "CRAYON",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Imagine · Draw · Inspire",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "07",
+          "color": "rgb(0, 184, 240)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "SIN CAN",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Canon Explorer",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "08",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "MYTHOS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Canon Explorer",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "09",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "size": 19.44,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "ANGEL WITH SHOTGUN",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Law · Justice · Society",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 10.08,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "JOIN THE EMPIRE",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 20.16,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Together we build a brighter world.",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 11.952,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "∞",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 37.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "INFINITE KNOWLEDGE",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 11.52,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "TIMELESS WISDOM",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 11.52,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "ONE HUMANITY",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 11.52,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "▱",
+          "color": "rgb(0, 184, 240)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 37.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "MULTIVERSE CREATION",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 11.52,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "EXPLORE THE LIMITLESSWITH A-L-L-A-H",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 28.8,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "WITH A-L-L-A-H",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 36,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "ENTER THE NINE WORLDS",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            224,
+            49
+          ],
+          "size": 28.8,
+          "weight": 900,
+          "large": true
+        },
+        {
+          "text": "♛",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 28.8,
+          "weight": 600,
+          "large": true
+        },
+        {
+          "text": "A-L-L-A-H.COM Empire of Light",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12.96,
+          "weight": 600,
+          "large": false
+        },
+        {
+          "text": "SELECTED PATHS",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12.32,
+          "weight": 900,
+          "large": false
+        },
+        {
+          "text": "One trace opens the next path.",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 48.96,
+          "weight": 800,
+          "large": true
+        },
+        {
+          "text": "Stories and witness",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 20,
+          "weight": 800,
+          "large": true
+        },
+        {
+          "text": "A living index for knowledge and recorded stories.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 14.4,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Connected knowledge",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 20,
+          "weight": 800,
+          "large": true
+        },
+        {
+          "text": "Follow connections across people, ideas, and time.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 14.4,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "The workbench",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 20,
+          "weight": 800,
+          "large": true
+        },
+        {
+          "text": "A creative world for play and self-expression.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 14.4,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "JOIN THE COMMUNITY",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 12,
+          "weight": 900,
+          "large": false
+        },
+        {
+          "text": "Together we build a brighter world.",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            46,
+            136
+          ],
+          "size": 25.6,
+          "weight": 800,
+          "large": true
+        },
+        {
+          "text": "♛A-L-L-A-H.COM Empire of Light",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.6,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "♛",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 24,
+          "weight": 700,
+          "large": true
+        }
+      ]
+    },
+    "contrastFindings": [
+      {
+        "text": "01",
+        "color": "rgb(255, 46, 136)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 3.5,
+        "required": 4.5
+      },
+      {
+        "text": "02",
+        "color": "rgb(0, 184, 240)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 2.3,
+        "required": 4.5
+      },
+      {
+        "text": "03",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 1.32,
+        "required": 4.5
+      },
+      {
+        "text": "04",
+        "color": "rgb(0, 184, 240)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 2.3,
+        "required": 4.5
+      },
+      {
+        "text": "05",
+        "color": "rgb(255, 46, 136)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 3.5,
+        "required": 4.5
+      },
+      {
+        "text": "06",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 1.32,
+        "required": 4.5
+      },
+      {
+        "text": "07",
+        "color": "rgb(0, 184, 240)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 2.3,
+        "required": 4.5
+      },
+      {
+        "text": "08",
+        "color": "rgb(255, 46, 136)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 3.5,
+        "required": 4.5
+      },
+      {
+        "text": "09",
+        "color": "rgb(255, 46, 136)",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": 19.44,
+        "fontWeight": 400,
+        "ratio": 3.5,
+        "required": 4.5
+      }
+    ],
+    "contrastFailCount": 9,
+    "focusFindings": [
+      {
+        "tag": "a",
+        "label": "Skip to content",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "152x48"
+      },
+      {
+        "tag": "a",
+        "label": "A-L-L-A-H.COM home",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "321x56"
+      },
+      {
+        "tag": "a",
+        "label": "Home",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "72x42"
+      },
+      {
+        "tag": "a",
+        "label": "Nine Worlds",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "86x42"
+      },
+      {
+        "tag": "a",
+        "label": "Explore",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "69x42"
+      },
+      {
+        "tag": "a",
+        "label": "Docs",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "57x42"
+      },
+      {
+        "tag": "a",
+        "label": "Community",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "81x42"
+      },
+      {
+        "tag": "a",
+        "label": "About",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "61x42"
+      },
+      {
+        "tag": "input",
+        "label": "",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "rgb(245, 239, 223) 3px 3px 0px 0px",
+        "inViewport": true,
+        "size": "167x38"
+      },
+      {
+        "tag": "button",
+        "label": "Search",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "35x38"
+      },
+      {
+        "tag": "button",
+        "label": "Switch language to Indonesian",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "42x38"
+      },
+      {
+        "tag": "a",
+        "label": "Explore the ecosystem",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "98x171"
+      },
+      {
+        "tag": "a",
+        "label": "MOONWITNESS: Stories · Knowledge · Archive",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "ARSY: Radio · Technology · Infrastructure",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "HUMAN-PEN: Think · Write · Create · Share",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "SIDRA: Connect · Explore · Learn",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "ROCKSOUL DX: Play · Create · Dream",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "CRAYON: Imagine · Draw · Inspire",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "SIN CAN: Canon Explorer",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "MYTHOS: Canon Explorer",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "ANGEL WITH SHOTGUN: Law · Justice · Society",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "137x265"
+      },
+      {
+        "tag": "a",
+        "label": "JOIN THE EMPIRETogether we build a brighter world.",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "131x268"
+      },
+      {
+        "tag": "button",
+        "label": "ENTER THE NINE WORLDS",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "rgb(245, 239, 223) 3px 3px 0px 0px",
+        "inViewport": true,
+        "size": "347x71"
+      },
+      {
+        "tag": "a",
+        "label": "ENTER THE NINE WORLDS",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "236x36"
+      },
+      {
+        "tag": "a",
+        "label": "Stories and witnessA living index for knowledge and recorded",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "4px",
+        "boxShadow": "none",
+        "inViewport": false,
+        "size": "302x178"
+      },
+      {
+        "tag": "a",
+        "label": "Connected knowledgeFollow connections across people, ideas, ",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "4px",
+        "boxShadow": "none",
+        "inViewport": false,
+        "size": "302x178"
+      },
+      {
+        "tag": "a",
+        "label": "The workbenchA creative world for play and self-expression.",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "4px",
+        "boxShadow": "none",
+        "inViewport": false,
+        "size": "302x178"
+      },
+      {
+        "tag": "a",
+        "label": "JOIN THE COMMUNITYTogether we build a brighter world.",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "4px",
+        "boxShadow": "none",
+        "inViewport": false,
+        "size": "1408x68"
+      }
+    ]
+  },
+  {
+    "id": "mylove-about",
+    "url": "http://127.0.0.1:4460/about",
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4460/about",
+    "screenshot": "mylove-about.png",
+    "consoleErrors": [
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=CEeWV6jbOyon_ZFjMZ4Rg' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:4460/_next/hmr?id=CEeWV6jbOyon_ZFjMZ4Rg' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ],
+    "pageErrors": [],
+    "failedRequests": [],
+    "data": {
+      "title": "A Universe With a Purpose | A-L-L-A-H.COM",
+      "lang": "en",
+      "headings": [
+        "h1: A Universe With a Purpose.",
+        "h2: Nine worlds. One connected universe.",
+        "h3: Epistemic separation",
+        "h3: Standards"
+      ],
+      "landmarks": {
+        "header": 4,
+        "nav": 2,
+        "main": 1,
+        "footer": 1
+      },
+      "skipLinks": 1,
+      "imagesMissingAlt": 0,
+      "inputsWithoutLabel": 0,
+      "focusableCount": 20,
+      "interactiveWithoutName": [
+        "input.mw-ui-input"
+      ],
+      "tabindexPositive": 0,
+      "duplicateIds": [],
+      "ariaInvalid": 0,
+      "liveRegions": 0,
+      "textNodes": [
+        {
+          "text": "Skip to content",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "A-L-L-A-H.COM",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 37.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": ".COM",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 37.44,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Home",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Nine Worlds",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Explore",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Docs",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Community",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "About",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            224,
+            49
+          ],
+          "size": 13.248,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Search the Empire",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "EN ⌄",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.12,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "⌄",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.12,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "A Universe With a Purpose.",
+          "color": "rgb(245, 239, 223)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 36,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "A-L-L-A-H.COM connects knowledge, stories, technology, imagination, creation, exploration and human ",
+          "color": "rgb(207, 202, 189)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 13.76,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "EMPIRE OF LIGHT",
+          "color": "rgb(255, 46, 136)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 12.32,
+          "weight": 900,
+          "large": false
+        },
+        {
+          "text": "Nine worlds. One connected universe.",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 67.68,
+          "weight": 800,
+          "large": true
+        },
+        {
+          "text": "Each world brings a different way to discover and create. Together, they make room to learn, make an",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            23,
+            23,
+            26
+          ],
+          "size": 16.8,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "01 MOONWITNESS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "02 ARSY",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "03 HUMAN-PEN",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "04 SIDRA",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "05 ROCKSOUL DX",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "06 CRAYON",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "07 SIN CAN",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "08 MYTHOS",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "09 ANGEL WITH SHOTGUN",
+          "color": "rgb(243, 239, 228)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "Epistemic separation",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 20,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Eight layers group material by source type and authority.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L1 · Primary Revelation (Qur'an — Mutawatir Text)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Verbatim Arabic revelation with canonical orthography and surah:ayah provenance.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L2 · Prophetic Tradition (Hadith — Graded Isnad)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Attributed narrations carrying explicit collection, isnad, and authenticity grading.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L3 · Classical Exegesis & Jurisprudence (Tafsir / Fiqh)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Attributed scholarly commentary and legal methodology with madhhab provenance.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L4 · Historical & Comparative Records (Tarikh / Chronology)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Dated historical chronicles, manuscript witnesses, and comparative textual records.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L5 · Empirical & Scientific Observation (Afaq / Anfus)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Reproducible physical, astronomical, and empirical measurements.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L6 · Analytical Synthesis & Cross-Reference (Mizan / Nexus)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Structured domain mappings and cross-references; explicitly separated from L1-L3.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L7 · Contextual Commentary & Lore (Non-Binding Narrative)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Era timelines, geographic context, and cultural background notes.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "L8 · AI / Advisory Projection (Non-Normative — Human Verification Required)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Machine-assisted summaries or CRAYON projections; strictly non-normative under ADR 0005.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Standards",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 20,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "CAN-0011 · CAN-0012 · CAN-0013 · CAN-0014 · ADR-0005",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "NON-NORMATIVE ADVISORY — ADR 0005 (Mizan / CRAYON Analytical Output Only; Not a Fatwa or Ruling)",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Computational analysis is non-normative and requires human verification.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            245,
+            239,
+            223
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "A-L-L-A-H.COM",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12.8,
+          "weight": 800,
+          "large": false
+        },
+        {
+          "text": "A-L-L-A-H (Accountable Life, Learning & Action Hub), a human-directed project.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12.8,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Software does not pray, worship, reveal, or rule.",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12.8,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "CAN-0011..0014 · ADR-0005",
+          "color": "rgb(203, 199, 189)",
+          "background": [
+            13,
+            13,
+            13
+          ],
+          "size": 12.8,
+          "weight": 400,
+          "large": false
+        }
+      ]
+    },
+    "contrastFindings": [
+      {
+        "text": "Epistemic separation",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "ratio": 1.15,
+        "required": 3
+      },
+      {
+        "text": "Eight layers group material by source type and authority.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L1 · Primary Revelation (Qur'an — Mutawatir Text)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Verbatim Arabic revelation with canonical orthography and surah:ayah provenance.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L2 · Prophetic Tradition (Hadith — Graded Isnad)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Attributed narrations carrying explicit collection, isnad, and authenticity grading.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L3 · Classical Exegesis & Jurisprudence (Tafsir / Fiqh)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Attributed scholarly commentary and legal methodology with madhhab provenance.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L4 · Historical & Comparative Records (Tarikh / Chronology)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Dated historical chronicles, manuscript witnesses, and comparative textual records.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L5 · Empirical & Scientific Observation (Afaq / Anfus)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Reproducible physical, astronomical, and empirical measurements.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L6 · Analytical Synthesis & Cross-Reference (Mizan / Nexus)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Structured domain mappings and cross-references; explicitly separated from L1-L3.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L7 · Contextual Commentary & Lore (Non-Binding Narrative)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Era timelines, geographic context, and cultural background notes.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "L8 · AI / Advisory Projection (Non-Normative — Human Verification Required)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Machine-assisted summaries or CRAYON projections; strictly non-normative under ADR 0005.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Standards",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "ratio": 1.15,
+        "required": 3
+      },
+      {
+        "text": "CAN-0011 · CAN-0012 · CAN-0013 · CAN-0014 · ADR-0005",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "NON-NORMATIVE ADVISORY — ADR 0005 (Mizan / CRAYON Analytical Output Only; Not a Fatwa or Ruling)",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      },
+      {
+        "text": "Computational analysis is non-normative and requires human verification.",
+        "color": "rgb(203, 199, 189)",
+        "background": "rgb(245, 239, 223)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.47,
+        "required": 4.5
+      }
+    ],
+    "contrastFailCount": 22,
+    "focusFindings": [
+      {
+        "tag": "a",
+        "label": "Skip to content",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "152x48"
+      },
+      {
+        "tag": "a",
+        "label": "A-L-L-A-H.COM home",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "321x56"
+      },
+      {
+        "tag": "a",
+        "label": "Home",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "59x42"
+      },
+      {
+        "tag": "a",
+        "label": "Nine Worlds",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "86x42"
+      },
+      {
+        "tag": "a",
+        "label": "Explore",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "69x42"
+      },
+      {
+        "tag": "a",
+        "label": "Docs",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "57x42"
+      },
+      {
+        "tag": "a",
+        "label": "Community",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "81x42"
+      },
+      {
+        "tag": "a",
+        "label": "About",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "75x42"
+      },
+      {
+        "tag": "input",
+        "label": "",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "rgb(245, 239, 223) 2px 2px 0px 0px",
+        "inViewport": true,
+        "size": "167x38"
+      },
+      {
+        "tag": "button",
+        "label": "Search",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "35x38"
+      },
+      {
+        "tag": "button",
+        "label": "Switch language to Indonesian",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "42x38"
+      },
+      {
+        "tag": "a",
+        "label": "01 MOONWITNESS",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "123x38"
+      },
+      {
+        "tag": "a",
+        "label": "02 ARSY",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "69x38"
+      },
+      {
+        "tag": "a",
+        "label": "03 HUMAN-PEN",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "109x38"
+      },
+      {
+        "tag": "a",
+        "label": "04 SIDRA",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "73x38"
+      },
+      {
+        "tag": "a",
+        "label": "05 ROCKSOUL DX",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "118x38"
+      },
+      {
+        "tag": "a",
+        "label": "06 CRAYON",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "85x38"
+      },
+      {
+        "tag": "a",
+        "label": "07 SIN CAN",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "83x38"
+      },
+      {
+        "tag": "a",
+        "label": "08 MYTHOS",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "88x38"
+      },
+      {
+        "tag": "a",
+        "label": "09 ANGEL WITH SHOTGUN",
+        "outline": "solid 3px rgb(255, 224, 49)",
+        "outlineOffset": "3px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "164x38"
+      }
+    ]
+  },
+  {
+    "id": "web-home",
+    "url": "http://127.0.0.1:3000/id/",
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:3000/id",
+    "screenshot": "web-home.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "pageErrors": [],
+    "failedRequests": [],
+    "data": {
+      "title": "A-L-L-A-H.COM · THE LIVING ATLAS",
+      "lang": "id",
+      "headings": [
+        "h1: Atlas Kehidupan dan Pengetahuan Terbuka",
+        "h3: Knowledge",
+        "h3: Ontology",
+        "h2: Konsep"
+      ],
+      "landmarks": {
+        "header": 1,
+        "nav": 2,
+        "main": 1,
+        "footer": 0
+      },
+      "skipLinks": 0,
+      "imagesMissingAlt": 0,
+      "inputsWithoutLabel": 0,
+      "focusableCount": 7,
+      "interactiveWithoutName": [],
+      "tabindexPositive": 0,
+      "duplicateIds": [],
+      "ariaInvalid": 0,
+      "liveRegions": 0,
+      "textNodes": [
+        {
+          "text": "Beranda",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Ontologi",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Penelitian",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Komunitas",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Atlas Kehidupan dan Pengetahuan Terbuka",
+          "color": "rgb(180, 35, 24)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 32,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Ontologi · Pengetahuan",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "ID",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "EN",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "AR",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Knowledge",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            253,
+            246
+          ],
+          "size": 18.72,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Structured understanding that can be examined, transmitted, and revised.",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            253,
+            246
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "PaperLayer · InkText · CondensedLabel",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            231,
+            226,
+            212
+          ],
+          "size": 11.52,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Ontology",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            253,
+            246
+          ],
+          "size": 18.72,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "The formal structure of concepts and their relationships.",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            253,
+            246
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "PaperLayer · InkText · CondensedLabel",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            231,
+            226,
+            212
+          ],
+          "size": 11.52,
+          "weight": 700,
+          "large": false
+        },
+        {
+          "text": "Konsep",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 24,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Pengetahuan — Structured understanding that can be examined, transmitted, and revised.",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Ontologi — The formal structure of concepts and their relationships.",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Atlas Concept Mapping — active",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Source Integrity Survey — published",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Add source citation guidance — open",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Clarify concept relationship labels — review",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        }
+      ]
+    },
+    "contrastFindings": [
+      {
+        "text": "Beranda",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Ontologi",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Penelitian",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Komunitas",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "ID",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "EN",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "AR",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      }
+    ],
+    "contrastFailCount": 7,
+    "focusFindings": [
+      {
+        "tag": "a",
+        "label": "Beranda",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "60x19"
+      },
+      {
+        "tag": "a",
+        "label": "Ontologi",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "62x19"
+      },
+      {
+        "tag": "a",
+        "label": "Penelitian",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "72x19"
+      },
+      {
+        "tag": "a",
+        "label": "Komunitas",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "78x19"
+      },
+      {
+        "tag": "a",
+        "label": "ID",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "18x19"
+      },
+      {
+        "tag": "a",
+        "label": "EN",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "23x19"
+      },
+      {
+        "tag": "a",
+        "label": "AR",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "22x19"
+      }
+    ]
+  },
+  {
+    "id": "web-concepts",
+    "url": "http://127.0.0.1:3000/en/concepts",
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:3000/en/concepts",
+    "screenshot": "web-concepts.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "pageErrors": [],
+    "failedRequests": [],
+    "data": {
+      "title": "A-L-L-A-H.COM · THE LIVING ATLAS",
+      "lang": "id",
+      "headings": [],
+      "landmarks": {
+        "header": 0,
+        "nav": 1,
+        "main": 1,
+        "footer": 0
+      },
+      "skipLinks": 0,
+      "imagesMissingAlt": 0,
+      "inputsWithoutLabel": 0,
+      "focusableCount": 4,
+      "interactiveWithoutName": [],
+      "tabindexPositive": 0,
+      "duplicateIds": [],
+      "ariaInvalid": 0,
+      "liveRegions": 0,
+      "textNodes": [
+        {
+          "text": "Home",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Ontology",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Research",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Community",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Failed to load concepts.",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            253,
+            246
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        }
+      ]
+    },
+    "contrastFindings": [
+      {
+        "text": "Home",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Ontology",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Research",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Community",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      }
+    ],
+    "contrastFailCount": 4,
+    "focusFindings": [
+      {
+        "tag": "a",
+        "label": "Home",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "44x19"
+      },
+      {
+        "tag": "a",
+        "label": "Ontology",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "65x19"
+      },
+      {
+        "tag": "a",
+        "label": "Research",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "65x19"
+      },
+      {
+        "tag": "a",
+        "label": "Community",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "84x19"
+      }
+    ]
+  },
+  {
+    "id": "web-login",
+    "url": "http://127.0.0.1:3000/en/auth/login",
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:3000/en/auth/login",
+    "screenshot": "web-login.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "pageErrors": [],
+    "failedRequests": [],
+    "data": {
+      "title": "A-L-L-A-H.COM · THE LIVING ATLAS",
+      "lang": "id",
+      "headings": [
+        "h1: Sign in"
+      ],
+      "landmarks": {
+        "header": 0,
+        "nav": 1,
+        "main": 1,
+        "footer": 0
+      },
+      "skipLinks": 0,
+      "imagesMissingAlt": 0,
+      "inputsWithoutLabel": 0,
+      "focusableCount": 7,
+      "interactiveWithoutName": [
+        "input.mw-ui-input",
+        "input.mw-ui-input"
+      ],
+      "tabindexPositive": 0,
+      "duplicateIds": [],
+      "ariaInvalid": 0,
+      "liveRegions": 0,
+      "textNodes": [
+        {
+          "text": "Home",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Ontology",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Research",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Community",
+          "color": "rgb(255, 224, 49)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 16,
+          "weight": 400,
+          "large": false
+        },
+        {
+          "text": "Sign in",
+          "color": "rgb(180, 35, 24)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 32,
+          "weight": 700,
+          "large": true
+        },
+        {
+          "text": "Email",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 14,
+          "weight": 500,
+          "large": false
+        },
+        {
+          "text": "*",
+          "color": "rgb(180, 35, 24)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 14,
+          "weight": 500,
+          "large": false
+        },
+        {
+          "text": "Password",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 14,
+          "weight": 500,
+          "large": false
+        },
+        {
+          "text": "*",
+          "color": "rgb(180, 35, 24)",
+          "background": [
+            243,
+            239,
+            228
+          ],
+          "size": 14,
+          "weight": 500,
+          "large": false
+        },
+        {
+          "text": "Sign in",
+          "color": "rgb(13, 13, 13)",
+          "background": [
+            255,
+            224,
+            49
+          ],
+          "size": 14.4,
+          "weight": 700,
+          "large": false
+        }
+      ]
+    },
+    "contrastFindings": [
+      {
+        "text": "Home",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Ontology",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Research",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      },
+      {
+        "text": "Community",
+        "color": "rgb(255, 224, 49)",
+        "background": "rgb(243, 239, 228)",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "ratio": 1.15,
+        "required": 4.5
+      }
+    ],
+    "contrastFailCount": 4,
+    "focusFindings": [
+      {
+        "tag": "a",
+        "label": "Home",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "44x19"
+      },
+      {
+        "tag": "a",
+        "label": "Ontology",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "65x19"
+      },
+      {
+        "tag": "a",
+        "label": "Research",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "65x19"
+      },
+      {
+        "tag": "a",
+        "label": "Community",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "inViewport": true,
+        "size": "84x19"
+      },
+      {
+        "tag": "input",
+        "label": "",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "rgb(13, 13, 13) 2.52753px 2.52753px 0px 0px",
+        "inViewport": true,
+        "size": "1088x32"
+      },
+      {
+        "tag": "input",
+        "label": "",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "rgb(13, 13, 13) 2px 2px 0px 0px",
+        "inViewport": true,
+        "size": "1088x32"
+      },
+      {
+        "tag": "button",
+        "label": "Sign in",
+        "outline": "solid 3px rgb(13, 13, 13)",
+        "outlineOffset": "2px",
+        "boxShadow": "rgb(254, 46, 136) 3px 3px 0px 0px",
+        "inViewport": true,
+        "size": "1088x40"
+      }
+    ]
+  }
+]

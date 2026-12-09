@@ -46,6 +46,17 @@ export function useAuthApi(client: ReturnType<typeof createApiClient>) {
     });
   };
 
+  // First-run administrator onboarding
+  const useBootstrap = () => {
+    return useMutation({
+      mutationFn: (data: { email: string; password: string; passwordConfirm: string }) =>
+        client.post<AuthResponse>('/v1/bootstrap', data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
+      },
+    });
+  };
+
   // Refresh session
   const useRefreshSession = () => {
     return useMutation({
@@ -60,6 +71,7 @@ export function useAuthApi(client: ReturnType<typeof createApiClient>) {
     useMe,
     useSignup,
     useLogin,
+    useBootstrap,
     useLogout,
     useRefreshSession,
   };

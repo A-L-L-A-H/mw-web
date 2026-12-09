@@ -11,3 +11,4 @@ pb_data/
 .turbo/
 playwright-report/
 test-results/
+.plan/

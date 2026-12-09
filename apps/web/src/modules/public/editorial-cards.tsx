@@ -1,3 +1,4 @@
+import { Badge, Card } from '@moonwitness/ui';
 import { patterns } from '../../design-system/patterns';
 import { publicConcepts } from './model';
 
@@ -5,11 +6,11 @@ export function EditorialCards() {
   return (
     <div className="editorial-cards">
       {publicConcepts.map((concept) => (
-        <section key={concept.id} aria-label={concept.label}>
+        <Card key={concept.id} aria-label={concept.label}>
           <h3>{concept.label}</h3>
           <p>{concept.summary}</p>
-          <small>{patterns.ConceptCard.composedOf.join(' · ')}</small>
-        </section>
+          <Badge>{patterns.ConceptCard.composedOf.join(' · ')}</Badge>
+        </Card>
       ))}
     </div>
   );
