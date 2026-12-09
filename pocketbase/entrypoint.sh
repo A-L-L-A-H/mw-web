@@ -45,7 +45,7 @@ PB_PID=$!
 # Wait for PocketBase to be ready
 echo "Waiting for PocketBase to become healthy..."
 for i in $(seq 1 30); do
-  if wget -q --spider http://127.0.0.1:8090/api/health 2>/dev/null; then
+  if wget -qO- http://127.0.0.1:8090/api/health 2>/dev/null | grep -q "200"; then
     echo "PocketBase is healthy!"
     break
   fi
