@@ -5,6 +5,7 @@ import type { KnowledgeDocumentStatus } from '@allah-com/domain';
 import { useDocumentsApi } from '@allah-com/api-client';
 import { apiClient } from '../lib/api-client';
 import { useAuth } from '../lib/auth-context';
+import { Button, Input, Field, Alert } from '@moonwitness/ui';
 
 export interface PublishWorkflowProps {
   readonly document: {
@@ -65,31 +66,54 @@ export function PublishWorkflow({ document, roles, onStatusChange }: PublishWork
       <span className={`document-status status-${status}`}>{STATUS_LABELS[status] ?? status}</span>
 
       {canEdit && status === 'draft' && (
-        <button type="button" onClick={() => void run(() => submitReview.mutateAsync({ publicId: document.publicId, data: {} }), 'review')} disabled={submitReview.isPending}>
+        <Button
+          type="button"
+          onClick={() => void run(() => submitReview.mutateAsync({ publicId: document.publicId, data: {} }), 'review')}
+          disabled={submitReview.isPending}
+        >
           Submit for review
-        </button>
+        </Button>
       )}
 
       {canPublish && status === 'review' && (
         <>
-          <button type="button" onClick={() => void run(() => approve.mutateAsync({ publicId: document.publicId, data: { reviewNote: reviewNote || undefined } }), 'published')} disabled={approve.isPending}>
+          <Button
+            type="button"
+            onClick={() => void run(() => approve.mutateAsync({ publicId: document.publicId, data: { reviewNote: reviewNote || undefined } }), 'published')}
+            disabled={approve.isPending}
+          >
             Approve &amp; publish
-          </button>
-          <button type="button" onClick={() => void run(() => reject.mutateAsync({ publicId: document.publicId, data: { reviewNote: reviewNote || undefined } }), 'draft')} disabled={reject.isPending}>
+          </Button>
+          <Button
+            type="button"
+            onClick={() => void run(() => reject.mutateAsync({ publicId: document.publicId, data: { reviewNote: reviewNote || undefined } }), 'draft')}
+            disabled={reject.isPending}
+          >
             Request changes
-          </button>
-          <label>
-            Review note
-            <input type="text" value={reviewNote} maxLength={1000} onChange={(event) => setReviewNote(event.target.value)} />
-          </label>
+          </Button>
+          <Field label="Review note" htmlFor={`review-note-${document.publicId}`}>
+            <Input
+              id={`review-note-${document.publicId}`}
+              type="text"
+              value={reviewNote}
+              maxLength={1000}
+              onChange={(event) => setReviewNote(event.target.value)}
+            />
+          </Field>
         </>
       )}
 
       {canPublish && (status === 'review' || status === 'published') && (
         <div className="schedule-controls">
-          <label htmlFor={`schedule-${document.publicId}`}>Schedule</label>
-          <input id={`schedule-${document.publicId}`} type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} />
-          <button
+          <Field label="Schedule" htmlFor={`schedule-${document.publicId}`}>
+            <Input
+              id={`schedule-${document.publicId}`}
+              type="datetime-local"
+              value={scheduleAt}
+              onChange={(event) => setScheduleAt(event.target.value)}
+            />
+          </Field>
+          <Button
             type="button"
             disabled={schedule.isPending}
             onClick={() => {
@@ -105,23 +129,31 @@ export function PublishWorkflow({ document, roles, onStatusChange }: PublishWork
             }}
           >
             Schedule publication
-          </button>
+          </Button>
         </div>
       )}
 
       {canPublish && status === 'published' && (
-        <button type="button" onClick={() => void run(() => archive.mutateAsync({ publicId: document.publicId, data: {} }), 'archived')} disabled={archive.isPending}>
+        <Button
+          type="button"
+          onClick={() => void run(() => archive.mutateAsync({ publicId: document.publicId, data: {} }), 'archived')}
+          disabled={archive.isPending}
+        >
           Archive
-        </button>
+        </Button>
       )}
 
       {canPublish && status === 'archived' && (
-        <button type="button" onClick={() => void run(() => submitReview.mutateAsync({ publicId: document.publicId, data: {} }), 'review')} disabled={submitReview.isPending}>
+        <Button
+          type="button"
+          onClick={() => void run(() => submitReview.mutateAsync({ publicId: document.publicId, data: {} }), 'review')}
+          disabled={submitReview.isPending}
+        >
           Restore to review
-        </button>
+        </Button>
       )}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <Alert variant="destructive">{error}</Alert>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Link } from '@moonwitness/ui';
 import { buildLocalizedPath, translate } from '@allah-com/i18n';
 import type { SupportedLocale, TranslationKey } from '@allah-com/i18n';
 
@@ -13,7 +14,11 @@ export function Navigation({ locale }: { readonly locale: SupportedLocale }) {
     <nav aria-label={translate(locale, 'nav.knowledge')}>
       <ol>
         {publicNavigation.map((item) => (
-          <li key={item.key}><a href={buildLocalizedPath(locale, item.path)}>{translate(locale, item.key as TranslationKey)}</a></li>
+          <li key={item.key}>
+            <Link href={buildLocalizedPath(locale, item.path)}>
+              {translate(locale, item.key as TranslationKey)}
+            </Link>
+          </li>
         ))}
       </ol>
     </nav>

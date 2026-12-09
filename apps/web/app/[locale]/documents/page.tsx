@@ -7,6 +7,7 @@ import type { JSONContent } from '@tiptap/core';
 import type { KnowledgeDocument, KnowledgeDocumentRevision } from '@allah-com/domain';
 import { createPublicId } from '@allah-com/domain';
 import { useDocumentsApi } from '@allah-com/api-client';
+import { Alert, Button, Field, Input, Link as MwLink } from '@moonwitness/ui';
 import { apiClient } from '../../../src/lib/api-client';
 import { Editor, parseEditorContent, RevisionSidebar } from '../../../src/components/editor';
 import { PublishWorkflow } from '../../../src/components/PublishWorkflow';
@@ -102,27 +103,27 @@ export default function DocumentsPage() {
   };
 
   if (isLoading) return <p>Loading documents…</p>;
-  if (error) return <p role="alert">Failed to load documents.</p>;
+  if (error) return <Alert variant="destructive" role="alert">Failed to load documents.</Alert>;
 
   return (
     <section className="documents-page">
       <header className="page-header">
         <h1>Documents</h1>
         <div className="create-document-form">
-          <label htmlFor="new-document-title">New document</label>
-          <input
-            id="new-document-title"
-            type="text"
-            maxLength={300}
-            placeholder="Document title"
-            value={newDocTitle}
-            onChange={(event) => setNewDocTitle(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Enter') void handleCreate(); }}
-          />
-          <button type="button" onClick={() => void handleCreate()} disabled={createMutation.isPending || !newDocTitle.trim()}>
+          <Field htmlFor="new-document-title" label="New document">
+            <Input
+              type="text"
+              maxLength={300}
+              placeholder="Document title"
+              value={newDocTitle}
+              onChange={(event) => setNewDocTitle(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') void handleCreate(); }}
+            />
+          </Field>
+          <Button type="button" onClick={() => void handleCreate()} disabled={createMutation.isPending || !newDocTitle.trim()} loading={createMutation.isPending}>
             {createMutation.isPending ? 'Creating…' : 'Create document'}
-          </button>
-          {createError && <p role="alert">{createError}</p>}
+          </Button>
+          {createError && <Alert variant="destructive" role="alert">{createError}</Alert>}
         </div>
       </header>
 
@@ -180,7 +181,7 @@ export default function DocumentsPage() {
                         await fetchRevisions(item.publicId);
                       }}
                     />
-                    <button type="button" onClick={() => setEditingId(null)}>Close editor</button>
+                    <Button variant="secondary" type="button" onClick={() => setEditingId(null)}>Close editor</Button>
                   </div>
                 ) : (
                   <div className="document-preview">
@@ -192,8 +193,10 @@ export default function DocumentsPage() {
                       />
                     </div>
                     <div className="document-actions">
-                      <Link href={`/${locale}/documents/${encodeURIComponent(item.publicId)}`}>Open</Link>
-                      <button type="button" onClick={() => setEditingId(item.publicId)}>Edit</button>
+                      <MwLink asChild>
+                        <Link href={`/${locale}/documents/${encodeURIComponent(item.publicId)}`}>Open</Link>
+                      </MwLink>
+                      <Button variant="secondary" type="button" onClick={() => setEditingId(item.publicId)}>Edit</Button>
                     </div>
                   </div>
                 )}

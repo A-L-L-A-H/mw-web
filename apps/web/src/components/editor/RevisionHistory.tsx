@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import type { KnowledgeDocumentRevision, KnowledgeDocument } from '@allah-com/domain';
 import type { JSONContent } from '@tiptap/core';
+import { Button, Label, Alert } from '@moonwitness/ui';
 
 interface RevisionHistoryProps {
   revisions: KnowledgeDocumentRevision[];
@@ -150,9 +151,9 @@ export function RevisionHistory({
         <h3>Revision History ({sortedRevisions.length})</h3>
         <div className="revision-history-actions">
           {viewMode === 'diff' && (
-            <button type="button" onClick={() => { setViewMode('list'); setSelectedRevision(null); }} className="revision-back-button">
+            <Button type="button" onClick={() => { setViewMode('list'); setSelectedRevision(null); }} className="revision-back-button">
               Back to list
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -180,7 +181,7 @@ export function RevisionHistory({
                 </span>
               </div>
               <div className="revision-actions">
-                <button
+                <Button
                   type="button"
                   className="revision-restore-button"
                   onClick={() => handleRestore(revision)}
@@ -188,16 +189,16 @@ export function RevisionHistory({
                   aria-label={`Restore to revision ${revision.version}`}
                 >
                   {revision.version === latestRevision.version ? 'Current' : 'Restore'}
-                </button>
+                </Button>
                 {onDiff && revision.version > 1 && (
-                  <button
+                  <Button
                     type="button"
                     className="revision-diff-button"
                     onClick={() => handleDiff(sortedRevisions.find(r => r.version === revision.version - 1)!, revision)}
                     aria-label={`Compare revision ${revision.version - 1} to ${revision.version}`}
                   >
                     Compare
-                  </button>
+                  </Button>
                 )}
               </div>
             </article>
@@ -212,7 +213,7 @@ export function RevisionHistory({
               <span className="revision-diff-to">Current</span>
             </div>
             <div className="revision-diff-controls">
-              <label>
+              <Label>
                 <input
                   type="radio"
                   name="diff-mode"
@@ -221,8 +222,8 @@ export function RevisionHistory({
                   onChange={() => setDiffMode('side-by-side')}
                 />
                 Side by side
-              </label>
-              <label>
+              </Label>
+              <Label>
                 <input
                   type="radio"
                   name="diff-mode"
@@ -231,7 +232,7 @@ export function RevisionHistory({
                   onChange={() => setDiffMode('inline')}
                 />
                 Inline
-              </label>
+              </Label>
             </div>
           </header>
 
@@ -283,9 +284,9 @@ export function RevisionHistory({
           </div>
 
           <footer className="revision-diff-footer">
-            <button type="button" onClick={() => handleRestore(selectedRevision!)} className="revision-restore-button" disabled={!selectedRevision}>
+            <Button type="button" onClick={() => handleRestore(selectedRevision!)} className="revision-restore-button" disabled={!selectedRevision}>
               Restore this version
-            </button>
+            </Button>
           </footer>
         </div>
       )}
@@ -318,9 +319,9 @@ export function RevisionSidebar({
     >
       <div className="revision-sidebar-header">
         <h2>Revisions</h2>
-        <button type="button" className="revision-sidebar-close" onClick={onClose} aria-label="Close revision history">
+        <Button type="button" className="revision-sidebar-close" onClick={onClose} aria-label="Close revision history">
           ✕
-        </button>
+        </Button>
       </div>
       <RevisionHistory
         revisions={revisions}
